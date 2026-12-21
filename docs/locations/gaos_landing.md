@@ -47,6 +47,8 @@ Not a major location, so the full list does not apply. It has a landmark (the hu
 - **Use the boat again.** Gao could row to the pond islet in the Western Bamboo or to a flooded entrance of the Sunken Shrine.
 - **A later message.** The plan has a drowned sailor who wants word carried to a ground town. Gao, with the last boat on the lake, is a good person to receive it.
 
+**Shen's name tag:** Fisher Gao's family has laid one bowl too many every night for generations. He gives the answer to the side quest *Word to the Shore*, which starts and ends in the [Drowned Fleet](drowned_fleet.md).
+
 ## Open questions
 
 - Does the boat still make sense once the gate stands open? It is now only a shortcut.

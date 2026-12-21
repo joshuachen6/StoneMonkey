@@ -1,8 +1,8 @@
 # Coral Shallows
 
-**Kind:** wilds · **Region:** sea, Upper Sea · **Map file:** `upper_sea`, 128 × 128, the north-west · **Music:** sea (new) · **Status:** designed
+**Kind:** wilds · **Region:** sea, Upper Sea · **Map file:** `upper_sea`, 128 × 128, the north-west · **Music:** sea · **Status:** in the game
 
-![Layout sketch](maps/coral_shallows.png)
+![Labelled map](maps/coral_shallows.png)
 
 Bright sand, red coral and water that will not stand still. The player should remember the first time the ground moved them somewhere useful.
 
@@ -12,7 +12,7 @@ Bright sand, red coral and water that will not stand still. The player should re
 - **Story:** shows that the sea is failing before anyone says so. Half of the coral is white.
 - **Mood:** a relief after the raid. The most open and colorful place so far.
 
-## Design
+## In the game
 
 ### Ways in and out
 
@@ -33,6 +33,8 @@ Bright sand, red coral and water that will not stand still. The player should re
 | `stream_south` | North, 3 | South, 2 |
 
 Pillars turn when the growing staff is set in them as a lever. They are made of the same iron, and hum when the staff comes near. Every outcome of *The Stolen River* gives the staff, so no player can be locked out.
+
+Currents push the player and every ordinary enemy. Bosses are too heavy. A push of 3 is faster than sprinting or dodging into it, and the tests check this. The current anchor halves the push on the player.
 
 ### People
 
@@ -56,18 +58,18 @@ Pillars turn when the growing staff is set in them as a lever. They are made of 
 | Group | Who | Notes |
 | --- | --- | --- |
 | `arch` | Two crab soldiers | At the end of the lesson stream, facing away |
-| `flat_eels` | Two reef eels | On the sand flat. They lunge out of cover. |
+| `flat_eels` | Two reef eels | On the sand flat. Hidden until the player is about 4 tiles away, with only a ripple in the sand showing. |
 | `road_crabs` | Two crab soldiers and a reef eel | On the road to the Drowned Fleet |
 | Loose | `shallows_eel_1`, `shallows_crab_1` | West beach, and near the kelp path |
 
-New types: the **crab soldier** guards its front and shoves sideways, so currents behind it are a weapon. The **reef eel** is a rusher that hides until the player is close, and needs the usual 24-tick windup after it appears.
+New types: the **crab soldier** guards its front and shoves sideways, so currents behind it are a weapon. The **reef eel** is a rusher that hides until the player is close, and has a 28-tick windup after it appears.
 
 ### Rewards
 
 | Where | What | How to get it |
 | --- | --- | --- |
 | `coral_chest` | 2 peaches, 35 pearls | West beach |
-| `drift_chest` | Current anchor, a charm that halves the push of currents | North-east ledge, from `stream_east` once it is turned |
+| `drift_chest` | Current anchor, a charm that halves the push of currents, and 20 pearls | A walled ledge north of `stream_east`, open only onto the water. Easiest once the stream is turned. |
 | `giant_clam` | One offer per secret | Behind the white coral, north-east |
 
 ### How it changes
@@ -76,11 +78,12 @@ New types: the **crab soldier** guards its front and shoves sideways, so current
 | --- | --- |
 | A pillar is turned | Its stream runs the other way for good, and the enemies near it move |
 | Ghost Admiral settled | Fewer drowned things wash ashore, and `road_crabs` leave |
-| Sea steadied | `stream_lesson` stops, and color returns to the white coral |
+
+**Not built yet:** once the sea is steadied, `stream_lesson` stops and color returns to the white coral.
 
 ## Plan checklist
 
-| Requirement | Planned? | How |
+| Requirement | Met? | How |
 | --- | --- | --- |
 | Landmark | Yes | The coral arch, red on one side and white on the other |
 | Three ways in: guarded, hidden, power or favor | Yes | These are ways onward: sand road, kelp path, pillars |
@@ -97,6 +100,6 @@ New types: the **crab soldier** guards its front and shoves sideways, so current
 
 ## Open questions
 
-- Is a push of 3 pixels per tick faster than sprinting? It must be, or the blocked streams can simply be walked through.
-- Do pillars turn back? This design says no, which keeps saves and pathfinding simple.
-- Eels already serve as river soldiers. Should reef eels share their look, or be plainly wild animals?
+- Do pillars turn back? They do not today, which keeps saves and pathfinding simple.
+
+**Answered while building:** reef eels are plainly wild animals, with no armor and nobody's colors, so they are not mistaken for the river's soldiers.

@@ -17,24 +17,30 @@ The [game plan](../../Stone%20Monkey%20game%20plan.md) sets the rules for all of
 | [Gao's Landing](gaos_landing.md) | Small | `stone_ferry` | Not required |
 | [Hermit's Clearing](hermit_clearing.md) | Small, hidden | `hermit_clearing` | Not required |
 | [Road ambushes](road_ambushes.md) | Encounters | `ambush_road`, `ambush_forest` | Not required |
+| [Water Curtain Cave](water_curtain_cave.md) | Small, hidden | `water_curtain_cave` | Not required |
+| [Coral Shallows](coral_shallows.md) | Wilds | `upper_sea` | 6 of 7 |
+| [Pearl Village](pearl_village.md) | Town | `upper_sea` | 7 of 7 |
+| [Drowned Fleet](drowned_fleet.md) | Lair, boss | `upper_sea`, `flagship_hold` | 7 of 7 |
+
+The four sea locations hold 3 of the plan's 6 sea quests, 1 of its 2 sea bosses and all 3 of its sea enemy types. The other 3 quests and the second boss are left for the Deep Sea.
 
 The plan asks the checklist of every *major* location. Which ones count as major is my reading, not something the plan says.
 
 ## What the checklist shows
 
-| Requirement | Mountain | Stone Ferry | Black Dam | Bamboo | Red Woods | Shrine |
-| --- | --- | --- | --- | --- | --- | --- |
-| Landmark | Yes | Yes | Yes | Yes | Yes | Yes |
-| Three ways in | No | No | Yes | No | No | No |
-| Conflict with a character on each side | No | Yes | No | No | No | No |
-| Open fighting space, 20 × 12 | Yes | No | Yes | Yes | No | No |
-| Safe spot | Yes | Yes | Yes | No | Yes | No |
-| Secret | No | Yes | Yes | Yes | Yes | No |
-| Lead to another place | Yes | Yes | No | Yes | Yes | Yes |
+| Requirement | Mountain | Stone Ferry | Black Dam | Bamboo | Red Woods | Shrine | Shallows | Pearl Village | Fleet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Landmark | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Three ways in | No | No | Yes | No | No | No | Yes | Yes | Yes |
+| Conflict with a character on each side | No | Yes | No | No | No | No | No | Yes | Yes |
+| Open fighting space, 20 × 12 | Yes | No | Yes | Yes | No | No | Yes | Yes | Yes |
+| Safe spot | Yes | Yes | Yes | No | Yes | No | Yes | Yes | Yes |
+| Secret | No | Yes | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Lead to another place | Yes | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes |
 
-- **Three ways in** is the most common gap. Only the Black Dam has a guarded front, a hidden path and a way opened by a favor.
+- **Three ways in** is the most common gap on the ground. There, only the Black Dam has a guarded front, a hidden path and a way opened by a favor.
 - **Fighting space** is missing in the town, the red woods and the shrine. For the town and the shrine I suggest an exception to the rule.
-- **Both sides of a conflict** are only present in the town. The river quarrel is spread over the town and the dam, so the dam relies on Stone Ferry for its other half.
+- **Both sides of a conflict** are present in the town, Pearl Village and the fleet. The river quarrel is spread over the town and the dam, so the dam relies on Stone Ferry for its other half.
 
 ## Next documents
 
@@ -42,7 +48,6 @@ Named in the plan, not built, and without a document:
 
 | Region | Locations |
 | --- | --- |
-| Upper Sea | Coral Shallows, Pearl Village, Drowned Fleet |
 | Deep Sea | The Trench, Dragon Palace city, The Treasury |
 | Outer Heaven | Southern Gate and Cloud Market, Drifting Isles, Rogue Camp, Thunder Ministry |
 | Inner Heaven | Peach Garden, Celestial Court, Hall of Judgment |
@@ -63,4 +68,4 @@ python3 tools/make_location_pictures.py <preview folder>
 
 **Map colors:** red enemy, yellow character, white chest, pink incense burner, blue thing to read, green exit or landing, purple barrier or gap. Outlined boxes are trigger areas. Every enemy and character is shown, even those who appear only at one point in the story. Built walls are missing from these pictures but present in the game.
 
-The pictures contain Jianghu art, so they must stay out of public repositories, like `assets/`.
+The pictures contain art from both packs, so they must stay out of public repositories, like `assets/`.

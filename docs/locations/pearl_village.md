@@ -1,8 +1,8 @@
 # Pearl Village
 
-**Kind:** town · **Region:** sea, Upper Sea · **Map file:** `upper_sea`, 128 × 128, the north-east · **Music:** sea (new) · **Status:** designed
+**Kind:** town · **Region:** sea, Upper Sea · **Map file:** `upper_sea`, 128 × 128, the north-east · **Music:** sea · **Status:** in the game
 
-![Layout sketch](maps/pearl_village.png)
+![Labelled map](maps/pearl_village.png)
 
 Turtle and fish folk who dive for pearls and are not allowed to keep them. Everyone is counting something.
 
@@ -12,7 +12,7 @@ Turtle and fish folk who dive for pearls and are not allowed to keep them. Every
 - **Teaching:** the court is divided. The tax comes from the palace, but not from the king.
 - **Rest:** a shop and a burner between the Shallows and the Drowned Fleet.
 
-## Design
+## In the game
 
 ### Ways in and out
 
@@ -20,7 +20,7 @@ Turtle and fish folk who dive for pearls and are not allowed to keep them. Every
 | --- | --- | --- |
 | West gate, `tax_gate` | Guarded: two crab soldiers and a toll of 20 pearls | Coral Shallows, by `stream_east` |
 | Kelp path, south-west | Hidden | Coral Shallows |
-| North reef | Power: a gap crossed with the growing staff | The roof of the shell house |
+| North reef | Power: a gap crossed with the growing staff | The north-west corner of the village, behind the first house |
 | Keel tunnel, south | Favor: Diver Zhu shows it, or the Old Clam sells it | Inside the Drowned Fleet |
 
 The gate guards ask for the toll before they fight. After the tax is settled, the gate stands open.
@@ -38,7 +38,7 @@ The gate guards ask for the toll before they fight. After the tax is settled, th
 
 The currents have ruined the harvest, the last tax boat sank in the Drowned Fleet, and Collector Xie wants it all paid again. The boat's ledger shows that the general's office doubled the tax without telling the Dragon King.
 
-| Outcome | How it is reached | Now | Later |
+| Outcome | How it is reached | Now | Later, not built |
 | --- | --- | --- | --- |
 | Fight | Defeat Xie and his guards in the drying yard | `dragon` −15. The village keeps its pearls. | The palace gates start out guarded against the player |
 | Talk | Show Xie the ledger from the flagship's hold | `dragon` +10. Xie carries the ledger home. | The king knows, the general knows who told him, and Xie is a contact at court |
@@ -46,13 +46,13 @@ The currents have ruined the harvest, the last tax boat sank in the Drowned Flee
 
 The result is stored in `sea.tax.outcome` as 1, 2 or 3, like the river's.
 
-**Showing Xie the ledger** also needs any one of these, or he burns it to protect himself:
+**Showing Xie the ledger** also needs any one of these. Without one, the player can take the ledger back and return, or tell him to burn it. Burning ends the talk outcome, and the other two stay open.
 
 | Way | Where it comes from |
 | --- | --- |
 | Spirit 4 | Level points |
 | `dragon` 0 or higher | Not having used the Dragon King's seal, or having made up for it |
-| Zhu's word that the boat sank | Helping her in the Drowned Fleet |
+| Zhu's word that the boat sank | Bringing back the knife she left in the wreck of the tax boat, `tax_boat` in the Drowned Fleet. The errand is an addition made while building. |
 
 ### Enemies
 
@@ -63,7 +63,7 @@ The result is stored in `sea.tax.outcome` as 1, 2 or 3, like the river's.
 | Where | What | How to get it |
 | --- | --- | --- |
 | `auntie_gui` | 400 essence, and a pearl necklace that restores a little spirit with each defeated enemy | Any outcome |
-| `kelp_chest` | 50 pearls, 1 peach | Behind the last house, from the kelp path |
+| `kelp_chest` | 50 pearls, 1 peach | Behind the last house, in the south-east corner |
 
 **Ke's stock, starting values:** peach 14, coral cloak 110, reef staff 160, turtle-shell armor 210, and upgrades for weapons and armor up to level 3, the same limit as on the ground. None of the six factions stands for this village, so prices are fixed, with 10% off once the tax is settled.
 
@@ -78,7 +78,7 @@ The result is stored in `sea.tax.outcome` as 1, 2 or 3, like the river's.
 
 ## Plan checklist
 
-| Requirement | Planned? | How |
+| Requirement | Met? | How |
 | --- | --- | --- |
 | Landmark | Yes | The shell house, a nautilus three stories high |
 | Three ways in: guarded, hidden, power or favor | Yes | Toll gate, kelp path, north reef |
@@ -96,4 +96,4 @@ The result is stored in `sea.tax.outcome` as 1, 2 or 3, like the river's.
 ## Open questions
 
 - Should the village count toward `dragon` reputation at all? Helping it can anger the palace, and pleasing the palace can hurt it.
-- Can the player pay the tax for the village? A price of about 500 pearls would be a fourth answer, honest and expensive.
+- Can the player pay the tax for the village? A price of about 500 pearls would be a fourth answer, honest and expensive. It is not in the game.

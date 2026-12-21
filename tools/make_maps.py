@@ -255,7 +255,8 @@ class Map:
             for y in range(s.h):
                 for x in range(s.w):
                     g = s.detail.get((x, y), s.tile(v, x, y)); im.paste(sheet.crop((g % 16 * T, g // 16 * T, g % 16 * T + T, g // 16 * T + T)), (x * T, y * T))
-            shown = lambda p: not s.sea or not any(c.get("op") != "==" and c.get("flag") for c in p["cond"] or [])      # the sea as the player first sees it
+            fresh = {"==": lambda v: v == 0, "!=": lambda v: v != 0, "<": lambda v: v > 0}
+            shown = lambda p: not s.sea or all("flag" not in c or fresh.get(c.get("op"), lambda v: v <= 0)(c.get("value", 1)) for c in p["cond"] or [])      # the sea as the player first sees it
             for p in sorted(filter(shown, s.props), key=lambda p: (not p["flat"], p["y"])):
                 i = IMG[p["kind"] + "s"][p["name"]]; im.alpha_composite(i, (max(0, round(p["x"] * T - i.width / 2)), max(0, round(p["y"] * T - i.height))))
             d = ImageDraw.Draw(im, "RGBA")
@@ -264,7 +265,7 @@ class Map:
                     if base[y][x] == 1 and "--solid" in sys.argv: d.rectangle((x * T, y * T, x * T + 15, y * T + 15), fill=(255, 0, 0, 50))
             for o in s.objects:
                 if o["p"].get("prop"): i = IMG["props"][o["p"]["prop"]]; im.alpha_composite(i, (max(0, round((o["x"] + o["w"] / 2) * T - i.width / 2)), max(0, round((o["y"] + o["h"]) * T - i.height))))
-                if o["type"] == "current": d.rectangle((o["x"] * T, o["y"] * T, (o["x"] + o["w"]) * T, (o["y"] + o["h"]) * T), fill=(220, 245, 255, 70))
+                if o["type"] == "current": im.alpha_composite(Image.new("RGBA", (int(o["w"] * T), int(o["h"] * T)), (220, 245, 255, 50)), (int(o["x"] * T), int(o["y"] * T)))
                 d.rectangle((o["x"] * T, o["y"] * T, (o["x"] + o["w"]) * T, (o["y"] + o["h"]) * T), outline=(255, 0, 255) if o["type"] == "enemy" else (255, 255, 0))
             im.convert("RGB").save(PREVIEW / f"{s.name}{suffix}.png")
 
@@ -697,7 +698,7 @@ def upper_sea():
     for y in range(57, 70, 3): m.prop("kelp_mid", 108.6, y, solid=False); m.prop("kelp_mid", 112.4, y + 1, solid=False)
 
     # --- the Drowned Fleet
-    m.obj("shade", "fleet_gloom", 0, 66, 128, 62, ambient=.7); m.obj("location", "drowned_fleet", 34, 72, 80, 50, text="location.drowned_fleet")
+    m.obj("shade", "fleet_gloom", 0, 66, 128, 62, ambient=.84); m.obj("location", "drowned_fleet", 34, 72, 80, 50, text="location.drowned_fleet")
     crew = unset("sea.fleet.roll_read") + [{"flag": ADMIRAL, "op": "<", "value": 2}]
     m.enemy("hull_sailor_1", "drowned_sailor", 69, 74, group="hull_gate", **{"if": crew}); m.enemy("hull_sailor_2", "drowned_sailor", 75, 74, group="hull_gate", **{"if": crew}); m.enemy("hull_crab", "crab_soldier", 72, 71, group="hull_gate", **{"if": away})
     m.enemy("row_sailor_1", "drowned_sailor", 40, 97, group="wreck_row", **{"if": crew}); m.enemy("row_sailor_2", "drowned_sailor", 45, 102, group="wreck_row", **{"if": crew}); m.enemy("row_eel", "reef_eel", 41, 104, group="wreck_row")
@@ -733,6 +734,8 @@ def upper_sea():
     m.enemy("admiral", "ghost_admiral", 73, 104, group="ghost_admiral", waits=True, once=True, **{"if": quiet})
     for i, (x, y) in enumerate(((63, 101), (82, 101), (63, 109), (82, 109)), 1): m.enemy(f"deck_sailor_{i}", "drowned_sailor", x, y, group="deck_crew", waits=True, **{"if": quiet + unset("sea.fleet.roll_read")})
     m.obj("current", "deck_current", 60, 98, 26, 14, flow_x=1.0, flow_y=0.0, boss="ghost_admiral")
+    m.obj("barrier", "deck_gate", 72, 111.4, 3, .6, solid=True, dialogue="deck_gate", **{"if": quiet})
+    for x in (72, 73, 74): m.prop("deck_rail", x + .5, 112.4, cond=quiet, solid=False)
     # behind him, the pillar and the edge of the deep: only his deck leads there
     rocks([(x, y) for x in range(63, 85) for y in range(114, 128) if x in (63, 84)] + [(x, 114) for x in range(64, 84) if x not in (71, 72, 73, 74, 75)])
     m.block |= {(x, 113) for x in (70, 71, 75, 76)}
@@ -788,18 +791,18 @@ def upper_sea():
     assert front in reach(road | south, "keel_door"), "the keel tunnel does not reach the fleet"
     assert front not in reach(road | south), "the keel door does not close the tunnel"
     assert hold in reach(deck | east | south), "the hold can only be reached past the admiral"
-    assert pillar not in reach(deck) and (73, 116) in reach(set()), "the admiral does not guard the pillar"
+    assert pillar not in reach(deck, "deck_gate") and pillar not in reach(set()) and (73, 116) in reach(set(), "deck_gate"), "the admiral does not guard the pillar"
     assert (70, 22) in reach(set()) and (70, 22) not in reach(east), "the drift chest is not behind the stream"
     for name, spot, box_ in (("reef gap", (90, 12), None), ("mast chest", (34, 112), None)): assert (spot in reach(set())) == (name == "reef gap"), name
     for name, (x0, y0, w, h) in dict(sand_flat=(28, 28, 24, 14), drying_yard=(94, 28, 22, 13), deck=(60, 98, 26, 14)).items():
         busy = {(x, y) for x, y in cells(x0, y0, w, h) if (x, y) in m.block}
         assert any(not (cells(a, b, 20, 12) & busy) for a in range(x0, x0 + w - 19) for b in range(y0, y0 + h - 11)), f"{name} has no open 20 x 12 fighting space"
-    m.objects = opened("tax_gate", "keel_door"); m.check(start, ("mast_chest", "mast_back")); m.objects = everything
+    m.objects = opened("tax_gate", "keel_door", "deck_gate"); m.check(start, ("mast_chest", "mast_back")); m.objects = everything
     m.save()
 def outcome_of(name, n): return [{"flag": name, "op": "==", "value": n}]
 
 def hold():
-    m = Map("flagship_hold", 24, 16, "river", "interior", "sea", ambient=.75, sea=True)
+    m = Map("flagship_hold", 24, 16, "river", "interior", "sea", ambient=.85, sea=True)
     for x in range(24):
         for y in range(16):
             inside = 2 <= x <= 21 and 3 <= y <= 13

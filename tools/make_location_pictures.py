@@ -21,6 +21,10 @@ PLACES = {
     "gaos_landing": ("stone_ferry", (74, 2, 108, 34)),
     "sunken_shrine": ("sunken_shrine", None),
     "hermit_clearing": ("hermit_clearing", None),
+    "water_curtain_cave": ("water_curtain_cave", None),
+    "coral_shallows": ("upper_sea", (0, 0, 84, 70)),
+    "pearl_village": ("upper_sea", (80, 6, 128, 74)),
+    "drowned_fleet": ("upper_sea", (22, 66, 124, 128)),
     "road_ambush": ("ambush_road", None),
     "forest_ambush": ("ambush_forest", None),
 }

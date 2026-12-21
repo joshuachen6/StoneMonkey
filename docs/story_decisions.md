@@ -12,11 +12,11 @@ Settled points the [game plan](../Stone%20Monkey%20game%20plan.md) leaves open. 
 - It fits the plan: the sea is still failing because the great one is gone.
 - The player keeps the growing staff. The small pillar cannot calm a sea, so no quest should demand it back. The plan needs the power for crossing gaps and pressing switches.
 
-**What it sets up in the sea world** (not built)
+**What it sets up in the sea world**
 
-- The plan has ancient pillars that redirect currents when turned. They turn for the player because they know the little sister.
-- The sea can be steadied without the great staff. The turned pillars share its work, and whoever rules decides how they are set. That keeps the plan's choice between the Dragon King, his heir and the general.
-- The court will want the small pillar. Refusing is always possible, and is a good early scene at the Dragon Palace.
+- Built: the plan has ancient pillars that redirect currents when turned. Three stand in the Upper Sea. They turn for the player because they know the little sister.
+- Not built: the sea can be steadied without the great staff. The turned pillars share its work, and whoever rules decides how they are set. That keeps the plan's choice between the Dragon King, his heir and the general.
+- Not built: the court will want the small pillar. Refusing is always possible, and is a good early scene at the Dragon Palace.
 
 **Where the player learns it**
 
@@ -25,6 +25,10 @@ Settled points the [game plan](../Stone%20Monkey%20game%20plan.md) leaves open. 
 | Sunken Shrine | `shrine_altar` | The carving of two pillars, with the great one scratched out |
 | The Black Dam | Old Whisker, talk outcome | It is the little sister of a far bigger one |
 | Flower Fruit Mountain | Old Ape, end of the quest, every outcome | Wukong took the great one, the old stones will know this one, and salt water lies under the mountain |
+
+## Who remembers the lost pillar
+
+Grandmother Mo saw Wukong climb out of the salt pool with it. The Ghost Admiral lost his fleet the same day, and knows the player's staff at sight.
 
 ## The forged summons is remembered
 

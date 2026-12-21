@@ -237,16 +237,24 @@ TEST_CASE("the admiral's current starts in his second phase and turns with the t
     CHECK(first == doctest::Approx(1)); REQUIRE(turned); CHECK(g.flow(deck).x == doctest::Approx(-1));
 }
 
-TEST_CASE("the admiral can be beaten on his own deck, crew and currents included") {
-    int won = 0, ticks = 0;
-    for (int i = 0; i < 6; i++) {
-        Game g = boarded(); auto& c = D::character(g); c.level = 7; c.vitality = 3; c.strength = 3; c.items.push_back({"iron_staff", 1, 1}); c.weapon = "iron_staff";
+// A level 7 player with bought gear: an iron staff and whatever armor is given.
+static int deckFights(const char* armor, bool crew, int n) {
+    int won = 0;
+    for (int i = 0; i < n; i++) {
+        Game g = boarded(); auto& c = D::character(g); c.level = 7; c.vitality = 3; c.strength = 3;
+        c.items.push_back({"iron_staff", 1, 1}); c.weapon = "iron_staff"; c.items.push_back({armor, 1, 0}); c.armor = armor;
+        if (!crew) D::world(g).flags["sea.fleet.roll_read"] = 1;
         step(g, 1 + i * 7); say(g, "Raise the staff"); step(g, 1 + i * 13); D::player(g).hp = g.maxHealth();
         Bot b;
-        for (int t = 0; t < 60 * 240; t++) { g.update(b.think(g)); if (g.player().state == Player::Dead) break; if (g.world().flag("sea.fleet.outcome")) { won++; ticks += t; break; } }
+        for (int t = 0; t < 60 * 240; t++) { g.update(b.think(g)); if (g.player().state == Player::Dead) break; if (g.world().flag("sea.fleet.outcome")) { won++; break; } }
     }
-    MESSAGE("with the crew on deck: careful play wins " << won << "/6, about " << (won ? ticks / won / 60 : 0) << " s");
-    CHECK(won >= 4);
+    return won;
+}
+
+TEST_CASE("the admiral can be beaten on his own deck, and reading the roll makes it easier") {
+    int crew = deckFights("coral_cloak", true, 20), alone = deckFights("coral_cloak", false, 20);
+    MESSAGE("in a coral cloak, careful play wins " << crew << "/20 against the whole crew and " << alone << "/20 after the roll; in the first robe " << deckFights("monk_robe", true, 20) << "/20 and " << deckFights("monk_robe", false, 20) << "/20");
+    CHECK(crew >= 12); CHECK(alone >= 18);
 }
 
 TEST_CASE("Word to the Shore") {

@@ -70,7 +70,7 @@ The waterfall, pool and stream fill as soon as the river is freed. The raid then
 
 ## Proposals
 
-- **The cave behind the water curtain.** Old Ape says the curtain hides a cave, and that water under the mountain tastes of salt, but there is no cave to enter. The plan puts the entrance to the sea world in water beneath the mountain, so this one interior could be the secret, the tribe's shelter and the way to the Upper Sea.
+- **The cave behind the water curtain** is now built: see [Water Curtain Cave](water_curtain_cave.md). It opens at `to_cave` once the river is freed, and Old Ape points to it when the quest ends. Counting it as a secret would bring this location to 5 of 7.
 - **A second way up.** A cliff gap crossed with the growing staff would give returning players a shortcut and the raiders a surprising way in.
 - **A voice for the raiders.** One line from the eel captain or Old Whisker, Deceived, before the fight would put both sides on the mountain.
 

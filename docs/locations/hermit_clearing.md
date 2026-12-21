@@ -51,6 +51,8 @@ Not a major location, so the full list does not apply. The whole place is a safe
 - **The teacher of hair clones.** The plan says that power comes from a teacher who has no name or place yet. The hermit already teaches, and is already hiding from something.
 - **A rumor.** If he mentioned one more place that is not on the map, each secret would lead to the next.
 
+**The Old Clam:** if the player tells the clam in [Coral Shallows](coral_shallows.md) where he lives, he is visited by fish and complains about it.
+
 ## Open questions
 
 - Who is he hiding from? If the answer is Heaven, he connects to the Rogue Camp in the sky world.

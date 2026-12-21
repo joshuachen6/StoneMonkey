@@ -1,10 +1,12 @@
 # Drowned Fleet
 
-**Kind:** lair, boss · **Region:** sea, Upper Sea · **Map files:** `upper_sea`, 128 × 128, the south, and `flagship_hold`, 24 × 16 interior · **Music:** sea (new), then boss · **Status:** designed
+**Kind:** lair, boss · **Region:** sea, Upper Sea · **Map files:** `upper_sea`, 128 × 128, the south, and `flagship_hold`, 24 × 16 interior · **Music:** sea, then boss · **Status:** in the game
 
-![Layout sketch](maps/drowned_fleet.png)
+![Labelled map](maps/drowned_fleet.png)
 
-Forty warships on the seabed, still in formation. Their crews never got the order to stop.
+Warships on the seabed, still in formation. Their crews never got the order to stop.
+
+The story says forty ships. The map shows the flagship and 20 wrecks, and the rest lie out in the dark.
 
 ## Purpose
 
@@ -12,7 +14,7 @@ Forty warships on the seabed, still in formation. Their crews never got the orde
 - **Testing:** the Ghost Admiral, the first of the sea's two bosses. He asks the player to fight on ground that moves.
 - **Progress:** he guards `pillar_fleet`, the only way to calm the stream that closes the Deep Sea.
 
-## Design
+## In the game
 
 ### Ways in and out
 
@@ -22,7 +24,7 @@ Forty warships on the seabed, still in formation. Their crews never got the orde
 | Keel tunnel, north-east | Hidden, or shown as a favor | Pearl Village |
 | `stream_south`, north-west | Power: `pillar_west` in the Shallows | Coral Shallows |
 | Door on the flagship, `to_hold` | Open | `flagship_hold` |
-| `to_deep_sea`, south | Closed until `pillar_fleet` is turned | The Trench |
+| `to_deep_sea`, south | Closed until `pillar_fleet` is turned | The Trench. It is not built, so today the edge only shows the palace lights and says that the story stops here. |
 
 ### People
 
@@ -57,6 +59,10 @@ New type: the **drowned sailor** throws a harpoon on a chain. A hit pulls the pl
 
 In phase two the deck current pushes everyone by 1 pixel per tick. The Admiral is not pushed.
 
+Stepping onto the main deck starts his first words. The stern rail behind him, `deck_gate`, stays chained until he is settled. The hatch to the hold is on the stern deck, which can be reached from the east without meeting him.
+
+In tests, a careful level 7 player in a coral cloak won 16 of 20 fights against the whole crew, and 20 of 20 after reading the roll.
+
 ### Ways to settle him
 
 He attacks monkeys on sight, but only aboard the flagship. The fight can be made easier or avoided:
@@ -76,8 +82,9 @@ The result is stored in `sea.fleet.outcome` as 1, 2 or 3.
 | Settling the Admiral, any way | 700 essence, 100 pearls, the Admiral's coat (armor) | |
 | `hold_chest` | `tax_ledger`, 40 pearls | In the hold, beside the sunken tax boat's cargo |
 | `muster_roll` | The names of the crew | On the desk in the hold |
+| `tax_boat` | Zhu's knife, for Pearl Village | In the eastern wreck |
 | `captain_chest` | 60 pearls, 2 peaches | Eastern wreck |
-| `mast_chest` | Upgrade material | Western wreck, with the growing staff laid across the broken hull |
+| `mast_chest` | Cold iron, which pays for one upgrade at any shop, and 25 pearls | Western wreck, with the growing staff laid across the broken hull |
 
 No legendary weapon is found here. The plan keeps those in the Treasury.
 
@@ -92,7 +99,7 @@ No legendary weapon is found here. The plan keeps those in the Treasury.
 
 ## Plan checklist
 
-| Requirement | Planned? | How |
+| Requirement | Met? | How |
 | --- | --- | --- |
 | Landmark | Yes | The flagship's mast, upright, with a green lantern |
 | Three ways in: guarded, hidden, power or favor | Yes | Hull gate, keel tunnel, `stream_south` |
@@ -110,5 +117,6 @@ No legendary weapon is found here. The plan keeps those in the Treasury.
 ## Open questions
 
 - The order lets the player skip a boss entirely. Is that acceptable for one of only seven? If not, the Admiral could ask for a formal duel first.
-- Does the player's own staff anger him? It is the little sister of the one that sank his fleet, and he might recognize it.
 - Is `upper_sea` too full? Three locations share one 128 × 128 map. If it feels cramped, the fleet is the one to move out.
+
+**Answered while building:** he recognizes the player's staff. It is the first thing he shouts about.
