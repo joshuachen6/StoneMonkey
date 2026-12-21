@@ -15,7 +15,10 @@ public:
         else if (t == "blocked") res_.play("block", 1, pitch);
         else if (t == "staggered") res_.play("stagger");
         else if (t == "enemy_windup") res_.play(e.value > 0 ? "warning_big" : "warning", near(), e.value > 0 ? 1 : pitch);
-        else if (t == "enemy_swing") res_.play(g.content().attacks.at(e.id).anim == "attack_slam" || g.content().attacks.at(e.id).shape == sm::AttackDef::Circle ? "slam" : "swing", near(), pitch * .85f);
+        else if (t == "enemy_swing") {
+            auto& a = g.content().attacks.at(e.id);
+            res_.play(a.anim == "attack_slam" || a.shape == sm::AttackDef::Circle || a.shape == sm::AttackDef::Ring || a.shape == sm::AttackDef::Cross ? "slam" : "swing", near(), pitch * .85f);
+        }
         else if (t == "emerged") res_.play("splash", near(), 1.4f);
         else if (t == "fired") res_.play(g.content().attacks.at(e.id).projectileSprite == "water" ? "splash" : "throw", near(), pitch);
         else if (t == "player_hit") res_.play("hurt", 1, pitch);

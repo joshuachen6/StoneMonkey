@@ -1,0 +1,159 @@
+[
+  {
+    "id": "sea_throne",
+    "name": "quest.sea_throne.name",
+    "main": true,
+    "stages": [
+      {"id": "enter_deep", "text": "quest.sea_throne.enter_deep", "next": ["court_audience", "pillars_turned", "settled"]},
+      {"id": "court_audience", "text": "quest.sea_throne.court_audience", "next": ["pillars_turned", "settled"]},
+      {"id": "pillars_turned", "text": "quest.sea_throne.pillars_turned", "next": ["settled"]},
+      {"id": "settled", "text": "quest.sea_throne.settled", "next": ["complete"]},
+      {"id": "complete", "text": "quest.sea_throne.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "deep_sea",
+        "if": [{"stage": ["sea_throne", "enter_deep"], "op": "<"}],
+        "effects": [{"stage": ["sea_throne", "enter_deep"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "deep_sea",
+        "if": [{"flag": "sea.tax.outcome", "op": "==", "value": 1}, {"flag": "sea.gate.opened", "op": "==", "value": 0}],
+        "effects": [{"flag": ["sea.gate.barred", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "deep_sea",
+        "if": [{"reputation": "dragon", "op": "<=", "value": -50}, {"flag": "sea.gate.opened", "op": "==", "value": 0}],
+        "effects": [{"flag": ["sea.gate.barred", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "deep_sea",
+        "if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}, {"reputation": "dragon", "op": ">", "value": -50}],
+        "effects": [{"flag": ["sea.gate.barred", 0]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "gate_guards",
+        "effects": [{"flag": ["sea.gate.opened", 1]}, {"flag": ["sea.gate.barred", 0]}, {"reputation": ["dragon", -10]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "trench_ruins",
+        "effects": [{"flag": ["sea.trench.ruins_cleared", 1]}, {"message": "quest.sea_throne.ruins_cleared"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "trench_eels",
+        "effects": [{"flag": ["sea.trench.eels_cleared", 1]}, {"message": "quest.sea_throne.eels_cleared"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "xie_revenge",
+        "effects": [{"flag": ["sea.xie.settled", 1]}, {"reputation": ["dragon", -5]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "general_duel",
+        "if": [{"flag": "sea.steadied", "op": "==", "value": 0}, {"flag": "sea.duel.backing", "op": "==", "value": 1}],
+        "effects": [
+          {"flag": ["sea.ruler", 1]}, {"flag": ["sea.general.gone", 1]}, {"flag": ["sea.steadied", 1]},
+          {"reputation": ["dragon", 20]}, {"reputation": ["towns", 10]},
+          {"essence": 800}, {"pearls": 150}, {"item": ["cold_iron", 1]},
+          {"stage": ["sea_throne", "settled"]}, {"message": "quest.sea_throne.steadied"}
+        ]
+      },
+      {
+        "event": "group_cleared",
+        "id": "general_duel",
+        "if": [{"flag": "sea.steadied", "op": "==", "value": 0}, {"flag": "sea.duel.backing", "op": "==", "value": 2}],
+        "effects": [
+          {"flag": ["sea.ruler", 2]}, {"flag": ["sea.general.gone", 1]}, {"flag": ["sea.steadied", 1]},
+          {"reputation": ["dragon", 15]}, {"reputation": ["mountain", 15]}, {"reputation": ["towns", 15]},
+          {"essence": 800}, {"pearls": 150}, {"item": ["cold_iron", 1]},
+          {"stage": ["sea_throne", "settled"]}, {"message": "quest.sea_throne.steadied"}
+        ]
+      },
+      {
+        "event": "group_cleared",
+        "id": "royal_guards",
+        "if": [{"flag": "sea.steadied", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["sea.ruler", 3]}, {"flag": ["sea.steadied", 1]},
+          {"reputation": ["demons", 10]}, {"reputation": ["dragon", 10]}, {"reputation": ["towns", -15]},
+          {"essence": 800}, {"pearls": 150}, {"item": ["cold_iron", 1]},
+          {"stage": ["sea_throne", "settled"]}, {"message": "quest.sea_throne.steadied"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crab_deserter",
+    "name": "quest.crab_deserter.name",
+    "stages": [
+      {"id": "hiding", "text": "quest.crab_deserter.hiding", "next": ["escaped", "turned_in", "pardoned"]},
+      {"id": "escaped", "text": "quest.crab_deserter.escaped", "next": ["complete"]},
+      {"id": "turned_in", "text": "quest.crab_deserter.turned_in", "next": ["complete"]},
+      {"id": "pardoned", "text": "quest.crab_deserter.pardoned", "next": ["complete"]},
+      {"id": "complete", "text": "quest.crab_deserter.complete", "end": true}
+    ]
+  },
+  {
+    "id": "dragon_armory",
+    "name": "quest.dragon_armory.name",
+    "stages": [
+      {"id": "heard", "text": "quest.dragon_armory.heard", "next": ["trust", "trial", "theft"]},
+      {"id": "trust", "text": "quest.dragon_armory.trust", "next": ["complete"]},
+      {"id": "trial", "text": "quest.dragon_armory.trial", "next": ["complete"]},
+      {"id": "theft", "text": "quest.dragon_armory.theft", "next": ["complete"]},
+      {"id": "complete", "text": "quest.dragon_armory.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "group_cleared",
+        "id": "vault_stairs_guards",
+        "effects": [
+          {"flag": ["sea.vault_front.open", 1]},
+          {"reputation": ["dragon", -10]},
+          {"message": "quest.dragon_armory.stairs_cleared"}
+        ]
+      },
+      {
+        "event": "group_cleared",
+        "id": "vault_alarm",
+        "effects": [{"fight": "vault_reinforcements"}, {"message": "quest.dragon_armory.reinforcements"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "vault_reinforcements",
+        "effects": [{"message": "quest.dragon_armory.alarm_over"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "deep_sea",
+        "if": [{"flag": "sea.treasury.alarm", "op": "==", "value": 1}],
+        "effects": [{"flag": ["sea.treasury.alarm", 2]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "treasury",
+        "if": [{"flag": "sea.treasury.alarm", "op": "==", "value": 1}],
+        "effects": [{"flag": ["sea.treasury.alarm", 2]}]
+      },
+      {
+        "event": "enemy_killed",
+        "id": "vault_warden",
+        "if": [{"flag": "sea.treasury.trial_won", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["sea.treasury.trial_won", 1]}, {"flag": ["sea.treasury.warden_gone", 1]},
+          {"flag": ["sea.treasury.method", 2]}, {"reputation": ["dragon", 10]},
+          {"item": ["cold_iron", 1]}, {"stage": ["dragon_armory", "trial"]},
+          {"message": "quest.dragon_armory.warden_beaten"}
+        ]
+      }
+    ]
+  }
+]

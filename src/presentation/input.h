@@ -37,4 +37,5 @@ public:
 private:
     float repeat_ = 0; int held_ = 0;
     Vector2 lastMouse_{-1, -1};
+    sm::KeyPair across_, along_;
 };

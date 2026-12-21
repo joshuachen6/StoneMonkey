@@ -28,7 +28,8 @@
     "id": "admirals_coat",
     "kind": "armor",
     "icon": "armour_general_armour",
-    "defense": 42,
+    "defense": 40,
+    "current_resist": 0.15,
     "name": "item.admirals_coat.name",
     "text": "item.admirals_coat.text"
   },
@@ -36,7 +37,8 @@
     "id": "coral_cloak",
     "kind": "armor",
     "icon": "armour_robe_jade",
-    "defense": 20,
+    "defense": 24,
+    "current_resist": 0.15,
     "price": 110,
     "name": "item.coral_cloak.name",
     "text": "item.coral_cloak.text"

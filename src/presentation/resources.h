@@ -1,5 +1,6 @@
 // Textures, sprite sheets, fonts, sound effects and music.
 #pragma once
+#include <cmath>
 #include <map>
 #include <string>
 #include <vector>
@@ -9,7 +10,15 @@
 // raylib sizes a font by its whole line. These sizes make one font pixel exactly one screen pixel.
 constexpr float SMALL_SIZE = 14, BODY_SIZE = 16;   // the 10 and 12 pixel cuts of Fusion Pixel
 
-struct Sheet { Texture2D tex{}; int cell = 16, frames = 1; Vector2 foot{}; };
+// The game is laid out in units: 16 to a tile, 640 by 360 to a screen. The art has 32 pixels to a tile, so two to a unit.
+constexpr int ART = 2;
+inline float snap(float v) { return std::round(v * ART) / ART; }          // to the nearest picture pixel
+inline float artW(const Texture2D& t) { return (float)t.width / ART; }     // a picture's size in units
+inline float artH(const Texture2D& t) { return (float)t.height / ART; }
+inline void drawArt(const Texture2D& t, float x, float y, Color c = WHITE, float scale = 1) { DrawTextureEx(t, {snap(x), snap(y)}, 0, scale / ART, c); }
+void beginPicture(RenderTexture2D& target);                                // draw into a picture, in units
+
+struct Sheet { Texture2D tex{}; int cell = 32, frames = 1; Vector2 foot{}; };   // cell and foot in picture pixels
 
 // Colours from the art pack's palette.
 namespace pal {

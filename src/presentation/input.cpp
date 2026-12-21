@@ -58,7 +58,7 @@ void Controls::poll(const Settings& s, float scale, Vector2 offset) {
     auto down = [&](int a) { auto& b = s.bind[a]; return (b.key && IsKeyDown(b.key)) || (b.mouse >= 0 && IsMouseButtonDown(b.mouse)) || (pad >= 0 && b.pad && IsGamepadButtonDown(pad, b.pad)); };
     auto hit = [&](int a) { auto& b = s.bind[a]; return (b.key && IsKeyPressed(b.key)) || (b.mouse >= 0 && IsMouseButtonPressed(b.mouse)) || (pad >= 0 && b.pad && IsGamepadButtonPressed(pad, b.pad)); };
 
-    sm::Vec2 m{(float)(down(ActRight) - down(ActLeft)), (float)(down(ActDown) - down(ActUp))};
+    sm::Vec2 m{(float)across_.update(down(ActLeft), down(ActRight)), (float)along_.update(down(ActUp), down(ActDown))};
     if (std::hypot(stick.x, stick.y) > .2f) m = {stick.x, stick.y};
     pending.move = m.len() > 1 ? m.norm() : m;
     pending.sprint = down(ActSprint);

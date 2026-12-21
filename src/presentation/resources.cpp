@@ -1,6 +1,9 @@
 #include "resources.h"
 #include <filesystem>
 #include <fstream>
+#include "rlgl.h"
+
+void beginPicture(RenderTexture2D& target) { BeginTextureMode(target); rlScalef((float)ART, (float)ART, 1); }
 
 void Resources::load(const std::string& root) {
     root_ = root + "/assets/";
@@ -26,9 +29,9 @@ void Resources::load(const std::string& root) {
     if (w.is_array()) walls_ = w.get<std::vector<std::string>>();
 
     Image t = LoadImage((root_ + "tiles/terrain.png").c_str());
-    for (int i = 0; i < (t.width / 16) * (t.height / 16); i++) {
+    for (int i = 0; i < (t.width / 32) * (t.height / 32); i++) {
         int r = 0, g = 0, b = 0;
-        for (int y = 0; y < 16; y += 3) for (int x = 0; x < 16; x += 3) { Color c = GetImageColor(t, i % 16 * 16 + x, i / 16 * 16 + y); r += c.r; g += c.g; b += c.b; }
+        for (int y = 0; y < 32; y += 6) for (int x = 0; x < 32; x += 6) { Color c = GetImageColor(t, i % 16 * 32 + x, i / 16 * 32 + y); r += c.r; g += c.g; b += c.b; }
         tileColours_.push_back({(unsigned char)(r / 36), (unsigned char)(g / 36), (unsigned char)(b / 36), 255});
     }
     UnloadImage(t);

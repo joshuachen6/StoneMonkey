@@ -69,7 +69,8 @@ struct Bot {
                 return;
             }
             if (!a.dodgeable()) { if (left < 40 && dist(p.pos, o.aimPoint) < o.attack->reach + 14) { in.move = (p.pos - o.aimPoint).norm(); if (in.move.len() < .1f) in.move = {1, 0}; } return; }
-            if (left <= 3 && left >= -2 && dist(o.pos, p.pos) < o.attack->maxRange + 30 && o.attack->shape != AttackDef::Projectile) { in.dodge = true; Vec2 v = (o.pos - p.pos).norm(); in.move = {v.y, -v.x}; if (a.shape == AttackDef::Projectile) in.dodge = false; }
+            if (a.shape == AttackDef::Ring && dist(o.pos, p.pos) < a.innerReach - 8) return;   // safe inside the hollow ring
+            if (left <= 3 && left >= -2 && dist(o.pos, p.pos) < o.attack->maxRange + 30 && o.attack->shape != AttackDef::Projectile) { in.dodge = true; Vec2 v = (o.pos - p.pos).norm(); in.move = {v.y, -v.x}; }
         });
         g.projectiles().each([&](const Projectile& s) { if (dist(s.pos, p.pos) < 26 && (p.pos - s.pos).dot(s.vel) > 0) { in.dodge = true; in.move = Vec2{-s.vel.y, s.vel.x}.norm(); } });
         if (in.dodge || in.move.len() > 0) return in;

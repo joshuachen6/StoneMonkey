@@ -43,7 +43,7 @@ Nobody lives here. `old_stele` speaks for the dead: forty family names under a p
 
 ### How it changes
 
-It does not, apart from the stele, whose text now points to the hidden path instead.
+The stele's text points to the hidden path instead. After the talk outcome the river soldiers here stop fighting and can be talked to.
 
 ## Plan checklist
 

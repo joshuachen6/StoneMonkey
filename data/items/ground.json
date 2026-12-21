@@ -1,0 +1,118 @@
+[
+  {
+    "id": "granary_ledger",
+    "kind": "key",
+    "icon": "manuals_manual_yellow",
+    "name": "item.granary_ledger.name",
+    "text": "item.granary_ledger.text",
+    "max": 1
+  },
+  {"id": "false_manifest", "kind": "key", "icon": "manuals_letter", "name": "item.false_manifest.name", "text": "item.false_manifest.text", "max": 1},
+  {"id": "horse_bell", "kind": "key", "icon": "talismans_bronze_bell", "name": "item.horse_bell.name", "text": "item.horse_bell.text", "max": 1},
+  {
+    "id": "millet_porridge",
+    "kind": "key",
+    "icon": "food_rice_bowl",
+    "name": "item.millet_porridge.name",
+    "text": "item.millet_porridge.text",
+    "max": 1
+  },
+  {"id": "snow_comb", "kind": "key", "icon": "materials_bamboo", "name": "item.snow_comb.name", "text": "item.snow_comb.text", "max": 1},
+  {
+    "id": "bronze_mirror",
+    "kind": "key",
+    "icon": "talismans_bronze_mirror",
+    "name": "item.bronze_mirror.name",
+    "text": "item.bronze_mirror.text",
+    "max": 1
+  },
+  {
+    "id": "scythe_staff",
+    "kind": "weapon",
+    "icon": "weapons_spear_iron",
+    "name": "item.scythe_staff.name",
+    "text": "item.scythe_staff.text",
+    "multiplier": 1.32,
+    "price": 125
+  },
+  {
+    "id": "temple_staff",
+    "kind": "weapon",
+    "icon": "weapons_staff_iron",
+    "name": "item.temple_staff.name",
+    "text": "item.temple_staff.text",
+    "multiplier": 1.46,
+    "price": 170
+  },
+  {
+    "id": "plough_staff",
+    "kind": "weapon",
+    "icon": "weapons_spear_broad_blade",
+    "name": "item.plough_staff.name",
+    "text": "item.plough_staff.text",
+    "multiplier": 1.56
+  },
+  {
+    "id": "bone_staff",
+    "kind": "weapon",
+    "icon": "weapons_chain_whip",
+    "name": "item.bone_staff.name",
+    "text": "item.bone_staff.text",
+    "multiplier": 1.62,
+    "kill_spirit": 5
+  },
+  {
+    "id": "field_mail",
+    "kind": "armor",
+    "icon": "armour_leather_armour",
+    "name": "item.field_mail.name",
+    "text": "item.field_mail.text",
+    "defense": 33,
+    "price": 165
+  },
+  {
+    "id": "quilted_coat",
+    "kind": "armor",
+    "icon": "armour_robe_white",
+    "name": "item.quilted_coat.name",
+    "text": "item.quilted_coat.text",
+    "defense": 30,
+    "stamina": 15,
+    "price": 175
+  },
+  {"id": "iron_shoe", "kind": "charm", "icon": "materials_iron_ore", "name": "item.iron_shoe.name", "text": "item.iron_shoe.text", "stamina": 30},
+  {
+    "id": "incense_pouch",
+    "kind": "charm",
+    "icon": "elixirs_medicine_pouch",
+    "name": "item.incense_pouch.name",
+    "text": "item.incense_pouch.text",
+    "spirit": 20,
+    "price": 110
+  },
+  {
+    "id": "long_wick",
+    "kind": "charm",
+    "icon": "talismans_wind_chime",
+    "name": "item.long_wick.name",
+    "text": "item.long_wick.text",
+    "stamina_regen": 0.3
+  },
+  {
+    "id": "white_ribbon",
+    "kind": "charm",
+    "icon": "materials_silk_thread",
+    "name": "item.white_ribbon.name",
+    "text": "item.white_ribbon.text",
+    "health": 25,
+    "spirit": 15
+  },
+  {
+    "id": "bone_mirror",
+    "kind": "charm",
+    "icon": "talismans_white_jade_disc",
+    "name": "item.bone_mirror.name",
+    "text": "item.bone_mirror.text",
+    "damage_bonus": 0.16
+  }
+]

@@ -203,9 +203,13 @@ void Game::enemyTimers() {
         if (e.state != Enemy::Attack) return;
         auto& a = *e.attack;
         if (e.t <= a.windup - 6 && !a.mark) e.facing = (player_.pos - e.pos).norm();        // stops turning 6 ticks early
-        else if (a.mark && e.t <= std::min(a.windup - 6, a.windup / 2)) e.facing = (player_.pos - e.pos).norm();
+        else if (a.mark && a.shape != AttackDef::Cross && e.t <= std::min(a.windup - 6, a.windup / 2)) e.facing = (player_.pos - e.pos).norm();
         if (e.t == a.windup + 1 && a.shape != AttackDef::Projectile) emit("enemy_swing", a.id, a.atTarget ? e.aimPoint : e.pos);
-        else if (e.t > a.windup && a.hitAt(e.t) > 0 && a.hitAt(e.t - 1) < 0) emit("enemy_swing", a.id, e.pos);
+        else if (e.t > a.windup && a.hitAt(e.t) > 0 && a.hitAt(e.t - 1) < 0) emit("enemy_swing", a.id, a.atTarget ? e.aimPoint : e.pos);
+        if (a.retarget && e.t > a.windup && e.t < a.windup + a.strike() && a.hitAt(e.t) < 0 && a.hitAt(e.t - 1) >= 0) {
+            e.aimPoint = player_.pos;
+            emit("enemy_windup", a.id, e.aimPoint, a.mark ? 1.f : 0.f);
+        }
         if (e.t == a.windup + 1 && a.turnsTide) { tide_ = -tide_; emit("tide_turned", a.id, e.pos); }
         if (e.t > a.total()) {
             e.state = Enemy::Circle; e.t = 0; e.attack = nullptr; e.token = 0;
@@ -239,6 +243,11 @@ void Game::enemyMovement() {
             Vec2 n = d > .1f ? (e.pos - player_.pos).norm() : Vec2{0, 1};
             apart += n * ((r - d) * .15f);
             move(player_.pos, n * (-(r - d) * .1f), 5);
+        }
+        // sea folk know better than to step into a stream they cannot walk out of; a hard hit can still send them in
+        if (Vec2 step = v + apart; map_.sea && step.len() > 0 && !e.def->boss() && sweptAway(e.pos + step + step.norm() * 2, e.def->speed) && !sweptAway(e.pos, e.def->speed)) {
+            v = apart = {}; e.moving = false;
+            if (e.state == Enemy::Patrol) { e.state = Enemy::Idle; e.t = 0; }
         }
         move(e.pos, v + apart + e.push, e.def->halfWidth);
         e.push = e.push * .8f;

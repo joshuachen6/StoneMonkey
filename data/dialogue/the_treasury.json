@@ -1,0 +1,234 @@
+[
+  {
+    "id": "treasury_keeper",
+    "starts": [
+      {"if": [{"flag": "sea.treasury.stolen"}], "node": "thief"},
+      {"if": [{"flag": "sea.treasury.trial_won"}], "node": "after_trial"},
+      {"if": [{"item": "vault_writ"}], "node": "has_writ"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.keeper_shi",
+        "text": "dialogue.treasury_keeper.hello",
+        "effects": [{"stage": ["dragon_armory", "heard"]}],
+        "choices": [
+          {
+            "text": "dialogue.treasury_keeper.choice_writ",
+            "if": [{"reputation": "dragon", "value": 40}, {"flag": "sea.palace.favor"}],
+            "locked": "dialogue.treasury_keeper.writ_locked",
+            "effects": [{"item": ["vault_writ", 1]}, {"flag": ["sea.treasury.method", 1]}, {"flag": ["sea.treasury.warden_gone", 1]}, {"stage": ["dragon_armory", "trust"]}],
+            "next": "granted"
+          },
+          {"text": "dialogue.treasury_keeper.choice_rules", "next": "rules"},
+          {"text": "dialogue.treasury_keeper.choice_leave"}
+        ]
+      },
+      "rules": {"speaker": "speaker.keeper_shi", "text": "dialogue.treasury_keeper.rules"},
+      "granted": {"speaker": "speaker.keeper_shi", "text": "dialogue.treasury_keeper.granted"},
+      "has_writ": {"speaker": "speaker.keeper_shi", "text": "dialogue.treasury_keeper.has_writ"},
+      "after_trial": {"speaker": "speaker.keeper_shi", "text": "dialogue.treasury_keeper.after_trial"},
+      "thief": {"speaker": "speaker.keeper_shi", "text": "dialogue.treasury_keeper.thief"}
+    }
+  },
+  {
+    "id": "smuggler_miao",
+    "starts": [
+      {"if": [{"flag": "sea.treasury.stolen"}], "node": "grin"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.smuggler_miao",
+        "text": "dialogue.smuggler_miao.hello",
+        "effects": [{"stage": ["dragon_armory", "heard"]}],
+        "choices": [
+          {"text": "dialogue.smuggler_miao.choice_sluice", "if": [{"flag": "sea.treasury.sluice_known"}], "next": "sluice"},
+          {"text": "dialogue.smuggler_miao.choice_how", "next": "how"},
+          {"text": "dialogue.smuggler_miao.choice_leave"}
+        ]
+      },
+      "how": {"speaker": "speaker.smuggler_miao", "text": "dialogue.smuggler_miao.how"},
+      "sluice": {"speaker": "speaker.smuggler_miao", "text": "dialogue.smuggler_miao.sluice"},
+      "grin": {"speaker": "speaker.smuggler_miao", "text": "dialogue.smuggler_miao.grin"}
+    }
+  },
+  {
+    "id": "vault_warden",
+    "starts": [{"node": "challenge"}],
+    "nodes": {
+      "challenge": {
+        "speaker": "speaker.vault_warden",
+        "text": "dialogue.vault_warden.challenge",
+        "effects": [{"stage": ["dragon_armory", "heard"]}],
+        "choices": [
+          {
+            "text": "dialogue.vault_warden.choice_writ",
+            "if": [{"item": "vault_writ"}],
+            "effects": [{"flag": ["sea.treasury.warden_gone", 1]}],
+            "next": "bow"
+          },
+          {"text": "dialogue.vault_warden.choice_trial", "effects": [{"fight": "vault_warden"}]},
+          {"text": "dialogue.vault_warden.choice_back"}
+        ]
+      },
+      "bow": {"speaker": "speaker.vault_warden", "text": "dialogue.vault_warden.bow"}
+    }
+  },
+  {
+    "id": "rack_halberd",
+    "starts": [
+      {"if": [{"flag": "sea.weapon.halberd"}], "node": "empty"},
+      {"if": [{"flag": "sea.treasury.warden_gone"}], "node": "open"},
+      {"node": "locked"}
+    ],
+    "nodes": {
+      "open": {
+        "text": "dialogue.rack_halberd.open",
+        "choices": [
+          {
+            "text": "dialogue.rack.claim",
+            "effects": [{"flag": ["sea.weapon.halberd", 1]}, {"item": ["tide_halberd", 1]}, {"stage": ["dragon_armory", "complete"]}],
+            "next": "taken"
+          },
+          {"text": "dialogue.rack.leave"}
+        ]
+      },
+      "locked": {
+        "text": "dialogue.rack_halberd.locked",
+        "choices": [
+          {
+            "text": "dialogue.rack.steal",
+            "if": [{"flag": "sea.treasury.stolen", "op": "==", "value": 0}],
+            "effects": [
+              {"flag": ["sea.weapon.halberd", 1]}, {"flag": ["sea.treasury.stolen", 1]}, {"flag": ["sea.treasury.alarm", 1]}, {"fight": "vault_alarm"}, {"flag": ["sea.treasury.method", 3]},
+              {"reputation": ["dragon", -60]}, {"item": ["tide_halberd", 1]},
+              {"stage": ["dragon_armory", "theft"]}, {"stage": ["dragon_armory", "complete"]}
+            ],
+            "next": "stolen"
+          },
+          {
+            "text": "dialogue.rack.steal_more",
+            "if": [{"flag": "sea.treasury.stolen"}],
+            "effects": [{"flag": ["sea.weapon.halberd", 1]}, {"item": ["tide_halberd", 1]}, {"fight": "vault_alarm_halberd"}, {"message": "quest.dragon_armory.more_guards"}],
+            "next": "taken"
+          },
+          {"text": "dialogue.rack.leave"}
+        ]
+      },
+      "taken": {"text": "dialogue.rack_halberd.taken"},
+      "stolen": {"text": "dialogue.rack.stolen"},
+      "empty": {"text": "dialogue.rack.empty"}
+    }
+  },
+  {
+    "id": "rack_staff",
+    "starts": [
+      {"if": [{"flag": "sea.weapon.staff"}], "node": "empty"},
+      {"if": [{"flag": "sea.treasury.warden_gone"}], "node": "open"},
+      {"node": "locked"}
+    ],
+    "nodes": {
+      "open": {
+        "text": "dialogue.rack_staff.open",
+        "choices": [
+          {
+            "text": "dialogue.rack.claim",
+            "effects": [{"flag": ["sea.weapon.staff", 1]}, {"item": ["jade_dragon_staff", 1]}, {"stage": ["dragon_armory", "complete"]}],
+            "next": "taken"
+          },
+          {"text": "dialogue.rack.leave"}
+        ]
+      },
+      "locked": {
+        "text": "dialogue.rack_staff.locked",
+        "choices": [
+          {
+            "text": "dialogue.rack.steal",
+            "if": [{"flag": "sea.treasury.stolen", "op": "==", "value": 0}],
+            "effects": [
+              {"flag": ["sea.weapon.staff", 1]}, {"flag": ["sea.treasury.stolen", 1]}, {"flag": ["sea.treasury.alarm", 1]}, {"fight": "vault_alarm"}, {"flag": ["sea.treasury.method", 3]},
+              {"reputation": ["dragon", -60]}, {"item": ["jade_dragon_staff", 1]},
+              {"stage": ["dragon_armory", "theft"]}, {"stage": ["dragon_armory", "complete"]}
+            ],
+            "next": "stolen"
+          },
+          {
+            "text": "dialogue.rack.steal_more",
+            "if": [{"flag": "sea.treasury.stolen"}],
+            "effects": [{"flag": ["sea.weapon.staff", 1]}, {"item": ["jade_dragon_staff", 1]}, {"fight": "vault_alarm_staff"}, {"message": "quest.dragon_armory.more_guards"}],
+            "next": "taken"
+          },
+          {"text": "dialogue.rack.leave"}
+        ]
+      },
+      "taken": {"text": "dialogue.rack_staff.taken"},
+      "stolen": {"text": "dialogue.rack.stolen"},
+      "empty": {"text": "dialogue.rack.empty"}
+    }
+  },
+  {
+    "id": "rack_cudgel",
+    "starts": [
+      {"if": [{"flag": "sea.weapon.cudgel"}], "node": "empty"},
+      {"if": [{"flag": "sea.treasury.warden_gone"}], "node": "open"},
+      {"node": "locked"}
+    ],
+    "nodes": {
+      "open": {
+        "text": "dialogue.rack_cudgel.open",
+        "choices": [
+          {
+            "text": "dialogue.rack.claim",
+            "effects": [{"flag": ["sea.weapon.cudgel", 1]}, {"item": ["abyssal_cudgel", 1]}, {"stage": ["dragon_armory", "complete"]}],
+            "next": "taken"
+          },
+          {"text": "dialogue.rack.leave"}
+        ]
+      },
+      "locked": {
+        "text": "dialogue.rack_cudgel.locked",
+        "choices": [
+          {
+            "text": "dialogue.rack.steal",
+            "if": [{"flag": "sea.treasury.stolen", "op": "==", "value": 0}],
+            "effects": [
+              {"flag": ["sea.weapon.cudgel", 1]}, {"flag": ["sea.treasury.stolen", 1]}, {"flag": ["sea.treasury.alarm", 1]}, {"fight": "vault_alarm"}, {"flag": ["sea.treasury.method", 3]},
+              {"reputation": ["dragon", -60]}, {"item": ["abyssal_cudgel", 1]},
+              {"stage": ["dragon_armory", "theft"]}, {"stage": ["dragon_armory", "complete"]}
+            ],
+            "next": "stolen"
+          },
+          {
+            "text": "dialogue.rack.steal_more",
+            "if": [{"flag": "sea.treasury.stolen"}],
+            "effects": [{"flag": ["sea.weapon.cudgel", 1]}, {"item": ["abyssal_cudgel", 1]}, {"fight": "vault_alarm_cudgel"}, {"message": "quest.dragon_armory.more_guards"}],
+            "next": "taken"
+          },
+          {"text": "dialogue.rack.leave"}
+        ]
+      },
+      "taken": {"text": "dialogue.rack_cudgel.taken"},
+      "stolen": {"text": "dialogue.rack.stolen"},
+      "empty": {"text": "dialogue.rack.empty"}
+    }
+  },
+  {
+    "id": "sky_chart",
+    "starts": [{"node": "read"}],
+    "nodes": {
+      "read": {"text": "dialogue.sky_chart.read", "next": "rain"},
+      "rain": {"text": "dialogue.sky_chart.rain"}
+    }
+  },
+  {
+    "id": "pillar_socket",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.pillar_socket.read"}}
+  },
+  {
+    "id": "vault_trial_guard",
+    "starts": [{"node": "stand"}],
+    "nodes": {"stand": {"speaker": "speaker.palace_guard", "text": "dialogue.vault_trial_guard.stand"}}
+  }
+]

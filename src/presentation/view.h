@@ -41,7 +41,7 @@ private:
     void drawLight(const sm::Game& g, sm::Vec2 player, RenderTexture2D& target);
     void drawBoxes(const sm::Game& g);
     bool visible(sm::Vec2 p, float margin = 64) const { return p.x > cam_.x - margin && p.x < cam_.x + VIEW_W + margin && p.y > cam_.y - margin && p.y < cam_.y + VIEW_H + margin; }
-    Vector2 screen(sm::Vec2 p) const { return {std::round(p.x - cam_.x), std::round(p.y - cam_.y)}; }
+    Vector2 screen(sm::Vec2 p) const { return {snap(p.x - cam_.x), snap(p.y - cam_.y)}; }
 
     Resources& res_;
     const Settings& settings_;

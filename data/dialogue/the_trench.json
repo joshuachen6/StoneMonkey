@@ -1,0 +1,171 @@
+[
+  {
+    "id": "trench_hermit",
+    "starts": [
+      {"if": [{"flag": "sea.steadied"}], "node": "after"},
+      {"if": [{"flag": "sea.hermit.met"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.hermit_gu",
+        "text": "dialogue.trench_hermit.hello",
+        "effects": [{"flag": ["sea.hermit.met", 1]}],
+        "next": "wild"
+      },
+      "wild": {
+        "speaker": "speaker.hermit_gu",
+        "text": "dialogue.trench_hermit.wild",
+        "choices": [
+          {"text": "dialogue.trench_hermit.wild.choice1", "effects": [{"stage": ["sea_throne", "court_audience"]}], "next": "pillars"},
+          {"text": "dialogue.trench_hermit.wild.choice2", "next": "court"},
+          {"text": "dialogue.trench_hermit.wild.choice3"}
+        ]
+      },
+      "again": {
+        "speaker": "speaker.hermit_gu",
+        "text": "dialogue.trench_hermit.again",
+        "choices": [
+          {"text": "dialogue.trench_hermit.wild.choice1", "next": "pillars"},
+          {"text": "dialogue.trench_hermit.wild.choice2", "next": "court"},
+          {"text": "dialogue.trench_hermit.wild.choice3"}
+        ]
+      },
+      "pillars": {"speaker": "speaker.hermit_gu", "text": "dialogue.trench_hermit.pillars"},
+      "court": {"speaker": "speaker.hermit_gu", "text": "dialogue.trench_hermit.court"},
+      "after": {"speaker": "speaker.hermit_gu", "text": "dialogue.trench_hermit.after"}
+    }
+  },
+  {
+    "id": "trench_captain",
+    "starts": [
+      {"if": [{"flag": "sea.palace.favor"}], "node": "done"},
+      {"if": [{"flag": "sea.trench.ruins_cleared"}], "node": "reward"},
+      {"if": [{"flag": "sea.captain.met"}], "node": "waiting"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.captain_lin",
+        "text": "dialogue.trench_captain.hello",
+        "effects": [{"flag": ["sea.captain.met", 1]}],
+        "next": "ask"
+      },
+      "ask": {"speaker": "speaker.captain_lin", "text": "dialogue.trench_captain.ask"},
+      "waiting": {"speaker": "speaker.captain_lin", "text": "dialogue.trench_captain.waiting"},
+      "reward": {
+        "speaker": "speaker.captain_lin",
+        "text": "dialogue.trench_captain.reward",
+        "effects": [{"flag": ["sea.palace.favor", 1]}, {"reputation": ["dragon", 15]}, {"essence": 250}],
+        "next": "done"
+      },
+      "done": {"speaker": "speaker.captain_lin", "text": "dialogue.trench_captain.done"}
+    }
+  },
+  {
+    "id": "pillar_trench_north",
+    "starts": [{"if": [{"flag": "sea.pillar.trench_n"}], "node": "done"}, {"node": "still"}],
+    "nodes": {
+      "still": {
+        "text": "dialogue.pillar_trench_north.still",
+        "choices": [
+          {
+            "text": "dialogue.pillar_trench_north.still.choice1",
+            "if": [{"power": "growing_staff"}, {"flag": "sea.pillar.trench_s"}],
+            "effects": [{"flag": ["sea.pillar.trench_n", 1]}, {"stage": ["sea_throne", "pillars_turned"]}],
+            "next": "both"
+          },
+          {
+            "text": "dialogue.pillar_trench_north.still.choice1",
+            "if": [{"power": "growing_staff"}, {"flag": "sea.pillar.trench_s", "op": "==", "value": 0}],
+            "locked": "dialogue.pillar_trench_north.still.locked1",
+            "effects": [{"flag": ["sea.pillar.trench_n", 1]}],
+            "next": "turn"
+          },
+          {"text": "dialogue.pillar_trench_north.still.choice2"}
+        ]
+      },
+      "turn": {"text": "dialogue.pillar_trench_north.turn"},
+      "both": {"text": "dialogue.pillar_trench_north.both"},
+      "done": {"text": "dialogue.pillar_trench_north.done"}
+    }
+  },
+  {
+    "id": "pillar_trench_south",
+    "starts": [{"if": [{"flag": "sea.pillar.trench_s"}], "node": "done"}, {"node": "still"}],
+    "nodes": {
+      "still": {
+        "text": "dialogue.pillar_trench_south.still",
+        "choices": [
+          {
+            "text": "dialogue.pillar_trench_south.still.choice1",
+            "if": [{"power": "growing_staff"}, {"flag": "sea.pillar.trench_n"}],
+            "effects": [{"flag": ["sea.pillar.trench_s", 1]}, {"stage": ["sea_throne", "pillars_turned"]}],
+            "next": "both"
+          },
+          {
+            "text": "dialogue.pillar_trench_south.still.choice1",
+            "if": [{"power": "growing_staff"}, {"flag": "sea.pillar.trench_n", "op": "==", "value": 0}],
+            "locked": "dialogue.pillar_trench_south.still.locked1",
+            "effects": [{"flag": ["sea.pillar.trench_s", 1]}],
+            "next": "turn"
+          },
+          {"text": "dialogue.pillar_trench_south.still.choice2"}
+        ]
+      },
+      "turn": {"text": "dialogue.pillar_trench_south.turn"},
+      "both": {"text": "dialogue.pillar_trench_south.both"},
+      "done": {"text": "dialogue.pillar_trench_south.done"}
+    }
+  },
+  {
+    "id": "trench_scavenger",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.scavenger_peng",
+        "text": "dialogue.trench_scavenger.hello",
+        "choices": [
+          {"text": "dialogue.trench_scavenger.choice_loot", "next": "loot"},
+          {"text": "dialogue.trench_scavenger.choice_leave"}
+        ]
+      },
+      "loot": {"speaker": "speaker.scavenger_peng", "text": "dialogue.trench_scavenger.loot"},
+      "calm": {"speaker": "speaker.scavenger_peng", "text": "dialogue.trench_scavenger.calm"}
+    }
+  },
+  {
+    "id": "lost_sentry",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.lost_sentry", "text": "dialogue.lost_sentry.hello"},
+      "calm": {"speaker": "speaker.lost_sentry", "text": "dialogue.lost_sentry.calm"}
+    }
+  },
+  {
+    "id": "trench_stele",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.trench_stele.read"}}
+  },
+  {
+    "id": "sunken_sword",
+    "starts": [{"if": [{"flag": "sea.trench.sword_iron"}], "node": "bare"}, {"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.sunken_sword.look",
+        "choices": [
+          {
+            "text": "dialogue.sunken_sword.choice_pry",
+            "if": [{"stat": "strength", "value": 4}],
+            "locked": "dialogue.sunken_sword.pry_locked",
+            "effects": [{"flag": ["sea.trench.sword_iron", 1]}, {"item": ["cold_iron", 1]}],
+            "next": "pried"
+          },
+          {"text": "dialogue.sunken_sword.choice_leave"}
+        ]
+      },
+      "pried": {"text": "dialogue.sunken_sword.pried"},
+      "bare": {"text": "dialogue.sunken_sword.bare"}
+    }
+  }
+]

@@ -265,3 +265,43 @@ TEST_CASE("a level 5 player beats the elite in clearly fewer hits than at level 
     CHECK(hits(0, "wooden_staff") == 10);
     CHECK(hits(4, "iron_staff") <= 8);
 }
+
+TEST_CASE("rolling from one direction key to the opposite one never stops the player") {
+    KeyPair k;
+    CHECK(k.update(true, false) == -1);
+    CHECK(k.update(true, true) == 1);     // the new key wins while both are down
+    CHECK(k.update(true, true) == 1);
+    CHECK(k.update(false, true) == 1);
+    CHECK(k.update(true, true) == -1);
+    CHECK(k.update(false, true) == 1);    // letting go of the newer key goes back to the older
+    CHECK(k.update(false, false) == 0);
+}
+
+TEST_CASE("holding sprint without stamina walks steadily instead of stuttering") {
+    Game g = arena();
+    int changes = 0; bool was = true;
+    for (int i = 0; i < 1500; i++) {
+        Input in; in.move = {(i / 60) % 2 ? -1.f : 1.f, 0}; in.sprint = true;
+        g.update(in);
+        CHECK(g.player().moving);
+        changes += g.player().sprinting != was; was = g.player().sprinting;
+    }
+    CHECK(changes <= 14);
+}
+
+TEST_CASE("walking straight slips round a corner but not through a wall") {
+    Game g = arena();
+    int slipped = 0;
+    for (int y = 2; y < g.map().height - 2; y++) for (int x = 3; x < g.map().width - 3; x++) {
+        auto open = [&](int a, int b) { return g.cell(a, b) == Cell::Open; };
+        if (open(x, y) || !open(x - 1, y) || !open(x - 1, y + 1) || !open(x, y + 1) || !open(x + 1, y + 1)) continue;
+        Input in; in.move = {1, 0};
+        D::enemies(g).clear();
+        D::place(g, {x * 16 - 8.f, (y + 1) * 16 + 2.f});    // four pixels too high to pass below the obstacle
+        step(g, 30, in); slipped += g.player().pos.x > x * 16 + 8;
+    }
+    CHECK(slipped > 5);
+    g.enterMap("upper_sea", "tide_stairs"); D::enemies(g).clear();
+    Input in; in.move = {1, 0};
+    for (float y = 26; y < 30; y += .25f) { D::place(g, {87 * 16 - 8.f, y * 16}); D::enemies(g).clear(); step(g, 90, in); CHECK(g.player().pos.x < 88 * 16); }   // the reef beside the toll gate
+}

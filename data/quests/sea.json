@@ -2,6 +2,7 @@
   {
     "id": "pearl_tax",
     "name": "quest.pearl_tax.name",
+    "main": true,
     "stages": [
       {"id": "salt_water", "text": "quest.pearl_tax.salt_water", "next": ["tide_pearl"]},
       {"id": "tide_pearl", "text": "quest.pearl_tax.tide_pearl", "next": ["heard_tax", "ledger_found", "settled"]},

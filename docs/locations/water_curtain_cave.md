@@ -29,7 +29,7 @@ The cave can be entered as soon as the river is freed. While the waterfall is dr
 | --- | --- | --- |
 | Grandmother Mo, `grandmother_mo` | The young ones kept away from the pool | The oldest monkey alive. Saw Wukong climb out of this pool, dripping, with a staff that was not his. Gives the tide pearl after the raid. |
 | Young monkey, `young_monkey` | To touch the pool | Moves here from the mountain after the raid |
-| Old Whisker, `whisker_guard` | To be useful | Only after the talk outcome. Sits by the pool and warns that the currents have gone wrong. |
+| Old Whisker, `whisker_guard` | To be useful | Only after the talk outcome, once *The Stolen River* has ended; until then he stays on the mountain. Sits by the pool and warns that the currents have gone wrong. |
 
 Grandmother Mo tells the sea chapter's opening in three short exchanges: the staff held the sea steady, Wukong took it, and nobody ever took it back.
 
@@ -59,7 +59,7 @@ The tide pearl is a key item. It does not use one of the two charm slots.
 | After the raid | The tribe shelters here, and Mo hands over the tide pearl |
 | Sea chapter under way | The pool covers two more rows of floor |
 
-**Not built yet:** once the sea is steadied, the pool drops below its first line, and the young monkey is finally allowed to touch it. That needs the Deep Sea chapter.
+| Sea steadied (`sea.steadied`) | The pool drops below its first line, Young Monkey touches the water, and Mo comments on the sea's new ruler |
 
 ## Plan checklist
 

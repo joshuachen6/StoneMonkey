@@ -89,9 +89,11 @@ static AttackDef parseAttack(const json& j) {
     else if (t == "circle") a.shape = AttackDef::Circle;
     else if (t == "lane") a.shape = AttackDef::Lane;
     else if (t == "lanes") a.shape = AttackDef::Lanes;
+    else if (t == "ring") a.shape = AttackDef::Ring;
+    else if (t == "cross") a.shape = AttackDef::Cross;
     else if (t == "projectile") a.shape = AttackDef::Projectile;
     else throw std::runtime_error("unknown attack shape " + t);
-    a.reach = s.value("reach", 24.f); a.degrees = s.value("degrees", 90.f); a.width = s.value("width", 16.f);
+    a.reach = s.value("reach", 24.f); a.innerReach = s.value("inner_reach", 0.f); a.degrees = s.value("degrees", 90.f); a.width = s.value("width", 16.f);
     a.projectileSpeed = s.value("speed", 0.f); a.projectileCount = s.value("count", 1);
     a.spread = s.value("spread", 0.f); a.projectileSprite = s.value("sprite", "");
     a.anim = j.value("anim", "attack");
@@ -99,7 +101,7 @@ static AttackDef parseAttack(const json& j) {
     a.stagger = j.value("stagger", a.damage); a.knockback = j.value("knockback", 2.f);
     a.cooldown = j.value("cooldown", 60); a.weight = j.value("weight", 1); a.phase = j.value("phase", 1);
     if (j.contains("range")) { a.minRange = j["range"].at(0); a.maxRange = j["range"].at(1); }
-    a.lunge = j.value("lunge", 0.f); a.atTarget = j.value("at_target", false); a.mark = j.value("mark", false);
+    a.lunge = j.value("lunge", 0.f); a.atTarget = j.value("at_target", false); a.retarget = j.value("retarget", false); a.mark = j.value("mark", false);
     a.hits = j.value("hits", 1); a.gap = j.value("gap", 0); a.lanes = s.value("lanes", 1); a.spacing = s.value("spacing", 0.f);
     a.sideways = j.value("sideways", false); a.turnsTide = j.value("turns_tide", false); a.weaponSprite = j.value("weapon_sprite", "");
     a.stamina = j.value("stamina", 0); a.spirit = j.value("spirit", 0);
@@ -136,7 +138,7 @@ static ItemDef parseItem(const json& j) {
 
 static QuestDef parseQuest(const json& j) {
     QuestDef q;
-    q.id = j.at("id"); q.name = j.at("name");
+    q.id = j.at("id"); q.name = j.at("name"); q.main = j.value("main", false);
     for (auto& s : j.at("stages"))
         q.stages.push_back({s.at("id"), s.at("text"), s.value("next", std::vector<std::string>{}), s.value("end", false)});
     for (auto& h : orEmpty(j, "on"))
@@ -300,8 +302,10 @@ struct Checker {
         // The fairness rules from section 7 of the design document.
         if (a.windup < 24) fail(w, "windup is shorter than 24 ticks");
         if (a.hits < 1 || a.gap < 0) fail(w, "needs at least one hit and no negative gap");
+        if (a.retarget && a.hits > 1 && a.gap < 24) fail(w, "retargeting strikes need a gap of at least 24 ticks");
+        if (a.shape == AttackDef::Ring && (a.innerReach <= 0 || a.innerReach >= a.reach)) fail(w, "ring needs 0 < inner_reach < reach");
         if (a.shape == AttackDef::Lanes && a.spacing - a.width < 24) fail(w, "leaves no room to stand between its lanes");
-        bool large = a.shape == AttackDef::Circle || a.shape == AttackDef::Lanes || (a.shape != AttackDef::Projectile && a.reach >= 48) || a.lunge > 3;
+        bool large = a.shape == AttackDef::Circle || a.shape == AttackDef::Lanes || a.shape == AttackDef::Ring || a.shape == AttackDef::Cross || (a.shape != AttackDef::Projectile && a.reach >= 48) || a.lunge > 3;
         if (large && !a.mark) fail(w, "large attacks must mark the ground");
         if (!a.dodgeable()) {
             float walk = a.windup * 1.5f;   // walking speed is 1.5 pixels per tick
@@ -451,6 +455,7 @@ struct Checker {
                 } else if (o.type == "npc") {
                     file("assets/sprites/" + o.sprite + "/idle.png", ow);
                     if (o.dialogue.empty()) fail(ow, "has nothing to say");
+                    if (auto* foe = m.object(o.standsFor); !o.standsFor.empty() && (!foe || foe->type != "enemy")) fail(ow, "stands for an unknown enemy '" + o.standsFor + "'");
                 } else if (o.type == "entry") {
                     entries[name].insert(o.id);
                     if (m.solidAt(o.rect.centre())) fail(ow, "stands inside something solid");

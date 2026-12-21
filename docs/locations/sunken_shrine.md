@@ -42,7 +42,7 @@ The captain has 98 health and gives 120 essence and 25 to 35 pearls.
 
 ### How it changes
 
-It does not.
+After the talk outcome the river soldiers and the eel captain stop fighting and can be talked to. Any already beaten stay gone.
 
 ## Plan checklist
 

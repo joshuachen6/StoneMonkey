@@ -1,0 +1,114 @@
+[
+  {
+    "id": "tide_halberd",
+    "kind": "weapon",
+    "icon": "weapons_guandao",
+    "multiplier": 1.85,
+    "stamina_regen": 0.15,
+    "name": "item.tide_halberd.name",
+    "text": "item.tide_halberd.text"
+  },
+  {
+    "id": "jade_dragon_staff",
+    "kind": "weapon",
+    "icon": "weapons_jade_blade_sword",
+    "multiplier": 1.72,
+    "spirit": 35,
+    "kill_spirit": 8,
+    "name": "item.jade_dragon_staff.name",
+    "text": "item.jade_dragon_staff.text"
+  },
+  {
+    "id": "abyssal_cudgel",
+    "kind": "weapon",
+    "icon": "weapons_staff_iron",
+    "multiplier": 1.78,
+    "defense": 12,
+    "health": 25,
+    "name": "item.abyssal_cudgel.name",
+    "text": "item.abyssal_cudgel.text"
+  },
+  {
+    "id": "deep_sea_cloak",
+    "kind": "armor",
+    "icon": "armour_robe_indigo",
+    "defense": 48,
+    "current_resist": 0.2,
+    "price": 260,
+    "name": "item.deep_sea_cloak.name",
+    "text": "item.deep_sea_cloak.text"
+  },
+  {
+    "id": "dragon_armor",
+    "kind": "armor",
+    "icon": "armour_lamellar_armour",
+    "defense": 54,
+    "health": 25,
+    "price": 340,
+    "name": "item.dragon_armor.name",
+    "text": "item.dragon_armor.text"
+  },
+  {
+    "id": "sea_jade_beads",
+    "kind": "charm",
+    "icon": "peaks_artifacts_jade_pendant_cloud",
+    "stamina_regen": 0.35,
+    "spirit": 15,
+    "price": 180,
+    "name": "item.sea_jade_beads.name",
+    "text": "item.sea_jade_beads.text"
+  },
+  {
+    "id": "dragon_bracer",
+    "kind": "charm",
+    "icon": "armour_leather_bracer",
+    "damage_bonus": 0.18,
+    "defense": 6,
+    "price": 240,
+    "name": "item.dragon_bracer.name",
+    "text": "item.dragon_bracer.text"
+  },
+  {
+    "id": "abyssal_lantern",
+    "kind": "charm",
+    "icon": "peaks_stones_moon_crystal_shard",
+    "spirit": 20,
+    "current_resist": 0.3,
+    "name": "item.abyssal_lantern.name",
+    "text": "item.abyssal_lantern.text"
+  },
+  {
+    "id": "abyssal_pearl",
+    "kind": "charm",
+    "icon": "peaks_stones_spirit_pearl",
+    "damage_bonus": 0.15,
+    "spirit": 15,
+    "name": "item.abyssal_pearl.name",
+    "text": "item.abyssal_pearl.text"
+  },
+  {
+    "id": "crab_charm",
+    "kind": "charm",
+    "icon": "peaks_artifacts_bagua_medallion",
+    "defense": 12,
+    "name": "item.crab_charm.name",
+    "text": "item.crab_charm.text"
+  },
+  {
+    "id": "forged_pass",
+    "kind": "key",
+    "icon": "manuals_letter",
+    "price": 40,
+    "max": 1,
+    "name": "item.forged_pass.name",
+    "text": "item.forged_pass.text"
+  },
+  {
+    "id": "vault_writ",
+    "kind": "key",
+    "icon": "manuals_imperial_edict",
+    "max": 1,
+    "name": "item.vault_writ.name",
+    "text": "item.vault_writ.text"
+  }
+]

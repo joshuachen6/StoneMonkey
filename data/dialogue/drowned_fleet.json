@@ -122,10 +122,5 @@
       "done": {"text": "dialogue.pillar_fleet.done"}
     }
   },
-  {
-    "id": "to_deep_sea",
-    "starts": [{"node": "edge"}],
-    "nodes": {"edge": {"text": "dialogue.to_deep_sea.edge", "next": "soon"}, "soon": {"text": "dialogue.to_deep_sea.soon"}}
-  },
   {"id": "deck_gate", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.deck_gate.look"}}}
 ]

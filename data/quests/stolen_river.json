@@ -1,6 +1,7 @@
 {
   "id": "stolen_river",
   "name": "quest.stolen_river.name",
+  "main": true,
   "stages": [
     {"id": "dry_falls", "text": "quest.stolen_river.dry_falls", "next": ["heard_elder", "river_freed", "elder_convinced", "summons_forged"]},
     {"id": "heard_elder", "text": "quest.stolen_river.heard_elder", "next": ["elder_convinced", "summons_forged", "river_freed"]},

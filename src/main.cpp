@@ -64,8 +64,7 @@ int main(int argc, char** argv) {
     DebugTools debug(game, content, view, controls, root, script);
 #endif
 
-    RenderTexture2D target = LoadRenderTexture(VIEW_W, VIEW_H);
-    SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);
+    RenderTexture2D target = LoadRenderTexture(VIEW_W * ART, VIEW_H * ART), enlarged{};
     const double TICK = 1.0 / sm::TICKS_PER_SECOND;
     double accumulator = 0;
     bool fullscreen = false;
@@ -74,7 +73,7 @@ int main(int argc, char** argv) {
         if (IsKeyPressed(KEY_F11)) { settings.fullscreen = !settings.fullscreen; settings.save(settingsFile); }
         if (settings.fullscreen != fullscreen && script.empty()) { fullscreen = settings.fullscreen; ToggleBorderlessWindowed(); }
 
-        // the picture is scaled by whole numbers, with borders where it does not fit exactly
+        // screen pixels to a unit, always a whole number, with borders where the picture does not fit exactly
         float scale = std::max(1.f, std::floor(std::min(GetScreenWidth() / (float)VIEW_W, GetScreenHeight() / (float)VIEW_H)));
         Vector2 offset{std::floor((GetScreenWidth() - VIEW_W * scale) / 2), std::floor((GetScreenHeight() - VIEW_H * scale) / 2)};
 
@@ -109,24 +108,48 @@ int main(int argc, char** argv) {
         if (game.mode() == sm::Mode::Menu && game.has(sm::Mode::Exploring)) view.minimap(game);
 
         mode = game.mode();
-        BeginTextureMode(target);
+        beginPicture(target);
         ClearBackground(pal::ink);
         if (game.has(sm::Mode::Exploring)) view.draw(game, (float)(accumulator / TICK), target);
         ui.draw(game);
         EndTextureMode();
         if (game.mode() != mode) controls.pending.clearPresses();
 
+        // An odd scale leaves the picture between two whole sizes, one and a half times on a 1920 by 1080 screen.
+        // It is first enlarged to the next whole size and then smoothed down, so all its pixels stay equally large.
+        float size = scale / ART; int whole = (int)std::ceil(size);
+        bool even = size == (float)whole;
+        const RenderTexture2D* shown = &target;
+        rlDrawRenderBatchActive();
+        SetTextureFilter(target.texture, even || whole > 1 ? TEXTURE_FILTER_POINT : TEXTURE_FILTER_BILINEAR);
+        if (!even && whole > 1) {
+            if (enlarged.texture.width != target.texture.width * whole) {
+                if (enlarged.id) UnloadRenderTexture(enlarged);
+                enlarged = LoadRenderTexture(target.texture.width * whole, target.texture.height * whole);
+                SetTextureFilter(enlarged.texture, TEXTURE_FILTER_BILINEAR);
+            }
+            BeginTextureMode(enlarged);
+            rlSetBlendFactors(RL_ONE, RL_ZERO, RL_FUNC_ADD);
+            BeginBlendMode(BLEND_CUSTOM);
+            DrawTexturePro(target.texture, {0, 0, (float)target.texture.width, -(float)target.texture.height}, {0, 0, (float)enlarged.texture.width, (float)enlarged.texture.height}, {0, 0}, 0, WHITE);
+            EndBlendMode();
+            EndTextureMode();
+            shown = &enlarged;
+        }
+
         BeginDrawing();
         ClearBackground(BLACK);
         rlSetBlendFactors(RL_ONE, RL_ZERO, RL_FUNC_ADD);   // the picture is opaque: ignore the alpha left by blending into it
         BeginBlendMode(BLEND_CUSTOM);
-        DrawTexturePro(target.texture, {0, 0, VIEW_W, -(float)VIEW_H}, {offset.x, offset.y, VIEW_W * scale, VIEW_H * scale}, {0, 0}, 0, WHITE);
+        DrawTexturePro(shown->texture, {0, 0, (float)shown->texture.width, -(float)shown->texture.height}, {offset.x, offset.y, VIEW_W * scale, VIEW_H * scale}, {0, 0}, 0, WHITE);
         EndBlendMode();
 #ifdef SM_DEBUG_TOOLS
         debug.draw(target);
 #endif
         EndDrawing();
     }
+    if (enlarged.id) UnloadRenderTexture(enlarged);
+    UnloadRenderTexture(target);
     res.unload();
     if (IsAudioDeviceReady()) CloseAudioDevice();
     CloseWindow();

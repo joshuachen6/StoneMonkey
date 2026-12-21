@@ -3,7 +3,7 @@
 
 namespace sm {
 
-static constexpr float WALK = 1.5f, SPRINT = 2.3f, DODGE_SPEED = 4.2f, SPRINT_COST = 12.f / 60, STAMINA_REFILL = 35.f / 60;
+static constexpr float WALK = 1.5f, SPRINT = 2.3f, DODGE_SPEED = 4.2f, SPRINT_COST = 12.f / 60, SPRINT_AGAIN = 20, CORNER = 7, STAMINA_REFILL = 35.f / 60;
 
 float Game::damage(float base, float weapon, int strength, float defense) {
     float attack = base * weapon * (1 + 0.03f * strength);
@@ -83,7 +83,8 @@ void Game::playerTimers() {
         case Player::Eat:
             if (p.t == EAT_WINDUP) {
                 give("peach", -1);
-                p.hp = std::min(maxHealth(), p.hp + content_->items.at("peach").heal);
+                float heal = std::max(content_->items.at("peach").heal, maxHealth() * .45f);
+                p.hp = std::min(maxHealth(), p.hp + heal);
                 emit("healed", "", p.pos);
             }
             finish(EAT_WINDUP + EAT_RECOVERY);
@@ -144,7 +145,9 @@ void Game::playerMovement(const Input& in) {
     if (p.state == Player::Free && in.move.len() > .1f) {
         Vec2 dir = in.move.len() > 1 ? in.move.norm() : in.move;
         float speed = WALK;
-        if (in.sprint && p.stamina > SPRINT_COST) {
+        if (p.stamina <= SPRINT_COST) p.winded = true;
+        if (p.stamina >= SPRINT_AGAIN || !in.sprint) p.winded = false;
+        if (in.sprint && !p.winded && p.stamina > SPRINT_COST) {
             p.sprinting = true; speed = SPRINT;
             p.stamina -= SPRINT_COST; p.sinceStamina = 0;
         }
@@ -159,7 +162,18 @@ void Game::playerMovement(const Input& in) {
         v = in.move.norm() * .5f; p.moving = true;
     }
     p.vel = v;
+    Vec2 before = p.pos;
     move(p.pos, v + p.push, 5);
+    // caught on a corner while walking straight: slip round it instead of stopping
+    if (p.state == Player::Free && p.moving && dist(before, p.pos) < .2f && std::max(std::abs(p.facing.x), std::abs(p.facing.y)) > .9f) {
+        Vec2 ahead = std::abs(p.facing.x) > .9f ? Vec2{p.facing.x > 0 ? 1.f : -1.f, 0} : Vec2{0, p.facing.y > 0 ? 1.f : -1.f}, side{ahead.y, ahead.x};
+        for (float s = 1; s <= CORNER; s++) for (float way : {1.f, -1.f}) {
+            Vec2 q = p.pos + side * (s * way);
+            if (bodyBlocked(q, 5) || bodyBlocked(q + ahead * 3, 5)) continue;
+            move(p.pos, side * (way * std::min(s, v.len())), 5);
+            s = CORNER; break;
+        }
+    }
     p.push = p.push * .8f;
 }
 
@@ -178,6 +192,14 @@ Vec2 Game::currentAt(Vec2 p) const {
     Vec2 sum;
     for (size_t i = 0; i < map_.objects.size(); i++) if (map_.objects[i].type == "current" && map_.objects[i].rect.contains(p)) sum += flow(i);
     return sum;
+}
+
+// Would a stream here carry off someone this fast? Currents that only run in a boss fight do not count: there is no going round those.
+bool Game::sweptAway(Vec2 p, float speed) const {
+    if (!map_.sea) return false;
+    Vec2 sum;
+    for (size_t i = 0; i < map_.objects.size(); i++) if (auto& o = map_.objects[i]; o.type == "current" && o.boss.empty() && o.rect.contains(p)) sum += flow(i);
+    return sum.len() >= speed;
 }
 
 // Currents push everyone who stands in them, awake or not. Only bosses are too heavy.
@@ -221,6 +243,15 @@ bool Game::inShape(const AttackDef& a, Vec2 o, Vec2 f, Vec2 aim, Vec2 target, fl
             for (int i = 0; i < a.lanes; i++) if (std::abs(across - (i - (a.lanes - 1) / 2.f) * a.spacing) < a.width / 2 + r) return true;
             return false;
         }
+        case AttackDef::Ring: {
+            Vec2 c = a.atTarget ? Vec2{aim.x, aim.y - 6} : o;
+            float l = dist(c, target);
+            return l >= a.innerReach - r && l <= a.reach + r;
+        }
+        case AttackDef::Cross: {
+            float along = std::abs(d.dot(f)), across = std::abs(d.x * -f.y + d.y * f.x);
+            return (along < a.reach + r && across < a.width / 2 + r) || (across < a.reach + r && along < a.width / 2 + r);
+        }
         default: return false;
     }
 }
@@ -256,7 +287,7 @@ void Game::hitEnemy(Enemy& e, const AttackDef& a, Vec2 from) {
     float stagger = a.stagger;
     if (e.def->blockDegrees > 0 && e.state != Enemy::Staggered && !(e.state == Enemy::Attack && e.t > e.attack->windup)) {
         float angle = std::acos(std::clamp((from - e.pos).norm().dot(e.facing), -1.f, 1.f)) * 180 / PI_F;
-        if (angle < e.def->blockDegrees / 2) { amount = std::max(1.f, amount * .15f); stagger *= .8f; emit("blocked", e.def->id, e.pos, amount); }
+        if (angle < e.def->blockDegrees / 2) { amount = std::max(1.f, amount * .15f); emit("blocked", e.def->id, e.pos, amount); }
     }
     e.hp -= amount;
     e.flash = 8;

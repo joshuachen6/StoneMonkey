@@ -24,7 +24,7 @@ The story says forty ships. The map shows the flagship and 20 wrecks, and the re
 | Keel tunnel, north-east | Hidden, or shown as a favor | Pearl Village |
 | `stream_south`, north-west | Power: `pillar_west` in the Shallows | Coral Shallows |
 | Door on the flagship, `to_hold` | Open | `flagship_hold` |
-| `to_deep_sea`, south | Closed until `pillar_fleet` is turned | The Trench. It is not built, so today the edge only shows the palace lights and says that the story stops here. |
+| `to_deep_sea`, south | Closed until `pillar_fleet` is turned | The Trench in the Deep Sea (`deep_sea`, entry `from_upper_sea`) |
 
 ### People
 
@@ -42,7 +42,7 @@ The story says forty ships. The map shows the flagship and 20 wrecks, and the re
 | `hull_gate` | Two drowned sailors and a crab soldier | The sailors throw over the crab's shield |
 | `wreck_row` | Two drowned sailors and a reef eel | Between the western wrecks, across a weak current |
 | `deck_crew` | Four drowned sailors | Join the boss fight, unless the roll has been read |
-| `ghost_admiral` | The Ghost Admiral | 520 health, six attacks. The last two begin at half health. |
+| `ghost_admiral` | The Ghost Admiral | 540 health, seven attacks. The last three begin at half health. |
 
 New type: the **drowned sailor** throws a harpoon on a chain. A hit pulls the player closer, so distance is not safety.
 
@@ -50,14 +50,15 @@ New type: the **drowned sailor** throws a harpoon on a chain. A hit pulls the pl
 
 | Attack | Windup | Active | Recovery | Damage | What it asks |
 | --- | --- | --- | --- | --- | --- |
-| Saber cut | 28 | 6 | 40 | 24 | Dodge through |
-| Double cut | 28 | 6, twice | 54 | 18 each | Do not strike back too early |
-| Anchor swing | 48 | 10 | 72 | 38 | Move out of the marked circle, or dodge through |
-| Boarding charge | 42 | 26 | 60 | 32 | Step aside. It is too long to dodge through. |
-| Broadside, phase two | 60 | 12 | 60 | 30 | Stand between the marked lanes |
-| Turn of the tide, phase two | 50 | 8 | 90 | 20 | The deck current reverses. Use it. |
+| Saber cut | 26 | 6 | 34 | 29 | Dodge through |
+| Triple cut | 26 | 6, thrice | 46 | 21 each | Wait out all three slashes before countering |
+| Anchor swing | 44 | 10 | 54 | 42 | Move out of the wide marked circle, or dodge through |
+| Boarding charge | 36 | 24 | 48 | 36 | Step aside. It is too long to dodge through. |
+| Ghost volley, phase two | 36 | 4 | 38 | 26 | Weave between or dodge through 3 pulling harpoons |
+| Broadside, phase two | 50 | 12 | 48 | 36 | Stand between the marked lanes |
+| Turn of the tide, phase two | 44 | 8 | 58 | 32 | Both strips reverse. Use them. |
 
-In phase two the deck current pushes everyone by 1 pixel per tick. The Admiral is not pushed.
+In phase two a current runs along the north and south rails, three rows each and in opposite directions. It pushes everyone in it by 1 pixel per tick, except the Admiral. The eight rows in the middle stay calm, so he can always be reached.
 
 Stepping onto the main deck starts his first words. The stern rail behind him, `deck_gate`, stays chained until he is settled. The hatch to the hold is on the stern deck, which can be reached from the east without meeting him.
 

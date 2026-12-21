@@ -76,7 +76,6 @@ void DebugTools::draw(const RenderTexture2D& picture) {
         Image i = LoadImageFromTexture(picture.texture);
         ImageFlipVertical(&i);
         ImageFormat(&i, PIXELFORMAT_UNCOMPRESSED_R8G8B8);
-        ImageResizeNN(&i, i.width * 2, i.height * 2);
         ExportImage(i, shot_.c_str());
         UnloadImage(i);
         shot_.clear();
@@ -101,8 +100,12 @@ void DebugTools::panel() {
     }
     if (game_.has(Mode::Exploring)) {
         if (ImGui::CollapsingHeader("Teleport")) {
-            for (auto id : {"flower_fruit_mountain", "stone_ferry", "sunken_shrine", "hermit_clearing", "water_curtain_cave", "upper_sea", "flagship_hold", "ambush_road", "ambush_forest"})
-                if (ImGui::Button(id)) game_.enterMap(id, std::string(id) == "sunken_shrine" ? "door" : std::string(id) == "water_curtain_cave" ? "behind_falls" : std::string(id) == "upper_sea" ? "tide_stairs" : std::string(id) == "flagship_hold" ? "ladder" : std::string(id).rfind("ambush", 0) == 0 ? "start" : "from_scroll");
+            for (auto id : {"flower_fruit_mountain", "stone_ferry", "sunken_shrine", "hermit_clearing", "water_curtain_cave", "upper_sea", "flagship_hold", "deep_sea", "treasury", "palace_throne", "jade_inn", "imperial_archive", "garrison_hall", "ambush_road", "ambush_forest"})
+                if (ImGui::Button(id)) {
+                    std::string s = id;
+                    std::string entry = s == "sunken_shrine" ? "door" : s == "water_curtain_cave" ? "behind_falls" : s == "upper_sea" ? "tide_stairs" : s == "flagship_hold" ? "ladder" : s == "deep_sea" ? "from_upper_sea" : s == "treasury" ? "from_palace" : (s == "palace_throne" || s == "imperial_archive") ? "from_court" : (s == "jade_inn" || s == "garrison_hall") ? "from_city" : s.rfind("ambush", 0) == 0 ? "start" : "from_scroll";
+                    game_.enterMap(id, entry);
+                }
             ImGui::Separator();
             for (auto& o : game_.map().objects) if (o.type != "enemy" && ImGui::Selectable((o.type + "  " + o.id).c_str())) { D::place(game_, o.rect.centre() + Vec2{0, 16}); break; }
         }
@@ -132,7 +135,7 @@ void DebugTools::panel() {
 }
 
 // Script lines: new | load <slot> | wait <ticks> | tap <light|heavy|dodge|eat|power|interact|menu|pause> [x y] | hold <x> <y> <ticks> | nav <up|down|left|right|confirm|cancel|tab>
-//               map <id> <entry> | at <x> <y> (tiles) | near <object> | do <effects json> | spawn <enemy> <dx> <dy> | hp <n> | skip | boxes | shot <file> | print | die
+//               map <id> <entry> | at <x> <y> (tiles) | near <object> | do <effects json> | spawn <enemy> <dx> <dy> | hp <n> | bosshp <fraction> | skip | boxes | shot <file> | print | die
 //               devices (listen to real input from here on) | key <raylib key code> <frames>
 void DebugTools::runScript() {
     if (controls_.ignoreDevices) controls_.nav = {};
@@ -166,6 +169,7 @@ void DebugTools::runScript() {
         if (op == "key") { in >> key_ >> keyFrames_; keyFrames_ = std::max(keyFrames_, 1); wait_ = keyFrames_ + 2; return; }
         if (op == "die") { D::player(game_).hp = 0; D::player(game_).state = Player::Dead; D::player(game_).t = 0; }
         if (op == "hp") in >> D::player(game_).hp;
+        if (op == "bosshp") { float k; in >> k; D::enemies(game_).each([&](Enemy& e) { if (e.def->boss()) e.hp = e.def->hp * k; }); }
         if (op == "skip") for (int i = 0; i < 40 && game_.mode() == Mode::Dialogue; i++) game_.choose((int)game_.choices().size() - 1);
         if (op == "boxes") view_.showBoxes = !view_.showBoxes;
         if (op == "print") std::cout << "mode " << (int)game_.mode() << " map " << game_.map().id << " at " << game_.player().pos.x / 16 << "," << game_.player().pos.y / 16 << " hp " << game_.player().hp << " state " << game_.player().state << "\n";

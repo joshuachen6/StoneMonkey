@@ -136,6 +136,7 @@
         "text": "dialogue.merchant_bixi.hello",
         "choices": [
           {"text": "dialogue.merchant_bixi.hello.choice1", "effects": [{"shop": "pearl_merchant"}], "next": ""},
+          {"text": "dialogue.merchant_bixi.hello.choice2_2", "next": "roads"},
           {"text": "dialogue.merchant_bixi.hello.choice2", "next": ""}
         ]
       },
@@ -144,8 +145,15 @@
         "text": "dialogue.merchant_bixi.suspicious",
         "choices": [
           {"text": "dialogue.merchant_bixi.suspicious.choice1", "effects": [{"shop": "pearl_merchant"}], "next": ""},
+          {"text": "dialogue.merchant_bixi.suspicious.choice2_2", "next": "roads"},
           {"text": "dialogue.merchant_bixi.suspicious.choice2", "next": ""}
         ]
+      },
+      "roads": {
+        "speaker": "speaker.bixi",
+        "text": "dialogue.merchant_bixi.roads",
+        "effects": [{"flag": ["place.cracked_plain", 1]}, {"flag": ["place.white_bone_ridge", 1]}],
+        "next": ""
       }
     }
   },
@@ -202,7 +210,8 @@
     "starts": [{"if": [{"flag": "river.catfish.outcome"}], "node": "after"}, {"node": "warn"}],
     "nodes": {
       "warn": {"speaker": "speaker.town_guard", "text": "dialogue.town_guard.warn", "next": ""},
-      "after": {"speaker": "speaker.town_guard", "text": "dialogue.town_guard.after", "next": ""}
+      "after": {"speaker": "speaker.town_guard", "text": "dialogue.town_guard.after", "next": "rumor"},
+      "rumor": {"speaker": "speaker.town_guard", "text": "dialogue.town_guard.rumor", "effects": [{"flag": ["place.cracked_plain", 1]}], "next": ""}
     }
   },
   {
@@ -328,5 +337,7 @@
       "again": {"speaker": "speaker.hermit", "text": "dialogue.hermit.again", "next": ""},
       "annoyed": {"speaker": "speaker.hermit", "text": "dialogue.hermit.annoyed", "next": ""}
     }
-  }
+  },
+  {"id": "river_folk", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.river_folk", "text": "dialogue.river_folk.hello", "next": ""}}},
+  {"id": "river_captain", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.eel_captain", "text": "dialogue.river_captain.hello", "next": ""}}}
 ]

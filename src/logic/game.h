@@ -52,6 +52,7 @@ struct Player {
     Action buffered = None; int bufferTicks = 0; Vec2 bufferAim;
     Vec2 from, to;                   // vault path, dodge direction in `to`
     bool moving = false, sprinting = false;
+    bool winded = false;             // ran out of breath: walks until some stamina is back
     bool invincible() const;
 };
 
@@ -153,6 +154,7 @@ public:
     const ShopDef* shop() const { return shop_; }
     int price(const ItemDef& i) const;
     const ItemStack* ore() const;                                     // something that pays for an upgrade, if the player has it
+    bool upgradeNeedsOre(const std::string& item) const;              // levels 4 and 5 cannot be bought with pearls
     int upgradePrice(const std::string& item) const;                  // 0 when it cannot be upgraded
     bool shopClosed() const;
     Vec2 marker() const { return marker_; }
@@ -160,6 +162,7 @@ public:
     bool placeKnown(const Place& p) const { return world_.flag("place." + p.id) != 0; }
     Vec2 flow(size_t object) const;                                   // what a current does right now; zero when it is still
     Vec2 currentAt(Vec2 p) const;
+    bool sweptAway(Vec2 p, float speed) const;
     bool canSave() const;
     SaveStore* saves() const { return saves_; }
     uint64_t hash() const;                                            // fingerprint of the fight, for replay tests

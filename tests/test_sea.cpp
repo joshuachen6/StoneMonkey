@@ -198,7 +198,7 @@ TEST_CASE("The Drowned Fleet: fight, the roll, and the order") {
     {   // stepping on the deck starts it
         Game g = boarded(); REQUIRE(g.mode() == Mode::Dialogue);
         say(g, "Raise the staff"); step(g, 2);
-        REQUIRE(g.boss()); int crew = 0; g.enemies().each([&](const Enemy& e) { crew += e.group == "deck_crew"; }); CHECK(crew == 4);
+        REQUIRE(g.boss()); int crew = 0; g.enemies().each([&](const Enemy& e) { crew += e.group == "deck_crew"; }); CHECK(crew == 6);
         killGroup(g, "ghost_admiral");
         CHECK(g.world().flag("sea.fleet.outcome") == 1); CHECK(g.character().count("admirals_coat") == 1);
     }
@@ -209,7 +209,9 @@ TEST_CASE("The Drowned Fleet: fight, the roll, and the order") {
         killGroup(g, "ghost_admiral"); CHECK(g.world().flag("sea.fleet.outcome") == 2);
         go(g, 73, 119); use(g, "pillar_fleet"); say(g, "Set the growing staff"); finish(g);
         CHECK(run(g, tile(73, 118), {0, 1}, false, 6 * 16));
-        use(g, "to_deep_sea"); finish(g); CHECK(g.map().id == "upper_sea");
+        D::place(g, tile(73, 125));
+        for (int i = 0; i < 60 && g.map().id == "upper_sea"; i++) { Input in; in.move = {0, 1}; g.update(in); }
+        CHECK(g.map().id == "deep_sea");
     }
     {   // his name ends it without a blow
         Game g = atSea(); D::world(g).flags["sea.fleet.knows_name"] = 1; hold(g, {"muster_roll"});
@@ -234,6 +236,9 @@ TEST_CASE("the admiral's current starts in his second phase and turns with the t
         if (!first) first = g.flow(deck).x;
         for (auto& e : g.takeEvents()) turned += e.type == "tide_turned";
     }
+    // along the rails only, one strip each way; the middle of the deck never moves
+    CHECK(g.flow((size_t)npc(g, "deck_current_south")).x == doctest::Approx(1));
+    for (float x = 60; x < 86; x++) for (float y = 101; y < 109; y++) CHECK(g.currentAt({x * 16 + 8, y * 16 + 8}).len() == 0);
     CHECK(first == doctest::Approx(1)); REQUIRE(turned); CHECK(g.flow(deck).x == doctest::Approx(-1));
 }
 

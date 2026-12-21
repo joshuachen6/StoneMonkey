@@ -25,15 +25,16 @@ Conditions parseConditions(const json& j);
 Effects parseEffects(const json& j);
 
 struct AttackDef {
-    enum Shape { Arc, Circle, Lane, Lanes, Projectile } shape = Arc;
+    enum Shape { Arc, Circle, Lane, Lanes, Ring, Cross, Projectile } shape = Arc;
     std::string id, anim = "attack";
-    float reach = 24, degrees = 90, width = 16;   // arc: reach+degrees, circle: reach, lane: reach+width
+    float reach = 24, innerReach = 0, degrees = 90, width = 16;   // arc: reach+degrees, circle: reach, ring: innerReach..reach, lane/cross: reach+width
     int windup = 24, active = 6, recovery = 30;
     float damage = 10, stagger = 10, knockback = 2;
     int cooldown = 60, weight = 1, phase = 1;
     float minRange = 0, maxRange = 30;
     float lunge = 0;           // forward movement per active tick
     bool atTarget = false;     // the shape is centred on where the target stood when the windup began
+    bool retarget = false;     // multi-hit atTarget attacks re-lock onto the target during each gap
     bool mark = false;         // draw the shape on the ground during the windup
     int stamina = 0, spirit = 0;
     float projectileSpeed = 0; int projectileCount = 1; float spread = 0; std::string projectileSprite;
@@ -82,6 +83,7 @@ struct QuestStage { std::string id, text; std::vector<std::string> next; bool en
 struct QuestHook { std::string event, id; Conditions conditions; Effects effects; };
 struct QuestDef {
     std::string id, name;
+    bool main = false;                // listed first in the menu
     std::vector<QuestStage> stages;   // the first stage is where the quest starts
     std::vector<QuestHook> hooks;
     const QuestStage* stage(const std::string& s) const;

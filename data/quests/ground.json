@@ -1,0 +1,88 @@
+[
+  {
+    "id": "empty_granary",
+    "name": "quest.empty_granary.name",
+    "main": true,
+    "stages": [
+      {"id": "dry_town", "text": "quest.empty_granary.dry_town", "next": ["heard_fang", "ledger_found", "granary_open", "convoy_ready", "settled"]},
+      {"id": "heard_fang", "text": "quest.empty_granary.heard_fang", "next": ["ledger_found", "granary_open", "convoy_ready", "settled"]},
+      {"id": "ledger_found", "text": "quest.empty_granary.ledger_found", "next": ["granary_open", "convoy_ready", "settled"]},
+      {"id": "granary_open", "text": "quest.empty_granary.granary_open", "next": ["settled", "convoy_ready"]},
+      {"id": "convoy_ready", "text": "quest.empty_granary.convoy_ready", "next": ["settled", "granary_open"]},
+      {"id": "settled", "text": "quest.empty_granary.settled", "next": ["complete"]},
+      {"id": "complete", "text": "quest.empty_granary.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "enemy_killed",
+        "id": "iron_horse",
+        "if": [{"flag": "plain.grain.outcome", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["plain.grain.outcome", 1]},
+          {"stage": ["empty_granary", "settled"]},
+          {"reputation": ["demons", -10]},
+          {"reputation": ["towns", 10]},
+          {"item": ["plough_staff", 1]},
+          {"message": "quest.empty_granary.on1.message"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "barn_bell",
+    "name": "quest.barn_bell.name",
+    "stages": [
+      {"id": "asked", "text": "quest.barn_bell.asked", "next": ["found", "complete"]},
+      {"id": "found", "text": "quest.barn_bell.found", "next": ["complete"]},
+      {"id": "complete", "text": "quest.barn_bell.complete", "end": true}
+    ]
+  },
+  {
+    "id": "three_faces",
+    "name": "quest.three_faces.name",
+    "main": true,
+    "stages": [
+      {"id": "names_at_night", "text": "quest.three_faces.names_at_night", "next": ["heard_abbot", "mirror_found", "abbot_convinced", "settled"]},
+      {"id": "heard_abbot", "text": "quest.three_faces.heard_abbot", "next": ["mirror_found", "abbot_convinced", "settled"]},
+      {"id": "mirror_found", "text": "quest.three_faces.mirror_found", "next": ["abbot_convinced", "settled"]},
+      {"id": "abbot_convinced", "text": "quest.three_faces.abbot_convinced", "next": ["mirror_found", "settled"]},
+      {"id": "settled", "text": "quest.three_faces.settled", "next": ["complete"]},
+      {"id": "complete", "text": "quest.three_faces.complete", "end": true}
+    ],
+    "on": [
+      {"event": "item_gained", "id": "bronze_mirror", "effects": [{"stage": ["three_faces", "mirror_found"]}]},
+      {
+        "event": "enemy_killed",
+        "id": "bone_girl",
+        "effects": [{"flag": ["ridge.faces_broken", 1]}, {"fight": "face_2"}, {"message": "quest.three_faces.on2.message"}]
+      },
+      {
+        "event": "enemy_killed",
+        "id": "bone_mother",
+        "effects": [{"flag": ["ridge.faces_broken", 2]}, {"fight": "face_3"}, {"message": "quest.three_faces.on3.message"}]
+      },
+      {
+        "event": "enemy_killed",
+        "id": "bone_lady",
+        "if": [{"flag": "ridge.faces.outcome", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["ridge.faces.outcome", 1]},
+          {"stage": ["three_faces", "settled"]},
+          {"reputation": ["underworld", -10]},
+          {"reputation": ["towns", 10]},
+          {"item": ["bone_staff", 1]},
+          {"message": "quest.three_faces.on4.message"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cold_lanterns",
+    "name": "quest.cold_lanterns.name",
+    "stages": [
+      {"id": "asked", "text": "quest.cold_lanterns.asked", "next": ["lit", "complete"]},
+      {"id": "lit", "text": "quest.cold_lanterns.lit", "next": ["complete"]},
+      {"id": "complete", "text": "quest.cold_lanterns.complete", "end": true}
+    ]
+  }
+]

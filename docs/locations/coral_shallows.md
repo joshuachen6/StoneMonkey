@@ -79,7 +79,7 @@ New types: the **crab soldier** guards its front and shoves sideways, so current
 | A pillar is turned | Its stream runs the other way for good, and the enemies near it move |
 | Ghost Admiral settled | Fewer drowned things wash ashore, and `road_crabs` leave |
 
-**Not built yet:** once the sea is steadied, `stream_lesson` stops and color returns to the white coral.
+| Sea steadied (`sea.steadied`) | `stream_lesson` stops and color returns to the white coral |
 
 ## Plan checklist
 

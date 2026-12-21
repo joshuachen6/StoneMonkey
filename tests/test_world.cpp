@@ -23,8 +23,34 @@ static void homecoming(Game& g, int outcome) {
     CHECK(g.objectActive(npc(g, "whisker_guard")) == (outcome == 2));
     killGroup(g, "mountain_raid");
     CHECK(g.world().stage("stolen_river") == "mountain_safe");
+    CHECK(g.objectActive(npc(g, "whisker_guard")) == (outcome == 2));   // he waits until the talk with Old Ape
     use(g, "old_ape"); finish(g); finish(g);
     CHECK(g.world().stage("stolen_river") == "complete");
+    CHECK_FALSE(g.objectActive(npc(g, "whisker_guard")));
+    g.enterMap("water_curtain_cave", "behind_falls"); step(g, 1);
+    CHECK(g.objectActive(npc(g, "whisker_guard")) == (outcome == 2));
+    g.enterMap("flower_fruit_mountain", "from_cave"); step(g, 1);
+}
+
+TEST_CASE("after the peace with Old Whisker none of his people attack; they talk instead") {
+    for (int outcome : {1, 2, 3}) for (std::string map : {"stone_ferry", "sunken_shrine", "flower_fruit_mountain", "ambush_road", "ambush_forest"}) {
+        CAPTURE(outcome); CAPTURE(map);
+        Game g(content(), nullptr, 3);
+        g.newGame(); finish(g);
+        D::world(g).stages["stolen_river"] = "river_freed"; D::world(g).flags["river.catfish.outcome"] = outcome;
+        g.enterMap(map, g.map().object("start") && map.rfind("ambush", 0) != 0 ? "from_scroll" : "start"); step(g, 2);
+        int fish = 0, all = 0, friends = 0;
+        g.enemies().each([&](const Enemy& e) { all++; fish += e.def->id == "river_archer" || e.def->id == "shield_guard" || e.def->id == "eel_captain"; });
+        for (size_t i = 0; i < g.map().objects.size(); i++) friends += !g.map().objects[i].standsFor.empty() && g.objectActive(i);
+        CHECK((fish == 0) == (outcome == 2));
+        if (map != "sunken_shrine") CHECK(all >= 3);
+        CHECK(friends == (outcome != 2 ? 0 : map == "stone_ferry" ? 5 : map == "sunken_shrine" ? 3 : 0));
+    }
+    Game g(content(), nullptr, 3);      // a captain who was beaten before the peace does not come back for a chat
+    g.newGame(); finish(g);
+    g.enterMap("sunken_shrine", "door"); step(g, 1); killGroup(g, "shrine_hall"); killGroup(g, "shrine_entry");
+    D::world(g).flags["river.catfish.outcome"] = 2; g.enterMap("sunken_shrine", "door"); step(g, 1);
+    CHECK_FALSE(g.objectActive(npc(g, "eel_captain_friend"))); CHECK_FALSE(g.objectActive(npc(g, "shrine_guard_friend")));
 }
 TEST_CASE("content passes its checker") {
     for (auto& e : checkContent(content())) FAIL_CHECK(e);

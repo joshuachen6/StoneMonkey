@@ -1,0 +1,388 @@
+[
+  {
+    "id": "millet_guard",
+    "starts": [{"if": [{"flag": "plain.grain.outcome", "op": ">=", "value": 1}], "node": "after"}, {"node": "warn"}],
+    "nodes": {
+      "warn": {"speaker": "speaker.gate_guard", "text": "dialogue.millet_guard.warn", "effects": [{"stage": ["empty_granary", "dry_town"]}], "next": ""},
+      "after": {"speaker": "speaker.gate_guard", "text": "dialogue.millet_guard.after", "next": ""}
+    }
+  },
+  {
+    "id": "magistrate_fang",
+    "starts": [
+      {"if": [{"flag": "plain.grain.outcome", "op": "==", "value": 2}], "node": "after_talk"},
+      {"if": [{"flag": "plain.grain.outcome", "op": ">=", "value": 1}], "node": "after"},
+      {"if": [{"flag": "plain.granary_open", "op": ">=", "value": 1}], "node": "open"},
+      {"if": [{"flag": "plain.met_fang", "op": ">=", "value": 1}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.magistrate_fang", "text": "dialogue.magistrate_fang.hello", "next": "robbed"},
+      "robbed": {
+        "speaker": "speaker.magistrate_fang",
+        "text": "dialogue.magistrate_fang.robbed",
+        "effects": [{"flag": ["plain.met_fang", 1]}, {"stage": ["empty_granary", "dry_town"]}, {"stage": ["empty_granary", "heard_fang"]}],
+        "choices": [{"text": "dialogue.magistrate_fang.robbed.choice1", "next": "thanks"}, {"text": "dialogue.magistrate_fang.robbed.choice2", "next": "lock"}]
+      },
+      "thanks": {"speaker": "speaker.magistrate_fang", "text": "dialogue.magistrate_fang.thanks", "next": ""},
+      "lock": {"speaker": "speaker.magistrate_fang", "text": "dialogue.magistrate_fang.lock", "next": ""},
+      "again": {
+        "speaker": "speaker.magistrate_fang",
+        "text": "dialogue.magistrate_fang.again",
+        "choices": [
+          {"text": "dialogue.magistrate_fang.again.choice1", "if": [{"item": "granary_ledger"}], "next": "caught"},
+          {"text": "dialogue.magistrate_fang.again.choice2", "next": "horse"},
+          {"text": "dialogue.magistrate_fang.again.choice3", "next": ""}
+        ]
+      },
+      "horse": {"speaker": "speaker.magistrate_fang", "text": "dialogue.magistrate_fang.horse", "next": ""},
+      "caught": {
+        "speaker": "speaker.magistrate_fang",
+        "text": "dialogue.magistrate_fang.caught",
+        "choices": [
+          {
+            "text": "dialogue.magistrate_fang.caught.choice1",
+            "if": [{"stat": "spirit", "value": 3}],
+            "locked": "dialogue.magistrate_fang.caught.locked1",
+            "next": "yield"
+          },
+          {
+            "text": "dialogue.magistrate_fang.caught.choice2",
+            "if": [{"reputation": "towns", "value": 15}],
+            "locked": "dialogue.magistrate_fang.caught.locked2",
+            "next": "yield"
+          },
+          {
+            "text": "dialogue.magistrate_fang.caught.choice3",
+            "if": [{"flag": "plain.dou_word", "op": ">=", "value": 1}],
+            "locked": "dialogue.magistrate_fang.caught.locked3",
+            "next": "yield"
+          },
+          {"text": "dialogue.magistrate_fang.caught.choice4", "next": ""}
+        ]
+      },
+      "yield": {
+        "speaker": "speaker.magistrate_fang",
+        "text": "dialogue.magistrate_fang.yield",
+        "effects": [
+          {"flag": ["plain.granary_open", 1]},
+          {"flag": ["plain.cellar_open", 1]},
+          {"item": ["granary_ledger", -1]},
+          {"reputation": ["towns", 5]},
+          {"stage": ["empty_granary", "granary_open"]}
+        ],
+        "next": ""
+      },
+      "open": {"speaker": "speaker.magistrate_fang", "text": "dialogue.magistrate_fang.open", "next": ""},
+      "after_talk": {"speaker": "speaker.magistrate_fang", "text": "dialogue.magistrate_fang.after_talk", "next": ""},
+      "after": {"speaker": "speaker.magistrate_fang", "text": "dialogue.magistrate_fang.after", "next": ""}
+    }
+  },
+  {
+    "id": "clerk_dou",
+    "starts": [
+      {"if": [{"flag": "plain.grain.outcome", "op": ">=", "value": 1}], "node": "after"},
+      {"if": [{"item": "granary_ledger"}, {"flag": "plain.granary_open", "op": "==", "value": 0}], "node": "found"},
+      {"if": [{"flag": "plain.met_dou", "op": ">=", "value": 1}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.clerk_dou",
+        "text": "dialogue.clerk_dou.hello",
+        "effects": [{"flag": ["plain.met_dou", 1]}, {"stage": ["empty_granary", "dry_town"]}],
+        "choices": [{"text": "dialogue.clerk_dou.hello.choice1", "next": "culvert"}, {"text": "dialogue.clerk_dou.hello.choice2", "next": ""}]
+      },
+      "culvert": {"speaker": "speaker.clerk_dou", "text": "dialogue.clerk_dou.culvert", "next": ""},
+      "again": {"speaker": "speaker.clerk_dou", "text": "dialogue.clerk_dou.again", "next": ""},
+      "found": {
+        "speaker": "speaker.clerk_dou",
+        "text": "dialogue.clerk_dou.found",
+        "choices": [
+          {"text": "dialogue.clerk_dou.found.choice1", "if": [{"flag": "plain.dou_word", "op": "==", "value": 0}], "next": "word"},
+          {"text": "dialogue.clerk_dou.found.choice2", "if": [{"item": "false_manifest", "op": "<"}], "next": "convoy"},
+          {"text": "dialogue.clerk_dou.found.choice3", "next": ""}
+        ]
+      },
+      "word": {"speaker": "speaker.clerk_dou", "text": "dialogue.clerk_dou.word", "effects": [{"flag": ["plain.dou_word", 1]}], "next": ""},
+      "convoy": {
+        "speaker": "speaker.clerk_dou",
+        "text": "dialogue.clerk_dou.convoy",
+        "choices": [{"text": "dialogue.clerk_dou.convoy.choice1", "next": "write"}, {"text": "dialogue.clerk_dou.convoy.choice2", "next": ""}]
+      },
+      "write": {
+        "speaker": "speaker.clerk_dou",
+        "text": "dialogue.clerk_dou.write",
+        "effects": [{"item": ["false_manifest", 1]}, {"stage": ["empty_granary", "convoy_ready"]}],
+        "next": ""
+      },
+      "after": {"speaker": "speaker.clerk_dou", "text": "dialogue.clerk_dou.after", "next": ""}
+    }
+  },
+  {
+    "id": "auntie_sui",
+    "starts": [
+      {"if": [{"stage": ["empty_granary", "settled"]}], "node": "settled"},
+      {"if": [{"flag": "plain.grain.outcome", "op": ">=", "value": 1}], "node": "after"},
+      {"if": [{"flag": "plain.met_sui", "op": ">=", "value": 1}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.auntie_sui",
+        "text": "dialogue.auntie_sui.hello",
+        "effects": [{"flag": ["plain.met_sui", 1]}, {"stage": ["empty_granary", "dry_town"]}],
+        "next": "sums"
+      },
+      "sums": {
+        "speaker": "speaker.auntie_sui",
+        "text": "dialogue.auntie_sui.sums",
+        "choices": [
+          {"text": "dialogue.auntie_sui.sums.choice1", "next": "horse"},
+          {
+            "text": "dialogue.auntie_sui.sums.choice2",
+            "if": [{"item": "millet_porridge", "op": "<"}, {"flag": "plain.track_open", "op": "==", "value": 0}],
+            "next": "bowl"
+          },
+          {"text": "dialogue.auntie_sui.sums.choice3", "next": ""}
+        ]
+      },
+      "horse": {"speaker": "speaker.auntie_sui", "text": "dialogue.auntie_sui.horse", "next": ""},
+      "bowl": {"speaker": "speaker.auntie_sui", "text": "dialogue.auntie_sui.bowl", "effects": [{"item": ["millet_porridge", 1]}], "next": ""},
+      "again": {
+        "speaker": "speaker.auntie_sui",
+        "text": "dialogue.auntie_sui.again",
+        "choices": [
+          {
+            "text": "dialogue.auntie_sui.again.choice1",
+            "if": [{"item": "millet_porridge", "op": "<"}, {"flag": "plain.track_open", "op": "==", "value": 0}],
+            "next": "bowl"
+          },
+          {"text": "dialogue.auntie_sui.again.choice2", "next": "horse"},
+          {"text": "dialogue.auntie_sui.again.choice3", "next": ""}
+        ]
+      },
+      "settled": {
+        "speaker": "speaker.auntie_sui",
+        "text": "dialogue.auntie_sui.settled",
+        "effects": [{"pearls": 60}, {"item": ["peach", 3]}, {"flag": ["place.white_bone_ridge", 1]}, {"stage": ["empty_granary", "complete"]}],
+        "next": ""
+      },
+      "after": {"speaker": "speaker.auntie_sui", "text": "dialogue.auntie_sui.after", "next": ""}
+    }
+  },
+  {
+    "id": "smith_ren",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.smith_ren",
+        "text": "dialogue.smith_ren.hello",
+        "choices": [
+          {"text": "dialogue.smith_ren.hello.choice1", "effects": [{"shop": "millet_smithy"}], "next": ""},
+          {"text": "dialogue.smith_ren.hello.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "little_mi",
+    "starts": [
+      {"if": [{"stage": ["barn_bell", "complete"]}], "node": "done"},
+      {"if": [{"item": "horse_bell"}], "node": "found"},
+      {"if": [{"flag": "plain.bell_given", "op": ">=", "value": 1}], "node": "given"},
+      {"if": [{"stage": ["barn_bell", "asked"]}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.little_mi", "text": "dialogue.little_mi.hello", "next": "ask"},
+      "ask": {
+        "speaker": "speaker.little_mi",
+        "text": "dialogue.little_mi.ask",
+        "effects": [{"stage": ["barn_bell", "asked"]}, {"stage": ["empty_granary", "dry_town"]}],
+        "next": ""
+      },
+      "again": {"speaker": "speaker.little_mi", "text": "dialogue.little_mi.again", "next": ""},
+      "found": {
+        "speaker": "speaker.little_mi",
+        "text": "dialogue.little_mi.found",
+        "choices": [
+          {"text": "dialogue.little_mi.found.choice1", "if": [{"flag": "plain.grain.outcome", "op": "==", "value": 0}], "next": "send"},
+          {"text": "dialogue.little_mi.found.choice2", "next": "keep"}
+        ]
+      },
+      "send": {
+        "speaker": "speaker.little_mi",
+        "text": "dialogue.little_mi.send",
+        "effects": [{"flag": ["plain.mi_word", 1]}, {"pearls": 20}, {"essence": 120}, {"stage": ["barn_bell", "complete"]}],
+        "next": ""
+      },
+      "keep": {
+        "speaker": "speaker.little_mi",
+        "text": "dialogue.little_mi.keep",
+        "effects": [{"item": ["horse_bell", -1]}, {"pearls": 20}, {"essence": 120}, {"stage": ["barn_bell", "complete"]}],
+        "next": ""
+      },
+      "given": {
+        "speaker": "speaker.little_mi",
+        "text": "dialogue.little_mi.given",
+        "effects": [{"pearls": 20}, {"essence": 120}, {"stage": ["barn_bell", "complete"]}],
+        "next": ""
+      },
+      "done": {"speaker": "speaker.little_mi", "text": "dialogue.little_mi.done", "next": ""}
+    }
+  },
+  {
+    "id": "lookout_hu",
+    "starts": [{"if": [{"flag": "plain.track_open", "op": ">=", "value": 1}], "node": "fed"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.lookout_hu",
+        "text": "dialogue.lookout_hu.hello",
+        "choices": [
+          {"text": "dialogue.lookout_hu.hello.choice1", "if": [{"item": "millet_porridge"}], "next": "porridge"},
+          {"text": "dialogue.lookout_hu.hello.choice2", "next": "who"},
+          {"text": "dialogue.lookout_hu.hello.choice3", "next": ""}
+        ]
+      },
+      "who": {"speaker": "speaker.lookout_hu", "text": "dialogue.lookout_hu.who", "next": ""},
+      "porridge": {
+        "speaker": "speaker.lookout_hu",
+        "text": "dialogue.lookout_hu.porridge",
+        "effects": [{"item": ["millet_porridge", -1]}, {"flag": ["plain.track_open", 1]}, {"reputation": ["towns", 3]}],
+        "next": ""
+      },
+      "fed": {"speaker": "speaker.lookout_hu", "text": "dialogue.lookout_hu.fed", "next": ""}
+    }
+  },
+  {"id": "cart_track", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.cart_track.read", "next": ""}}},
+  {"id": "cellar_door", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.cellar_door.read", "next": ""}}},
+  {"id": "locked_door", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.locked_door.read", "next": ""}}},
+  {
+    "id": "dry_well",
+    "starts": [{"if": [{"flag": "plain.grain.outcome", "op": "==", "value": 2}], "node": "later"}, {"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.dry_well.read", "next": ""}, "later": {"text": "dialogue.dry_well.later", "next": ""}}
+  },
+  {"id": "plain_sign", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.plain_sign.read", "next": ""}}},
+  {"id": "scarecrow", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.scarecrow.read", "next": ""}}},
+  {
+    "id": "barn_bell",
+    "starts": [{"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.barn_bell.look",
+        "choices": [
+          {
+            "text": "dialogue.barn_bell.look.choice1",
+            "effects": [{"item": ["horse_bell", 1]}, {"flag": ["plain.bell_taken", 1]}, {"stage": ["barn_bell", "found"]}],
+            "next": ""
+          },
+          {"text": "dialogue.barn_bell.look.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "granary_ledger",
+    "starts": [{"if": [{"flag": "plain.ledger_seen", "op": ">=", "value": 1}], "node": "read"}, {"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.granary_ledger.look",
+        "choices": [
+          {
+            "text": "dialogue.granary_ledger.look.choice1",
+            "effects": [{"item": ["granary_ledger", 1]}, {"flag": ["plain.ledger_seen", 1]}, {"stage": ["empty_granary", "ledger_found"]}],
+            "next": ""
+          },
+          {"text": "dialogue.granary_ledger.look.choice2", "next": ""}
+        ]
+      },
+      "read": {"text": "dialogue.granary_ledger.read", "next": ""}
+    }
+  },
+  {
+    "id": "rain_altar",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.rain_altar.read", "effects": [{"flag": ["sky.rain_receipts", 1]}], "next": ""}}
+  },
+  {
+    "id": "old_iron",
+    "starts": [{"if": [{"flag": "plain.met_iron", "op": ">=", "value": 1}], "node": "again"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.old_iron", "text": "dialogue.old_iron.hello", "next": "who"},
+      "who": {
+        "speaker": "speaker.old_iron",
+        "text": "dialogue.old_iron.who",
+        "effects": [{"flag": ["plain.met_iron", 1]}, {"stage": ["empty_granary", "dry_town"]}],
+        "next": "again"
+      },
+      "again": {
+        "speaker": "speaker.old_iron",
+        "text": "dialogue.old_iron.again",
+        "choices": [
+          {"text": "dialogue.old_iron.again.choice1", "if": [{"flag": "plain.granary_open", "op": ">=", "value": 1}], "next": "peace"},
+          {"text": "dialogue.old_iron.again.choice2", "if": [{"item": "false_manifest"}], "next": "convoy"},
+          {"text": "dialogue.old_iron.again.choice3", "if": [{"item": "horse_bell"}], "next": "bell"},
+          {"text": "dialogue.old_iron.again.choice4", "next": "grudge"},
+          {"text": "dialogue.old_iron.again.choice5", "next": "threat"},
+          {"text": "dialogue.old_iron.again.choice6", "next": ""}
+        ]
+      },
+      "grudge": {"speaker": "speaker.old_iron", "text": "dialogue.old_iron.grudge", "next": ""},
+      "bell": {
+        "speaker": "speaker.old_iron",
+        "text": "dialogue.old_iron.bell",
+        "effects": [{"item": ["horse_bell", -1]}, {"flag": ["plain.bell_given", 1]}, {"message": "dialogue.old_iron.bell.message"}],
+        "next": "again"
+      },
+      "threat": {
+        "speaker": "speaker.old_iron",
+        "text": "dialogue.old_iron.threat",
+        "choices": [
+          {"text": "dialogue.old_iron.threat.choice1", "effects": [{"fight": "old_iron"}], "next": ""},
+          {"text": "dialogue.old_iron.threat.choice2", "next": ""}
+        ]
+      },
+      "peace": {"speaker": "speaker.old_iron", "text": "dialogue.old_iron.peace", "next": "peace2"},
+      "peace2": {
+        "speaker": "speaker.old_iron",
+        "text": "dialogue.old_iron.peace2",
+        "effects": [
+          {"flag": ["plain.grain.outcome", 2]},
+          {"stage": ["empty_granary", "settled"]},
+          {"reputation": ["demons", 10]},
+          {"reputation": ["towns", 10]},
+          {"essence": 420},
+          {"pearls": 40},
+          {"item": ["iron_shoe", 1]}
+        ],
+        "next": ""
+      },
+      "convoy": {
+        "speaker": "speaker.old_iron",
+        "text": "dialogue.old_iron.convoy",
+        "choices": [{"text": "dialogue.old_iron.convoy.choice1", "next": "gone"}, {"text": "dialogue.old_iron.convoy.choice2", "next": ""}]
+      },
+      "gone": {
+        "speaker": "speaker.old_iron",
+        "text": "dialogue.old_iron.gone",
+        "effects": [
+          {"item": ["false_manifest", -1]},
+          {"flag": ["plain.grain.outcome", 3]},
+          {"stage": ["empty_granary", "settled"]},
+          {"reputation": ["demons", -10]},
+          {"reputation": ["towns", 5]},
+          {"essence": 420},
+          {"pearls": 50}
+        ],
+        "next": ""
+      }
+    }
+  },
+  {"id": "iron_home", "starts": [{"node": "home"}], "nodes": {"home": {"speaker": "speaker.old_iron", "text": "dialogue.iron_home.home", "next": ""}}},
+  {
+    "id": "plain_farmer",
+    "starts": [{"node": "home"}],
+    "nodes": {"home": {"speaker": "speaker.farmer", "text": "dialogue.plain_farmer.home", "next": ""}}
+  }
+]

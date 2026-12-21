@@ -1,11 +1,14 @@
 # Stone Monkey
 
-A top-down action RPG after *Journey to the West*: the first chapter and the Upper Sea of `Stone Monkey game plan.md`.
+A top-down action RPG after *Journey to the West*: the three ground regions and the full Sea World (Upper Sea and Deep Sea) of `Stone Monkey game plan.md`.
 
 - **The ground:** Flower Fruit Mountain, the Stone Ferry region, the scroll map with ambushes, and the quest *The Stolen River*.
+- **The Cracked Plain:** Millet Cross, the Cracked Fields and Horseshoe Quarry, with the quest *The Empty Granary* and a side quest.
+- **White Bone Ridge:** Lantern Pass, the Sword Graves and White Bone Hall, with the quest *Three Faces*, a boss with three faces and a side quest.
 - **The Upper Sea:** Water Curtain Cave, Coral Shallows, Pearl Village and the Drowned Fleet, with currents, the quest *The Pearl Tax* and two side quests.
+- **The Deep Sea:** The Trench, Dragon Palace city and The Treasury, with deep pillars, three possible sea rulers (*The Weight of the Sea*), the deserting crab (*Out of Shell*), legendary weapons gained by Trust, Trial or Theft (*The Vault of Arms*), and the Vault Warden boss.
 
-Both main quests can be solved by fighting, talking or trickery. There are eight kinds of enemy and two bosses.
+All main quests can be solved in multiple ways. There are fourteen kinds of enemy and four bosses.
 
 ## Build and play
 
@@ -43,8 +46,10 @@ Settings also has the difficulty: Easy, Normal or Hard. It can be changed at any
 - `tests/`: `ctest --test-dir build`. Every build also checks the content and stops on a missing text, item or quest stage.
 - F1 opens the debug panel (teleport, spawn, flags, slow motion, single steps), F2 shows hitboxes. Saving a file in `data/` reloads it in the running game.
 
+The art has 32 pixels to a tile and is drawn on a 1280 by 720 picture. The game itself measures in units of a sixteenth of a tile, so speeds, ranges and saves do not depend on the size of the art. Maps are measured in picture pixels, and the loader converts them.
+
 To make the assets again (Python with Pillow and NumPy, plus ffmpeg), unpack both art packs and run, in this order:
-`tools/make_sprites.py <Jianghu folder> <Immortal Peaks folder>` (which uses `tools/sea_art.py`), `tools/make_maps.py <Jianghu folder>`, `tools/make_audio.py`.
+`tools/make_sprites.py <Jianghu folder> <Immortal Peaks folder>` (which uses `tools/sea_art.py` and `tools/ground_art.py`), `tools/make_maps.py <Jianghu folder>` (which uses `tools/ground_maps.py`), `tools/make_audio.py`.
 
 ## Licences
 

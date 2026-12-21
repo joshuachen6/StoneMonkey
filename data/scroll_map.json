@@ -19,9 +19,32 @@
       "icon": "hermit",
       "pos": [336, 292],
       "reveal_radius": 44
+    },
+    {"id": "cracked_plain", "name": "place.cracked_plain", "map": "cracked_plain", "entry": "from_scroll", "icon": "town", "pos": [486, 300]},
+    {
+      "id": "white_bone_ridge",
+      "name": "place.white_bone_ridge",
+      "map": "white_bone_ridge",
+      "entry": "from_scroll",
+      "icon": "mountain",
+      "pos": [256, 112]
     }
   ],
   "areas": [
+    {
+      "id": "dust_road",
+      "name": "area.dust_road",
+      "rect": [430, 236, 210, 124],
+      "chance": 0.06,
+      "encounters": [{"map": "ambush_fields", "weight": 3}, {"map": "ambush_road", "weight": 1}]
+    },
+    {
+      "id": "high_road",
+      "name": "area.high_road",
+      "rect": [150, 0, 150, 150],
+      "chance": 0.06,
+      "encounters": [{"map": "ambush_pass", "weight": 3}, {"map": "ambush_forest", "weight": 1}]
+    },
     {
       "id": "autumn_hills",
       "name": "area.autumn_hills",

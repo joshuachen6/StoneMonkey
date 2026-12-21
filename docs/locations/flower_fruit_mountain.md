@@ -28,7 +28,7 @@ A new game starts beside the broken egg at `stone_egg`. Forest closes every othe
 | Old Ape, `old_ape` | The water curtain back, because it hides the cave from demons | Gives the quest, reveals Stone Ferry on the scroll map, and ends the chapter. The player can skip him: Stone Ferry also appears when passed on the road. |
 | Scout, `scout_monkey` | To see the newcomer survive | Explains dodging and stamina, and points to the practice tiger |
 | Young monkey, `young_monkey` | Water | Shows the change in one line |
-| Old Whisker, `whisker_guard` | To repay a kindness | Only after the talk outcome, from the raid onward |
+| Old Whisker, `whisker_guard` | To repay a kindness | Only after the talk outcome, from the raid until *The Stolen River* ends. Then he moves to the pool in the Water Curtain Cave |
 
 ### Enemies
 
@@ -53,7 +53,7 @@ The waterfall, pool and stream fill as soon as the river is freed. The raid then
 | Outcome | Raiders | Meaning |
 | --- | --- | --- |
 | Fight | 7: three tigers, two archers, a shield carrier and an eel captain | The demons want revenge |
-| Talk | 3: two tigers and an archer | Old Whisker sent the others home |
+| Talk | 3: three tigers | Old Whisker called all his river folk home, so only beasts come |
 | Trick | 5: two tigers, two archers and Old Whisker, Deceived | He found out |
 
 ## Plan checklist

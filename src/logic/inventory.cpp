@@ -17,7 +17,13 @@ const ItemStack* Character::find(const std::string& id) const {
 
 float Game::charms(float ItemDef::*field) const {
     float sum = 0;
-    for (auto& c : character_.charm) if (!c.empty()) if (auto it = content_->items.find(c); it != content_->items.end()) sum += it->second.*field;
+    auto add = [&](const std::string& id) {
+        if (id.empty()) return;
+        if (auto it = content_->items.find(id); it != content_->items.end()) sum += it->second.*field;
+    };
+    for (auto& c : character_.charm) add(c);
+    add(character_.weapon);
+    if (field != &ItemDef::defense) add(character_.armor);   // armor defense is already counted with upgrades in defense()
     return sum;
 }
 
@@ -120,6 +126,11 @@ const ItemStack* Game::ore() const {
     return nullptr;
 }
 
+bool Game::upgradeNeedsOre(const std::string& id) const {
+    auto* s = character_.find(id);
+    return s && s->upgrade >= 3;
+}
+
 int Game::upgradePrice(const std::string& id) const {
     auto it = content_->items.find(id);
     auto* s = character_.find(id);
@@ -145,7 +156,7 @@ bool Game::buy(const std::string& id) {
 bool Game::upgrade(const std::string& id) {
     int cost = upgradePrice(id);
     auto* metal = ore();
-    if (mode() != Mode::Shop || cost == 0 || (!metal && character_.pearls < cost)) return false;
+    if (mode() != Mode::Shop || cost == 0 || (upgradeNeedsOre(id) && !metal) || (!metal && character_.pearls < cost)) return false;
     if (metal) give(std::string(metal->id), -1); else character_.pearls -= cost;
     for (auto& s : character_.items) if (s.id == id) s.upgrade++;
     emit("upgraded", id);

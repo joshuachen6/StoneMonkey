@@ -1,0 +1,403 @@
+[
+  {
+    "id": "innkeeper_hong",
+    "starts": [
+      {"if": [{"stage": ["three_faces", "settled"]}], "node": "settled"},
+      {"if": [{"flag": "ridge.faces.outcome", "op": ">=", "value": 1}], "node": "after"},
+      {"if": [{"flag": "ridge.met_hong", "op": ">=", "value": 1}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.innkeeper_hong", "text": "dialogue.innkeeper_hong.hello", "next": "seven"},
+      "seven": {
+        "speaker": "speaker.innkeeper_hong",
+        "text": "dialogue.innkeeper_hong.seven",
+        "effects": [{"flag": ["ridge.met_hong", 1]}, {"stage": ["three_faces", "names_at_night"]}],
+        "choices": [
+          {"text": "dialogue.innkeeper_hong.seven.choice1", "next": "mirror"},
+          {"text": "dialogue.innkeeper_hong.seven.choice2", "effects": [{"shop": "pass_inn"}], "next": ""},
+          {"text": "dialogue.innkeeper_hong.seven.choice3", "next": ""}
+        ]
+      },
+      "mirror": {"speaker": "speaker.innkeeper_hong", "text": "dialogue.innkeeper_hong.mirror", "next": ""},
+      "again": {
+        "speaker": "speaker.innkeeper_hong",
+        "text": "dialogue.innkeeper_hong.again",
+        "choices": [
+          {"text": "dialogue.innkeeper_hong.again.choice1", "effects": [{"shop": "pass_inn"}], "next": ""},
+          {"text": "dialogue.innkeeper_hong.again.choice2", "next": "mirror"},
+          {"text": "dialogue.innkeeper_hong.again.choice3", "next": ""}
+        ]
+      },
+      "settled": {
+        "speaker": "speaker.innkeeper_hong",
+        "text": "dialogue.innkeeper_hong.settled",
+        "effects": [{"pearls": 80}, {"item": ["peach", 3]}, {"stage": ["three_faces", "complete"]}],
+        "next": ""
+      },
+      "after": {
+        "speaker": "speaker.innkeeper_hong",
+        "text": "dialogue.innkeeper_hong.after",
+        "choices": [
+          {"text": "dialogue.innkeeper_hong.after.choice1", "effects": [{"shop": "pass_inn"}], "next": ""},
+          {"text": "dialogue.innkeeper_hong.after.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "abbot_jing",
+    "starts": [
+      {"if": [{"flag": "ridge.faces.outcome", "op": "==", "value": 2}], "node": "after_talk"},
+      {"if": [{"flag": "ridge.faces.outcome", "op": ">=", "value": 1}], "node": "after"},
+      {"if": [{"flag": "ridge.met_abbot", "op": ">=", "value": 1}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.abbot_jing", "text": "dialogue.abbot_jing.hello", "next": "demon"},
+      "demon": {
+        "speaker": "speaker.abbot_jing",
+        "text": "dialogue.abbot_jing.demon",
+        "effects": [{"flag": ["ridge.met_abbot", 1]}, {"stage": ["three_faces", "names_at_night"]}, {"stage": ["three_faces", "heard_abbot"]}],
+        "choices": [{"text": "dialogue.abbot_jing.demon.choice1", "next": "who"}, {"text": "dialogue.abbot_jing.demon.choice2", "next": "where"}]
+      },
+      "who": {"speaker": "speaker.abbot_jing", "text": "dialogue.abbot_jing.who", "next": ""},
+      "where": {"speaker": "speaker.abbot_jing", "text": "dialogue.abbot_jing.where", "next": ""},
+      "again": {
+        "speaker": "speaker.abbot_jing",
+        "text": "dialogue.abbot_jing.again",
+        "choices": [
+          {"text": "dialogue.abbot_jing.again.choice1", "if": [{"item": "snow_comb"}], "next": "comb"},
+          {"text": "dialogue.abbot_jing.again.choice2", "next": "where"},
+          {"text": "dialogue.abbot_jing.again.choice3", "next": ""}
+        ]
+      },
+      "comb": {
+        "speaker": "speaker.abbot_jing",
+        "text": "dialogue.abbot_jing.comb",
+        "choices": [
+          {
+            "text": "dialogue.abbot_jing.comb.choice1",
+            "if": [{"stat": "spirit", "value": 4}],
+            "locked": "dialogue.abbot_jing.comb.locked1",
+            "next": "come"
+          },
+          {
+            "text": "dialogue.abbot_jing.comb.choice2",
+            "if": [
+              {"flag": "ridge.asked_girl", "op": ">=", "value": 1},
+              {"flag": "ridge.asked_mother", "op": ">=", "value": 1},
+              {"flag": "ridge.asked_father", "op": ">=", "value": 1}
+            ],
+            "locked": "dialogue.abbot_jing.comb.locked2",
+            "next": "come"
+          },
+          {
+            "text": "dialogue.abbot_jing.comb.choice3",
+            "if": [{"reputation": "towns", "value": 20}],
+            "locked": "dialogue.abbot_jing.comb.locked3",
+            "next": "come"
+          },
+          {"text": "dialogue.abbot_jing.comb.choice4", "next": ""}
+        ]
+      },
+      "come": {
+        "speaker": "speaker.abbot_jing",
+        "text": "dialogue.abbot_jing.come",
+        "effects": [{"item": ["snow_comb", -1]}, {"flag": ["ridge.abbot_coming", 1]}, {"stage": ["three_faces", "abbot_convinced"]}],
+        "next": ""
+      },
+      "after_talk": {"speaker": "speaker.abbot_jing", "text": "dialogue.abbot_jing.after_talk", "next": ""},
+      "after": {"speaker": "speaker.abbot_jing", "text": "dialogue.abbot_jing.after", "next": ""}
+    }
+  },
+  {
+    "id": "abbot_hall",
+    "starts": [{"node": "wait"}],
+    "nodes": {"wait": {"speaker": "speaker.abbot_jing", "text": "dialogue.abbot_hall.wait", "next": ""}}
+  },
+  {
+    "id": "lamplighter",
+    "starts": [
+      {"if": [{"stage": ["cold_lanterns", "lit"]}], "node": "lit"},
+      {"if": [{"stage": ["cold_lanterns", "complete"]}], "node": "done"},
+      {"if": [{"stage": ["cold_lanterns", "asked"]}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.lamplighter_deng",
+        "text": "dialogue.lamplighter.hello",
+        "choices": [{"text": "dialogue.lamplighter.hello.choice1", "next": "ask"}, {"text": "dialogue.lamplighter.hello.choice2", "next": "ask"}]
+      },
+      "ask": {
+        "speaker": "speaker.lamplighter_deng",
+        "text": "dialogue.lamplighter.ask",
+        "effects": [{"stage": ["cold_lanterns", "asked"]}, {"stage": ["three_faces", "names_at_night"]}],
+        "next": ""
+      },
+      "again": {"speaker": "speaker.lamplighter_deng", "text": "dialogue.lamplighter.again", "next": ""},
+      "lit": {
+        "speaker": "speaker.lamplighter_deng",
+        "text": "dialogue.lamplighter.lit",
+        "effects": [{"item": ["long_wick", 1]}, {"pearls": 30}, {"essence": 150}, {"flag": ["ridge.lanterns_told", 1]}, {"stage": ["cold_lanterns", "complete"]}],
+        "next": ""
+      },
+      "done": {"speaker": "speaker.lamplighter_deng", "text": "dialogue.lamplighter.done", "next": ""}
+    }
+  },
+  {
+    "id": "hunter_yao",
+    "starts": [{"if": [{"flag": "ridge.faces.outcome", "op": ">=", "value": 1}], "node": "after"}, {"node": "warn"}],
+    "nodes": {
+      "warn": {
+        "speaker": "speaker.hunter_yao",
+        "text": "dialogue.hunter_yao.warn",
+        "choices": [{"text": "dialogue.hunter_yao.warn.choice1", "next": "ways"}, {"text": "dialogue.hunter_yao.warn.choice2", "next": ""}]
+      },
+      "ways": {"speaker": "speaker.hunter_yao", "text": "dialogue.hunter_yao.ways", "next": ""},
+      "after": {"speaker": "speaker.hunter_yao", "text": "dialogue.hunter_yao.after", "next": ""}
+    }
+  },
+  {
+    "id": "face_girl",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.girl_with_a_basket",
+        "text": "dialogue.face_girl.hello",
+        "choices": [
+          {"text": "dialogue.face_girl.hello.choice1", "effects": [{"flag": ["ridge.gave_name", 1]}], "next": "told"},
+          {"text": "dialogue.face_girl.hello.choice2", "effects": [{"flag": ["ridge.asked_girl", 1]}], "next": "asked"},
+          {"text": "dialogue.face_girl.hello.choice3", "next": "seen"}
+        ]
+      },
+      "told": {"speaker": "speaker.girl_with_a_basket", "text": "dialogue.face_girl.told", "next": "gone"},
+      "asked": {"speaker": "speaker.girl_with_a_basket", "text": "dialogue.face_girl.asked", "next": "gone"},
+      "seen": {"speaker": "speaker.girl_with_a_basket", "text": "dialogue.face_girl.seen", "next": "gone"},
+      "gone": {"text": "dialogue.face_girl.gone", "effects": [{"flag": ["ridge.met_girl", 1]}, {"stage": ["three_faces", "names_at_night"]}], "next": ""}
+    }
+  },
+  {
+    "id": "face_mother",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.old_woman",
+        "text": "dialogue.face_mother.hello",
+        "choices": [
+          {"text": "dialogue.face_mother.hello.choice1", "effects": [{"flag": ["ridge.gave_name", 1]}], "next": "told"},
+          {"text": "dialogue.face_mother.hello.choice2", "effects": [{"flag": ["ridge.asked_mother", 1]}], "next": "asked"},
+          {"text": "dialogue.face_mother.hello.choice3", "next": "seen"}
+        ]
+      },
+      "told": {"speaker": "speaker.old_woman", "text": "dialogue.face_mother.told", "next": "gone"},
+      "asked": {"speaker": "speaker.old_woman", "text": "dialogue.face_mother.asked", "next": "gone"},
+      "seen": {"speaker": "speaker.old_woman", "text": "dialogue.face_mother.seen", "next": "gone"},
+      "gone": {"text": "dialogue.face_mother.gone", "effects": [{"flag": ["ridge.met_mother", 1]}], "next": ""}
+    }
+  },
+  {
+    "id": "face_father",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.old_man",
+        "text": "dialogue.face_father.hello",
+        "choices": [
+          {"text": "dialogue.face_father.hello.choice1", "effects": [{"flag": ["ridge.gave_name", 1]}], "next": "told"},
+          {"text": "dialogue.face_father.hello.choice2", "effects": [{"flag": ["ridge.asked_father", 1]}], "next": "asked"},
+          {"text": "dialogue.face_father.hello.choice3", "next": "seen"}
+        ]
+      },
+      "told": {"speaker": "speaker.old_man", "text": "dialogue.face_father.told", "next": "gone"},
+      "asked": {"speaker": "speaker.old_man", "text": "dialogue.face_father.asked", "next": "gone"},
+      "seen": {"speaker": "speaker.old_man", "text": "dialogue.face_father.seen", "next": "gone"},
+      "gone": {"text": "dialogue.face_father.gone", "effects": [{"flag": ["ridge.met_father", 1]}], "next": ""}
+    }
+  },
+  {
+    "id": "bone_lady",
+    "starts": [
+      {"if": [{"flag": "ridge.faces_broken", "op": "==", "value": 2}], "node": "third"},
+      {"if": [{"flag": "ridge.faces_broken", "op": "==", "value": 1}], "node": "second"},
+      {"if": [{"flag": "ridge.gave_name", "op": ">=", "value": 1}], "node": "named"},
+      {"node": "first"}
+    ],
+    "nodes": {
+      "first": {"speaker": "speaker.white_bone_lady", "text": "dialogue.bone_lady.first", "next": "ask"},
+      "named": {"speaker": "speaker.white_bone_lady", "text": "dialogue.bone_lady.named", "next": "ask"},
+      "second": {"speaker": "speaker.white_bone_lady", "text": "dialogue.bone_lady.second", "next": "ask"},
+      "third": {"speaker": "speaker.white_bone_lady", "text": "dialogue.bone_lady.third", "next": "ask"},
+      "ask": {
+        "speaker": "speaker.white_bone_lady",
+        "text": "dialogue.bone_lady.ask",
+        "choices": [
+          {"text": "dialogue.bone_lady.ask.choice1", "if": [{"flag": "ridge.abbot_coming", "op": ">=", "value": 1}], "next": "door"},
+          {"text": "dialogue.bone_lady.ask.choice2", "if": [{"item": "bronze_mirror"}], "next": "mirror"},
+          {"text": "dialogue.bone_lady.ask.choice3", "next": "name"},
+          {"text": "dialogue.bone_lady.ask.choice4", "next": "threat"},
+          {"text": "dialogue.bone_lady.ask.choice5", "next": ""}
+        ]
+      },
+      "name": {"speaker": "speaker.white_bone_lady", "text": "dialogue.bone_lady.name", "next": ""},
+      "threat": {
+        "speaker": "speaker.white_bone_lady",
+        "text": "dialogue.bone_lady.threat",
+        "choices": [
+          {
+            "text": "dialogue.bone_lady.threat.choice1",
+            "if": [{"flag": "ridge.faces_broken", "op": "==", "value": 0}],
+            "effects": [{"fight": "face_1"}],
+            "next": ""
+          },
+          {
+            "text": "dialogue.bone_lady.threat.choice2",
+            "if": [{"flag": "ridge.faces_broken", "op": "==", "value": 1}],
+            "effects": [{"fight": "face_2"}],
+            "next": ""
+          },
+          {
+            "text": "dialogue.bone_lady.threat.choice3",
+            "if": [{"flag": "ridge.faces_broken", "op": "==", "value": 2}],
+            "effects": [{"fight": "face_3"}],
+            "next": ""
+          },
+          {"text": "dialogue.bone_lady.threat.choice4", "next": ""}
+        ]
+      },
+      "door": {"speaker": "speaker.abbot_jing", "text": "dialogue.bone_lady.door", "next": "door2"},
+      "door2": {"speaker": "speaker.white_bone_lady", "text": "dialogue.bone_lady.door2", "next": "door3"},
+      "door3": {
+        "text": "dialogue.bone_lady.door3",
+        "effects": [
+          {"flag": ["ridge.faces.outcome", 2]},
+          {"stage": ["three_faces", "settled"]},
+          {"reputation": ["underworld", 15]},
+          {"reputation": ["towns", 10]},
+          {"essence": 650},
+          {"pearls": 50},
+          {"item": ["white_ribbon", 1]}
+        ],
+        "next": ""
+      },
+      "mirror": {
+        "speaker": "speaker.white_bone_lady",
+        "text": "dialogue.bone_lady.mirror",
+        "choices": [{"text": "dialogue.bone_lady.mirror.choice1", "next": "caught"}, {"text": "dialogue.bone_lady.mirror.choice2", "next": ""}]
+      },
+      "caught": {
+        "text": "dialogue.bone_lady.caught",
+        "effects": [
+          {"item": ["bronze_mirror", -1]},
+          {"item": ["bone_mirror", 1]},
+          {"flag": ["ridge.faces.outcome", 3]},
+          {"stage": ["three_faces", "settled"]},
+          {"reputation": ["underworld", -15]},
+          {"reputation": ["towns", 10]},
+          {"essence": 650},
+          {"pearls": 60}
+        ],
+        "next": ""
+      }
+    }
+  },
+  {"id": "sleeper", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.sleeper.look", "next": ""}}},
+  {"id": "third_door_1", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.third_door_1.look", "next": ""}}},
+  {"id": "third_door_2", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.third_door_2.look", "next": ""}}},
+  {
+    "id": "third_door_3",
+    "starts": [{"node": "look"}],
+    "nodes": {"look": {"text": "dialogue.third_door_3.look", "effects": [{"flag": ["ridge.saw_third_door", 1]}], "next": ""}}
+  },
+  {
+    "id": "door_marks",
+    "starts": [{"if": [{"flag": "ridge.faces.outcome", "op": ">=", "value": 1}], "node": "after"}, {"node": "look"}],
+    "nodes": {"look": {"text": "dialogue.door_marks.look", "next": ""}, "after": {"text": "dialogue.door_marks.after", "next": ""}}
+  },
+  {"id": "giant_sword", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.giant_sword.look", "next": ""}}},
+  {
+    "id": "cloud_stele",
+    "starts": [{"node": "look"}],
+    "nodes": {"look": {"text": "dialogue.cloud_stele.look", "effects": [{"flag": ["sky.stele_read", 1]}], "next": ""}}
+  },
+  {
+    "id": "returned_wife",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.deng_s_wife", "text": "dialogue.returned_wife.hello", "next": ""}}
+  },
+  {
+    "id": "returned_boy",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.boy", "text": "dialogue.returned_boy.hello", "next": ""}}
+  },
+  {
+    "id": "lantern_1",
+    "starts": [
+      {"if": [{"flag": "ridge.lantern_2", "op": ">=", "value": 1}, {"flag": "ridge.lantern_3", "op": ">=", "value": 1}], "node": "last"},
+      {"node": "light"}
+    ],
+    "nodes": {
+      "light": {
+        "text": "dialogue.lantern_1.light",
+        "choices": [
+          {"text": "dialogue.lantern_1.light.choice1", "effects": [{"flag": ["ridge.lantern_1", 1]}], "next": ""},
+          {"text": "dialogue.lantern_1.light.choice2", "next": ""}
+        ]
+      },
+      "last": {
+        "text": "dialogue.lantern_1.last",
+        "choices": [
+          {"text": "dialogue.lantern_1.last.choice1", "effects": [{"flag": ["ridge.lantern_1", 1]}, {"stage": ["cold_lanterns", "lit"]}], "next": ""},
+          {"text": "dialogue.lantern_1.last.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "lantern_2",
+    "starts": [
+      {"if": [{"flag": "ridge.lantern_1", "op": ">=", "value": 1}, {"flag": "ridge.lantern_3", "op": ">=", "value": 1}], "node": "last"},
+      {"node": "light"}
+    ],
+    "nodes": {
+      "light": {
+        "text": "dialogue.lantern_2.light",
+        "choices": [
+          {"text": "dialogue.lantern_2.light.choice1", "effects": [{"flag": ["ridge.lantern_2", 1]}], "next": ""},
+          {"text": "dialogue.lantern_2.light.choice2", "next": ""}
+        ]
+      },
+      "last": {
+        "text": "dialogue.lantern_2.last",
+        "choices": [
+          {"text": "dialogue.lantern_2.last.choice1", "effects": [{"flag": ["ridge.lantern_2", 1]}, {"stage": ["cold_lanterns", "lit"]}], "next": ""},
+          {"text": "dialogue.lantern_2.last.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "lantern_3",
+    "starts": [
+      {"if": [{"flag": "ridge.lantern_1", "op": ">=", "value": 1}, {"flag": "ridge.lantern_2", "op": ">=", "value": 1}], "node": "last"},
+      {"node": "light"}
+    ],
+    "nodes": {
+      "light": {
+        "text": "dialogue.lantern_3.light",
+        "choices": [
+          {"text": "dialogue.lantern_3.light.choice1", "effects": [{"flag": ["ridge.lantern_3", 1]}], "next": ""},
+          {"text": "dialogue.lantern_3.light.choice2", "next": ""}
+        ]
+      },
+      "last": {
+        "text": "dialogue.lantern_3.last",
+        "choices": [
+          {"text": "dialogue.lantern_3.last.choice1", "effects": [{"flag": ["ridge.lantern_3", 1]}, {"stage": ["cold_lanterns", "lit"]}], "next": ""},
+          {"text": "dialogue.lantern_3.last.choice2", "next": ""}
+        ]
+      }
+    }
+  }
+]

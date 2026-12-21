@@ -41,8 +41,9 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
     MapData m;
     m.id = id;
     m.width = map->getSize().x; m.height = map->getSize().y;
+    float k = (float)TILE / map->getTileSize().x;      // maps are measured in picture pixels, the game in units of a sixteenth of a tile
     m.name = prop(*map, "name"); m.kind = prop(*map, "kind"); m.music = prop(*map, "music");
-    m.ambient = number(*map, "ambient", 1); m.sea = flag(*map, "sea");
+    m.ambient = number(*map, "ambient", 1); m.sea = flag(*map, "sea"); m.bossSeals = flag(*map, "boss_seals");
 
     int terrainFirst = 0, collisionFirst = 0;
     for (auto& t : map->getTilesets()) {
@@ -63,7 +64,7 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
             m.layers.push_back(t);
         } else if (l.getType() == tson::LayerType::ObjectGroup) {
             for (auto& o : l.getObjects()) {
-                float x = (float)o.getPosition().x, y = (float)o.getPosition().y, w = (float)o.getSize().x, h = (float)o.getSize().y;
+                float x = o.getPosition().x * k, y = o.getPosition().y * k, w = o.getSize().x * k, h = o.getSize().y * k;
                 std::string type = o.getType();
                 if (type == "prop" || type == "building" || type == "wall") {   // image objects hang from their bottom-left corner
                     m.props.push_back({type, o.getName(), {x + w / 2, y}, flag(o, "flat"), l.getName() == "overhead", conditionsOf(prop(o, "if"))});
@@ -75,8 +76,8 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
                 b.group = prop(o, "group"); b.target = prop(o, "target"); b.entry = prop(o, "entry");
                 b.text = prop(o, "text"); b.prop = prop(o, "prop");
                 b.dir = (int)number(o, "dir", 0); b.solid = flag(o, "solid"); b.waits = flag(o, "waits"); b.once = flag(o, "once");
-                b.point = {number(o, "to_x", 0), number(o, "to_y", 0)};
-                b.flow = {number(o, "flow_x", 0), number(o, "flow_y", 0)}; b.boss = prop(o, "boss"); b.ambient = number(o, "ambient", 1);
+                b.point = {number(o, "to_x", 0) * k, number(o, "to_y", 0) * k};
+                b.flow = {number(o, "flow_x", 0), number(o, "flow_y", 0)}; b.boss = prop(o, "boss"); b.standsFor = prop(o, "stands_for"); b.ambient = number(o, "ambient", 1);
                 b.conditions = conditionsOf(prop(o, "if"));
                 std::string e = prop(o, "effects");
                 if (!e.empty()) b.effects = parseEffects(json::parse(e));

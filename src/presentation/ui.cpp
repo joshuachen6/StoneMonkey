@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "rlgl.h"
 #include <cmath>
 #include <sstream>
 
@@ -11,10 +12,12 @@ static std::string num(float v) { return std::to_string((int)std::lround(v)); }
 
 void Ui::panel(Rectangle r, Skin skin) {
     const char* names[] = {"ui/window_parchment_9s", "ui/window_dark_9s", "ui/dialog_box", "ui/dialog_box_dark"};
-    int m = skin < Box ? 20 : 7;
+    int m = (skin < Box ? 20 : 7) * ART;
     auto& t = res_.tex(names[skin]);
     NPatchInfo n{{0, 0, (float)t.width, (float)t.height}, m, m, m, m, NPATCH_NINE_PATCH};
-    DrawTextureNPatch(t, n, r, {0, 0}, 0, WHITE);
+    rlPushMatrix(); rlScalef(1.f / ART, 1.f / ART, 1);      // the corners keep the size of their pixels
+    DrawTextureNPatch(t, n, {r.x * ART, r.y * ART, r.width * ART, r.height * ART}, {0, 0}, 0, WHITE);
+    rlPopMatrix();
 }
 
 float Ui::width(const std::string& s, bool sm) const { return MeasureTextEx(sm ? res_.small : res_.body, s.c_str(), sm ? SMALL_SIZE : BODY_SIZE, 0).x; }
@@ -62,7 +65,7 @@ void Ui::bar(float x, float y, float w, float h, float v, float max, Color c, Co
     DrawRectangleRec({x, y, std::round(w * k), std::max(1.f, h - 2)}, c);
 }
 
-void Ui::icon(const std::string& name, float x, float y, float scale) { DrawTextureEx(res_.tex("icons/" + name), {std::round(x), std::round(y)}, 0, scale, WHITE); }
+void Ui::icon(const std::string& name, float x, float y, float scale) { drawArt(res_.tex("icons/" + name), std::round(x), std::round(y), WHITE, scale); }
 
 int Ui::list(const std::string& id, Rectangle r, const std::vector<Row>& rows, bool light, float rh) {
     int& at = cursors_[id];
@@ -81,7 +84,7 @@ int Ui::list(const std::string& id, Rectangle r, const std::vector<Row>& rows, b
         if (over && nav.click) { at = i; chosen = i; }
         if (i == at) {
             DrawRectangleRec({row.x, row.y, row.width, row.height - 1}, Fade(pal::red, light ? .55f : .2f));
-            DrawTexture(res_.tex("ui/select_arrow"), (int)row.x + 3 + (clock_ / 20 % 2), (int)(row.y + rh / 2 - 3), WHITE);
+            drawArt(res_.tex("ui/select_arrow"), row.x + 3 + (clock_ / 20 % 2), row.y + rh / 2 - 3);
         }
         Color c = !rows[i].enabled ? (light ? pal::grey : Fade(pal::brown, .55f)) : light ? pal::paper : pal::ink;
         float x = row.x + 12, ty = row.y + (rh - 13) / 2;
@@ -274,7 +277,7 @@ void Ui::toasts() {
         float a = std::min(1.f, t.life / 40.f), w = width(t.text) + 14 + (t.icon.empty() ? 0 : 18);
         DrawRectangleRec({8, y, w, 17}, Fade(pal::ink, .72f * a)); DrawRectangleRec({8, y, 2, 17}, Fade(t.colour, a));
         float x = 15;
-        if (!t.icon.empty()) { DrawTextureV(res_.tex("icons/" + t.icon), {x - 2, y}, Fade(WHITE, a)); x += 18; }
+        if (!t.icon.empty()) { drawArt(res_.tex("icons/" + t.icon), x - 2, y, Fade(WHITE, a)); x += 18; }
         text(t.text, x, y + 3, Fade(t.colour, a));
         y += 19;
     }
@@ -308,7 +311,7 @@ void Ui::dialogue(Game& g) {
         if (!portrait_.empty()) {
             DrawRectangleRec({bx + 14, by + 12, 54, 54}, pal::ink); DrawRectangleRec({bx + 15, by + 13, 52, 52}, pal::slate);
             auto& s = res_.sheet(portrait_, "idle");
-            float size = 17, x0 = s.foot.x - 8.5f, y0 = std::max(0.f, s.foot.y - (s.cell > 30 ? 28 : 19));
+            float size = 52 * ART / 3.f, x0 = std::round(s.foot.x - size / 2), y0 = std::max(0.f, s.foot.y - (s.cell > 60 ? 56 : 38));      // three times as large as in the world
             DrawTexturePro(s.tex, {(clock_ / 14 % 4) * (float)s.cell + x0, y0, size, size}, {bx + 15, by + 13, 52, 52}, {0, 0}, 0, WHITE);
             tx = bx + 78;
         }
@@ -334,7 +337,7 @@ void Ui::dialogue(Game& g) {
         bool over = CheckCollisionPointRec(nav.mouse, r);
         if (over && nav.moved) at = i;
         if (over && nav.click) chosen = at = i;
-        if (i == at) { DrawRectangleRec(r, Fade(pal::red, .18f)); DrawTexture(res_.tex("ui/select_arrow"), (int)r.x + 4 + clock_ / 20 % 2, (int)r.y + 6, WHITE); }
+        if (i == at) { DrawRectangleRec(r, Fade(pal::red, .18f)); drawArt(res_.tex("ui/select_arrow"), r.x + 4 + clock_ / 20 % 2, r.y + 6); }
         for (size_t l = 0; l < options[i].size(); l++) text(options[i][l], r.x + 16, y + 2 + l * 15.f, cs[i].enabled ? (i == at ? pal::darkRed : pal::ink) : pal::grey);
         y += rh + 1;
     }
@@ -347,9 +350,16 @@ void Ui::dialogue(Game& g) {
 
 std::string Ui::itemStats(const ItemDef& d, int up) const {
     auto two = [](float v) { char b[16]; std::snprintf(b, sizeof b, "%.2f", v); return std::string(b); };
-    if (d.kind == "weapon") return replaceAll(T("ui.stat_weapon"), "{n}", two(d.multiplier + .08f * up));
-    if (d.kind == "armor") return replaceAll(T("ui.stat_armor"), "{n}", num(d.defense + 3.f * up));
-    return "";
+    std::string s;
+    auto add = [&](const std::string& t) { if (!t.empty()) s += (s.empty() ? "" : " · ") + t; };
+    if (d.kind == "weapon") add(replaceAll(T("ui.stat_weapon"), "{n}", two(d.multiplier + .08f * up)));
+    if (d.kind == "armor") add(replaceAll(T("ui.stat_armor"), "{n}", num(d.defense + 3.f * up)));
+    if (d.kind != "armor" && d.defense > 0) add("+" + num(d.defense) + " " + T("ui.defense"));
+    if (d.health > 0) add("+" + num(d.health) + " " + T("ui.health"));
+    if (d.spirit > 0) add("+" + num(d.spirit) + " " + T("ui.spirit"));
+    if (d.staminaRegen > 0) add("+" + num(d.staminaRegen * 100) + "% " + T("ui.stamina_regen"));
+    if (d.currentResist > 0) add("-" + num(d.currentResist * 100) + "% " + T("ui.current"));
+    return s;
 }
 
 void Ui::itemCard(const Game& g, const std::string& id, Rectangle r) {
@@ -443,9 +453,9 @@ void Ui::itemsTab(Game& g, Rectangle r) {
 std::vector<std::string> Ui::openQuests(const Game& g) const {
     std::vector<std::string> out;
     for (bool wanted : {true, false}) for (auto& [id, stage] : g.world().stages) {
-        bool main = id == "stolen_river" || id == "pearl_tax";
-        auto* s = g.content().quests.at(id).stage(stage);
-        if (main == wanted && s && !s->end) out.push_back(id);
+        auto& q = g.content().quests.at(id);
+        auto* s = q.stage(stage);
+        if (q.main == wanted && s && !s->end) out.push_back(id);
     }
     return out;
 }
@@ -525,8 +535,10 @@ void Ui::shop(Game& g) {
         auto& d = g.content().items.at(i.id);
         if (d.kind != "weapon" && d.kind != "armor") continue;
         int cost = g.upgradePrice(i.id);
+        bool oreOnly = g.upgradeNeedsOre(i.id);
         ids.push_back(i.id);
-        rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), cost && g.ore() ? T(g.content().items.at(g.ore()->id).name) : cost ? std::to_string(cost) : T(i.upgrade < Game::MAX_UPGRADE ? "ui.shop_limit" : "ui.best"), cost && (g.ore() || c.pearls >= cost), d.icon});
+        std::string label = cost && g.ore() ? T(g.content().items.at(g.ore()->id).name) : cost && oreOnly ? T("ui.needs_ore") : cost ? std::to_string(cost) : T(i.upgrade < Game::MAX_UPGRADE ? "ui.shop_limit" : "ui.best");
+        rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), label, cost && (g.ore() || (!oreOnly && c.pearls >= cost)), d.icon});
     }
     int pick = list(shopTab_ ? "upgrade" : "buy", {r.x - 6, r.y + 22, 230, r.height - 30}, rows, false, 19);
     if (pick >= 0) { bool ok = shopTab_ ? g.upgrade(ids[pick]) : g.buy(ids[pick]); click(ok ? "coin" : "denied"); }
@@ -542,7 +554,7 @@ void Ui::shop(Game& g) {
 // ---------------------------------------------------------------- scroll map
 
 void Ui::scroll(Game& g) {
-    DrawTexture(res_.tex("ui/scroll_map"), 0, 0, WHITE);
+    drawArt(res_.tex("ui/scroll_map"), 0, 0);
     auto* near = g.nearPlace();
     for (auto& p : g.content().scroll.places) {
         if (!g.placeKnown(p)) continue;
@@ -569,7 +581,7 @@ void Ui::scroll(Game& g) {
 // ---------------------------------------------------------------- title, pause, settings, saves
 
 void Ui::title(Game& g) {
-    DrawTexture(res_.tex("ui/scroll_map"), 0, 0, Color{120, 112, 130, 255});
+    drawArt(res_.tex("ui/scroll_map"), 0, 0, Color{120, 112, 130, 255});
     DrawRectangleGradientV(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .25f), Fade(pal::ink, .85f));
     if (sub_ == SettingsSub || sub_ == KeysSub) { settingsScreen(); return; }
     if (sub_ == LoadSub) { slotScreen(g, false); return; }

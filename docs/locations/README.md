@@ -16,43 +16,67 @@ The [game plan](../../Stone%20Monkey%20game%20plan.md) sets the rules for all of
 | [Sunken Shrine](sunken_shrine.md) | Lair, elite | `sunken_shrine` | 2 of 7 |
 | [Gao's Landing](gaos_landing.md) | Small | `stone_ferry` | Not required |
 | [Hermit's Clearing](hermit_clearing.md) | Small, hidden | `hermit_clearing` | Not required |
-| [Road ambushes](road_ambushes.md) | Encounters | `ambush_road`, `ambush_forest` | Not required |
+| [Road ambushes](road_ambushes.md) | Encounters | `ambush_road`, `ambush_forest`, `ambush_fields`, `ambush_pass` | Not required |
+| [Millet Cross](millet_cross.md) | Town | `cracked_plain` | 5 of 7 |
+| [The Cracked Fields](cracked_fields.md) | Wilds | `cracked_plain` | 4 of 7 |
+| [Horseshoe Quarry](horseshoe_quarry.md) | Lair, elite | `cracked_plain`, `granary_cellar` | 6 of 7 |
+| [Lantern Pass](lantern_pass.md) | Town | `white_bone_ridge` | 5 of 7 |
+| [The Sword Graves](sword_graves.md) | Wilds | `white_bone_ridge` | 6 of 7 |
+| [White Bone Hall](white_bone_hall.md) | Lair, boss | `white_bone_ridge`, `bone_hall` | 6 of 7 |
 | [Water Curtain Cave](water_curtain_cave.md) | Small, hidden | `water_curtain_cave` | Not required |
 | [Coral Shallows](coral_shallows.md) | Wilds | `upper_sea` | 6 of 7 |
 | [Pearl Village](pearl_village.md) | Town | `upper_sea` | 7 of 7 |
 | [Drowned Fleet](drowned_fleet.md) | Lair, boss | `upper_sea`, `flagship_hold` | 7 of 7 |
+| [The Trench](the_trench.md) | Wilds | `deep_sea` | 7 of 7 |
+| [Dragon Palace city](dragon_palace.md) | Town | `deep_sea` | 7 of 7 |
+| [The Treasury](the_treasury.md) | Lair, boss | `treasury` | 7 of 7 |
 
-The four sea locations hold 3 of the plan's 6 sea quests, 1 of its 2 sea bosses and all 3 of its sea enemy types. The other 3 quests and the second boss are left for the Deep Sea.
+The ground now has all 3 of the plan's regions, all 3 towns and all 4 minion types, with 5 of its 8 quests and 2 of its 3 bosses. The third boss is the finale, [The Siege of the Mountain](mountain_siege.md).
+
+The sea world now holds all 6 of the plan's sea quests, both of its sea bosses and all 3 of its sea enemy types across the Upper Sea and Deep Sea.
 
 The plan asks the checklist of every *major* location. Which ones count as major is my reading, not something the plan says.
 
 ## What the checklist shows
 
-| Requirement | Mountain | Stone Ferry | Black Dam | Bamboo | Red Woods | Shrine | Shallows | Pearl Village | Fleet |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Landmark | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Three ways in | No | No | Yes | No | No | No | Yes | Yes | Yes |
-| Conflict with a character on each side | No | Yes | No | No | No | No | No | Yes | Yes |
-| Open fighting space, 20 × 12 | Yes | No | Yes | Yes | No | No | Yes | Yes | Yes |
-| Safe spot | Yes | Yes | Yes | No | Yes | No | Yes | Yes | Yes |
-| Secret | No | Yes | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| Lead to another place | Yes | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes |
+| Requirement | Mountain | Stone Ferry | Black Dam | Bamboo | Red Woods | Shrine | Shallows | Pearl Village | Fleet | Trench | Palace | Treasury |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Landmark | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Three ways in | No | No | Yes | No | No | No | Yes | Yes | Yes | Yes | Yes | Yes |
+| Conflict with a character on each side | No | Yes | No | No | No | No | No | Yes | Yes | Yes | Yes | Yes |
+| Open fighting space, 20 × 12 | Yes | No | Yes | Yes | No | No | Yes | Yes | Yes | Yes | Yes | Yes |
+| Safe spot | Yes | Yes | Yes | No | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes |
+| Secret | No | Yes | Yes | Yes | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes |
+| Lead to another place | Yes | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 
-- **Three ways in** is the most common gap on the ground. There, only the Black Dam has a guarded front, a hidden path and a way opened by a favor.
+The two later ground regions:
+
+| Requirement | Millet Cross | Cracked Fields | Quarry | Lantern Pass | Sword Graves | Bone Hall |
+| --- | --- | --- | --- | --- | --- | --- |
+| Landmark | Yes | Yes | Yes | Yes | Yes | Yes |
+| Three ways in | No | No | Yes | No | Yes | Yes |
+| Conflict with a character on each side | Yes | No | No | Yes | No | Yes |
+| Open fighting space, 20 × 12 | No | Yes | Yes | No | Yes | Yes |
+| Safe spot | Yes | No | Yes | Yes | Yes | Yes |
+| Secret | Yes | Yes | Yes | Yes | Yes | No |
+| Lead to another place | Yes | Yes | Yes | Yes | Yes | Yes |
+
+- **Three ways in** is the most common gap on the ground. In the first region only the Black Dam has a guarded front, a hidden path and a way opened by a favor. Later lairs all have three.
 - **Fighting space** is missing in the town, the red woods and the shrine. For the town and the shrine I suggest an exception to the rule.
 - **Both sides of a conflict** are present in the town, Pearl Village and the fleet. The river quarrel is spread over the town and the dam, so the dam relies on Stone Ferry for its other half.
 
 ## Next documents
 
+Designed as an idea, not built: [The Siege of the Mountain](mountain_siege.md), the ground finale.
+
 Named in the plan, not built, and without a document:
 
 | Region | Locations |
 | --- | --- |
-| Deep Sea | The Trench, Dragon Palace city, The Treasury |
 | Outer Heaven | Southern Gate and Cloud Market, Drifting Isles, Rogue Camp, Thunder Ministry |
 | Inner Heaven | Peach Garden, Celestial Court, Hall of Judgment |
 
-The plan also has two more ground regions with two more towns, but gives them no names yet.
+The plan gives the later ground regions no names. The Cracked Plain and White Bone Ridge are my answer to that.
 
 ## How to read and write these
 

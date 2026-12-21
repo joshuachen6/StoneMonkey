@@ -1,0 +1,32 @@
+[
+  { "id": "halberd_thrust", "anim": "attack", "mark": true, "shape": { "type": "lane", "reach": 44, "width": 20 },
+    "windup": 34, "active": 8, "recovery": 44, "damage": 24, "knockback": 5, "cooldown": 85, "weight": 3, "range": [0, 52], "lunge": 2.5 },
+  { "id": "halberd_sweep", "anim": "attack", "shape": { "type": "arc", "reach": 38, "degrees": 130 },
+    "windup": 30, "active": 6, "recovery": 42, "damage": 21, "knockback": 5, "cooldown": 65, "weight": 3, "range": [0, 42], "lunge": 1.2 },
+  { "id": "vault_guard_sweep", "anim": "attack", "shape": { "type": "arc", "reach": 36, "degrees": 115 },
+    "windup": 32, "active": 6, "recovery": 50, "damage": 18, "knockback": 4, "cooldown": 95, "weight": 3, "range": [0, 40], "lunge": 1.0 },
+  { "id": "tide_push", "anim": "attack", "sideways": true, "mark": true, "shape": { "type": "arc", "reach": 48, "degrees": 110 },
+    "windup": 40, "active": 8, "recovery": 50, "damage": 26, "knockback": 9, "cooldown": 190, "weight": 2, "range": [0, 48] },
+
+  { "id": "general_cleave", "anim": "attack", "shape": { "type": "arc", "reach": 44, "degrees": 130 },
+    "windup": 28, "active": 6, "recovery": 38, "damage": 26, "knockback": 5, "cooldown": 56, "weight": 4, "range": [0, 48], "lunge": 1.6 },
+  { "id": "general_charge", "anim": "attack", "mark": true, "shape": { "type": "lane", "reach": 26, "width": 26 },
+    "windup": 40, "active": 20, "recovery": 54, "damage": 32, "knockback": 6, "cooldown": 210, "weight": 3, "range": [55, 170], "lunge": 5.5 },
+  { "id": "general_slam", "anim": "attack", "mark": true, "shape": { "type": "circle", "reach": 58 },
+    "windup": 48, "active": 10, "recovery": 62, "damage": 36, "knockback": 7, "cooldown": 240, "weight": 3, "range": [0, 62] },
+  { "id": "general_wave", "anim": "attack", "shape": { "type": "projectile", "reach": 220, "speed": 4.2, "count": 3, "spread": 20, "sprite": "water" },
+    "windup": 40, "active": 4, "recovery": 50, "damage": 24, "knockback": 5, "cooldown": 200, "weight": 3, "range": [50, 200], "phase": 2 },
+
+  { "id": "warden_palm_crush", "anim": "attack", "sideways": true, "mark": true, "shape": { "type": "arc", "reach": 50, "degrees": 210 },
+    "windup": 32, "active": 6, "recovery": 38, "damage": 32, "knockback": 8, "cooldown": 55, "weight": 4, "range": [0, 54], "lunge": 1.2 },
+  { "id": "warden_fissure", "anim": "attack", "mark": true, "shape": { "type": "lane", "reach": 100, "width": 28 },
+    "windup": 36, "active": 8, "recovery": 44, "damage": 34, "knockback": 6, "cooldown": 130, "weight": 4, "range": [0, 108] },
+  { "id": "warden_jade_ring", "anim": "attack", "mark": true, "shape": { "type": "ring", "inner_reach": 42, "reach": 115 },
+    "windup": 46, "active": 10, "recovery": 60, "damage": 40, "knockback": 7, "cooldown": 230, "weight": 4, "range": [36, 130] },
+  { "id": "warden_falling_arms", "anim": "attack", "mark": true, "at_target": true, "retarget": true, "shape": { "type": "circle", "reach": 40 },
+    "hits": 3, "gap": 34, "windup": 40, "active": 6, "recovery": 54, "damage": 30, "knockback": 5, "cooldown": 250, "weight": 4, "range": [0, 220] },
+  { "id": "warden_jade_nova", "anim": "attack", "shape": { "type": "projectile", "reach": 230, "speed": 3.4, "count": 8, "spread": 45, "sprite": "jade" },
+    "windup": 44, "active": 4, "recovery": 50, "damage": 28, "knockback": 4, "cooldown": 200, "weight": 4, "range": [0, 220], "phase": 2 },
+  { "id": "warden_tide_cross", "anim": "attack", "mark": true, "turns_tide": true, "shape": { "type": "cross", "reach": 170, "width": 26 },
+    "windup": 52, "active": 10, "recovery": 68, "damage": 38, "knockback": 7, "cooldown": 320, "weight": 4, "range": [0, 180], "phase": 2 }
+]

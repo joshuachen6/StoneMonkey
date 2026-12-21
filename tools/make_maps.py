@@ -14,9 +14,9 @@ from PIL import Image, ImageDraw
 import sea_art
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK = Path(sys.argv[1]) / "PNG" / "16x16"
+PACK = Path(sys.argv[1]) / "PNG" / "32x32"
 PREVIEW = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-T = 16
+T = 32                                                   # pixels in a tile
 
 # ---------------------------------------------------------------- terrain tiles
 atlas = json.loads((PACK / "atlas/terrain.json").read_text())
@@ -62,19 +62,25 @@ SOLID_PROPS = {"bamboo_dense", "bamboo", "bamboo_sparse", "pine_tree", "willow_t
                "coral_tree_red", "coral_tree_white", "coral_red_a", "coral_red_b", "coral_white_a", "coral_white_b", "coral_gold", "reef_boulder_a", "reef_boulder_b",
                "reef_spire_small", "reef_spire_medium", "reef_spire_tall", "cave_boulder_a", "cave_boulder_b", "cave_boulder_mossy", "cave_spire_small", "cave_spire_medium", "cave_spire_tall",
                "wreck_a", "wreck_b", "wreck_c", "flagship_mast", "flagship_mast_dark", "green_lantern", "green_lantern_dark", "anchor", "pearl_crate", "empty_crate", "pearl_lamp", "deck_rail",
+               "heart_pillar", "heart_pillar_lit", "abyssal_vent", "jade_lantern", "vault_door", "vault_gate", "vault_stairs_s", "sluice_tunnel_e", "drain_culvert_w", "sky_chart_stele",
+               "treasure_pile", "empty_socket", "armor_stand", "coral_planter", "dragon_throne", "bookshelf_jade", "war_table",
+               "reef_beast_skull", "reef_giant_sword", "reef_cliff_altar", "reef_cairn",
+               "weapon_pedestal_halberd", "weapon_pedestal_staff", "weapon_pedestal_cudgel", "weapon_pedestal_empty",
                "straw_dummy", "war_drum", "sect_banner_red", "sect_banner_indigo", "baskets", "bonsai_pine", "writing_desk", "spear_rack"}
-FLAT = {"pier_straight_h", "pier_straight", "pier_end", "pier_end_h", "lily_pads", "stone_bridge", "stone_bridge_long", "stone_bridge_ns", "sampan"}
-TREES = {"coral_tree_red", "coral_tree_white", "coral_red_a", "coral_red_b", "coral_white_a", "coral_white_b", "coral_gold", "green_lantern", "green_lantern_dark", "pearl_lamp", "flagship_mast", "flagship_mast_dark",
+FLAT = {"pier_straight_h", "pier_straight", "pier_end", "pier_end_h", "lily_pads", "stone_bridge", "stone_bridge_long", "stone_bridge_ns", "sampan", "throne_carpet", "dragon_throne"}
+TREES = {"coral_tree_red", "coral_tree_white", "coral_red_a", "coral_red_b", "coral_white_a", "coral_white_b", "coral_gold", "green_lantern", "green_lantern_dark", "pearl_lamp", "jade_lantern", "abyssal_vent", "flagship_mast", "flagship_mast_dark",
+         "armor_stand", "coral_planter", "reef_cairn", "reef_giant_sword",
          "reef_spire_small", "reef_spire_medium", "reef_spire_tall", "cave_spire_small", "cave_spire_medium", "cave_spire_tall", "bamboo_dense", "bamboo", "bamboo_sparse", "pine_tree", "willow_tree", "plum_tree"}
 IMG = {k: {p.stem: Image.open(p).convert("RGBA") for p in sorted((ROOT / "assets" / k).glob("*.png"))} for k in ("props", "buildings")}
 FOOT = {k: v["footprint_tiles"] for k, v in json.loads((PACK / "buildings/buildings.json").read_text()).items()} | sea_art.FOOTPRINT
 WALLS = [w["name"] for w in json.loads((PACK / "atlas/walls.json").read_text())["pieces"]]
 (ROOT / "assets/tiles/walls.json").write_text(json.dumps(WALLS))
+WALL_H = Image.open(ROOT / "assets/tiles/walls.png").height
 
 SEA, PLANK, HULL, HOLD = 448, 896, 902, 903     # terrain.png: the day tiles, the same tiles in sea colours, ship planks
 class Map:
-    def __init__(s, name, w, h, base, kind, music, ambient=1.0, seed=1, sea=False):
-        s.sea, s.detail = sea, {}
+    def __init__(s, name, w, h, base, kind, music, ambient=1.0, seed=1, sea=False, boss_seals=False):
+        s.sea, s.boss_seals, s.detail = sea, boss_seals, {}
         s.name, s.w, s.h, s.kind, s.music, s.ambient = name, w, h, kind, music, ambient
         s.v = {(x, y): base for x in range(w + 1) for y in range(h + 1)}
         s.f = None; s.flood_if = None
@@ -199,8 +205,8 @@ class Map:
                         tiles=[dict(id=k, image=f"../assets/{folder}/{n}.png", imagewidth=i.width, imageheight=i.height) for k, (n, i) in enumerate(imgs.items())])
         def sheet(name, first, image, iw, ih, tw, th): return dict(firstgid=first, name=name, image=image, imagewidth=iw, imageheight=ih, tilewidth=tw, tileheight=th,
                                                                   tilecount=(iw // tw) * (ih // th), columns=iw // tw, margin=0, spacing=0)
-        tilesets = [sheet("terrain", 1, "../assets/tiles/terrain.png", 256, 928, T, T), sheet("collision", G_COLL, "collision.png", 48, 16, T, T),
-                    sheet("walls", G_WALL, "../assets/tiles/walls.png", len(WALLS) * 16, 42, 16, 42),
+        tilesets = [sheet("terrain", 1, "../assets/tiles/terrain.png", 16 * T, 58 * T, T, T), sheet("collision", G_COLL, "collision.png", 3 * T, T, T, T),
+                    sheet("walls", G_WALL, "../assets/tiles/walls.png", len(WALLS) * T, WALL_H, T, WALL_H),
                     collection("props", G_PROP, "props", IMG["props"]), collection("buildings", G_BUILD, "buildings", IMG["buildings"])]
         layers, oid = [], 1
         def tiles(name, data, visible=True, **p):
@@ -215,7 +221,7 @@ class Map:
         sets = {k: list(v) for k, v in IMG.items()}
         def put(into, p):
             nonlocal oid
-            if p["kind"] == "wall": gid, w, h = G_WALL + WALLS.index(p["name"]), 16, 42
+            if p["kind"] == "wall": gid, w, h = G_WALL + WALLS.index(p["name"]), T, WALL_H
             else:
                 k = p["kind"] + "s"; im = IMG[k][p["name"]]
                 gid, w, h = (G_PROP if k == "props" else G_BUILD) + sets[k].index(p["name"]), im.width, im.height
@@ -242,7 +248,7 @@ class Map:
                 oid += 1
         doc = dict(type="map", version="1.10", tiledversion="1.11.2", orientation="orthogonal", renderorder="right-down", infinite=False, compressionlevel=-1,
                    width=s.w, height=s.h, tilewidth=T, tileheight=T, nextlayerid=len(layers) + 1, nextobjectid=oid, layers=layers, tilesets=tilesets,
-                   properties=prop_list(dict(name=f"map.{s.name}", kind=s.kind, music=s.music, ambient=float(s.ambient), **({"sea": True} if s.sea else {}))))
+                   properties=prop_list(dict(name=f"map.{s.name}", kind=s.kind, music=s.music, ambient=float(s.ambient), **({"sea": True} if s.sea else {}), **({"boss_seals": True} if s.boss_seals else {}))))
         (ROOT / "maps" / f"{s.name}.tmj").write_text(json.dumps(doc, separators=(",", ":")))
         if PREVIEW: s.preview(base, flood)
         print(f"{s.name}: {s.w}x{s.h}, {len(s.props)} props, {sum(o['type'] == 'enemy' for o in s.objects)} enemies")
@@ -262,7 +268,7 @@ class Map:
             d = ImageDraw.Draw(im, "RGBA")
             for y in range(s.h):
                 for x in range(s.w):
-                    if base[y][x] == 1 and "--solid" in sys.argv: d.rectangle((x * T, y * T, x * T + 15, y * T + 15), fill=(255, 0, 0, 50))
+                    if base[y][x] == 1 and "--solid" in sys.argv: d.rectangle((x * T, y * T, x * T + T - 1, y * T + T - 1), fill=(255, 0, 0, 50))
             for o in s.objects:
                 if o["p"].get("prop"): i = IMG["props"][o["p"]["prop"]]; im.alpha_composite(i, (max(0, round((o["x"] + o["w"] / 2) * T - i.width / 2)), max(0, round((o["y"] + o["h"]) * T - i.height))))
                 if o["type"] == "current": im.alpha_composite(Image.new("RGBA", (int(o["w"] * T), int(o["h"] * T)), (220, 245, 255, 50)), (int(o["x"] * T), int(o["y"] * T)))
@@ -277,6 +283,11 @@ def outcome(n): return [{"flag": OUTCOME, "op": "==", "value": n}]
 def stage(x): return [{"stage": ["stolen_river", x]}]
 SAFE = [{"stage": ["stolen_river", "mountain_safe"], "op": ">="}]
 BEFORE_SAFE = [{"stage": ["stolen_river", "mountain_safe"], "op": "<"}]
+PEACE, NO_PEACE = outcome(2), [{"flag": OUTCOME, "op": "!=", "value": 2}]
+def river_folk(m, id_, kind, x, y, dialogue="river_folk", dir=0, **p):
+    """One of Old Whisker's people: an enemy, until the player makes peace with him. Then the same one stands there and talks."""
+    m.enemy(id_, kind, x, y, **{"if": NO_PEACE}, **p)
+    m.obj("npc", id_ + "_friend", x, y, sprite=kind, dialogue=dialogue, dir=dir, stands_for=id_, **{"if": PEACE})
 FOREST = ["pine_tree", "pine_tree", "willow_tree", "bamboo_dense"]
 LITTER = ["shrub_round", "shrub_wide", "mushrooms", "rock_small"]
 
@@ -313,7 +324,7 @@ def mountain():
     m.obj("npc", "old_ape", 36, 16, sprite="old_monkey", dialogue="old_ape", dir=7)
     m.obj("npc", "scout_monkey", 38, 26, sprite="tribe_monkey", dialogue="scout_monkey", dir=6)
     m.obj("npc", "young_monkey", 29, 17, sprite="tribe_monkey", dialogue="young_monkey", dir=4, **{"if": BEFORE_SAFE})
-    m.obj("npc", "whisker_guard", 34, 35, sprite="catfish", dialogue="catfish_ally", dir=0, **{"if": outcome(2) + [{"stage": ["stolen_river", "river_freed"], "op": "!="}] + BEFORE_SAFE})
+    m.obj("npc", "whisker_guard", 34, 35, sprite="catfish", dialogue="catfish_ally", dir=0, **{"if": PEACE + [{"stage": ["stolen_river", s], "op": "!="} for s in ("river_freed", "complete")]})   # moves to the cave when the quest ends
     m.obj("shrine", "mountain_shrine", 26, 19, prop="bronze_ding")
     m.block |= {(25, 19), (26, 19)}
     m.obj("location", "falls", 24, 10, 16, 12, text="location.falls")
@@ -330,7 +341,7 @@ def mountain():
     m.obj("entry", "from_scroll", 32, 43, dir=4)
     m.obj("area", "raid_begins", 24, 30, 18, 14, effects=[{"stage": ["stolen_river", "raid"]}, {"message": "message.raid_begins"}], **{"if": stage("river_freed")})
     raid = lambda i, k, x, y, c=[]: m.enemy(f"raid_{i}", k, x, y, group="mountain_raid", once=True, **{"if": stage("raid") + c})
-    raid(1, "tiger", 31, 33); raid(2, "tiger", 26, 29); raid(3, "river_archer", 36, 30)
+    raid(1, "tiger", 31, 33); raid(2, "tiger", 26, 29); raid(3, "river_archer", 36, 30, NO_PEACE); raid(10, "tiger", 36, 30, PEACE)
     raid(4, "tiger", 22, 30, outcome(1)); raid(5, "river_archer", 25, 24, outcome(1)); raid(6, "shield_guard", 33, 22, outcome(1)); raid(7, "eel_captain", 30, 20, outcome(1))
     raid(8, "catfish_deceived", 31, 21, outcome(3)); raid(9, "river_archer", 25, 23, outcome(3))
     # trees all around, with a way out in the south
@@ -419,7 +430,7 @@ def ferry():
     m.block |= {(x, y) for x in (42, 43) for y in range(12, 21)}
     for y in range(12, 21): m.prop("rock_large", 43, y + 1)
     m.obj("location", "bamboo", 8, 42, 24, 16, text="location.bamboo")
-    m.enemy("stele_tiger", "tiger", 21, 46, group="stele"); m.enemy("stele_guard", "shield_guard", 13, 47, group="stele"); m.enemy("bamboo_tiger", "tiger", 28, 53); m.enemy("bamboo_archer", "river_archer", 20, 58)
+    m.enemy("stele_tiger", "tiger", 21, 46, group="stele"); river_folk(m, "stele_guard", "shield_guard", 13, 47, group="stele"); m.enemy("bamboo_tiger", "tiger", 28, 53); river_folk(m, "bamboo_archer", "river_archer", 20, 58)
     m.enemy("hidden_tiger_1", "tiger", 27, 26, group="hidden"); m.enemy("hidden_tiger_2", "tiger", 30, 25, group="hidden")
     m.obj("chest", "bamboo_chest", 10, 62, effects=[{"pearls": 40}, {"item": ["peach", 1]}])
     # the islet needs the growing staff
@@ -429,7 +440,7 @@ def ferry():
     # --- town, west bank
     m.prop("inn", 41, 62, "building"); m.prop("house_a", 52, 61, "building"); m.prop("teahouse", 40, 70, "building")
     m.prop("well", 46.5, 67); m.prop("market_stall", 50, 66.6); m.prop("noodle_stall", 42.5, 75.4); m.prop("tea_table", 45, 72); m.prop("rice_sacks", 51.5, 64); m.prop("jar_large", 37.5, 64)
-    m.prop("pole_lantern", 44.5, 62.4); m.prop("pole_lantern", 49.6, 62.4); m.prop("lantern_string", 47, 61.4, overhead=True)
+    m.prop("pole_lantern", 45.4, 62.4); m.prop("pole_lantern", 48.6, 62.4); m.prop("lantern_string", 47, 61.5, overhead=True)
     m.obj("npc", "merchant_bixi", 49, 67, sprite="merchant", dialogue="merchant_bixi", dir=0)
     m.obj("npc", "scribe_wen", 42, 71, sprite="scribe", dialogue="scribe_wen", dir=0); m.prop("writing_desk", 44, 71.6)
     m.obj("npc", "town_guard", 45, 58, sprite="town_guard", dialogue="town_guard", dir=2)
@@ -451,8 +462,8 @@ def ferry():
     m.prop("library", 98, 37, "building"); m.prop("stone_lantern", 95.5, 38); m.prop("stone_lantern", 101.5, 38)
     m.obj("exit", "to_shrine", 97.4, 37, 1.3, .7, target="sunken_shrine", entry="door"); m.obj("entry", "shrine_door", 98, 39, dir=0)
     m.obj("location", "red_woods", 88, 40, 20, 24, text="location.red_woods")
-    m.enemy("wood_guard", "shield_guard", 96, 42, group="shrine_door"); m.enemy("wood_archer_1", "river_archer", 101, 42, group="shrine_door")
-    m.enemy("wood_archer_2", "river_archer", 92, 56); m.enemy("wood_tiger_1", "tiger", 95, 58); m.enemy("wood_tiger_2", "tiger", 86, 58); m.enemy("wood_tiger_3", "tiger", 102, 68)
+    river_folk(m, "wood_guard", "shield_guard", 96, 42, group="shrine_door"); river_folk(m, "wood_archer_1", "river_archer", 101, 42, group="shrine_door")
+    river_folk(m, "wood_archer_2", "river_archer", 92, 56); m.enemy("wood_tiger_1", "tiger", 95, 58); m.enemy("wood_tiger_2", "tiger", 86, 58); m.enemy("wood_tiger_3", "tiger", 102, 68)
     m.obj("shrine", "woods_shrine", 91, 48, prop="bronze_ding"); m.block |= {(90, 48), (91, 48)}
     for x, y in ((102, 53), (103, 53), (104, 53), (105, 53), (106, 53), (102, 54), (102, 55), (102, 56), (106, 54), (106, 55), (106, 56), (103, 57), (105, 57)): m.prop("rock_large", x + .5, y + 1)
     m.reserve(lambda x, y: 101 <= x <= 107 and 53 <= y <= 59)
@@ -516,8 +527,8 @@ def shrine():
     m.prop("spear_rack", 12.5, 6); m.prop("jar_broken", 28, 15, solid=False)
     m.obj("chest", "seal_chest", 21, 6, effects=[{"item": ["dragon_seal", 1]}, {"pearls": 20}])
     m.obj("chest", "side_chest", 32, 8, effects=[{"pearls": 45}, {"item": ["peach", 2]}])
-    m.enemy("eel_captain", "eel_captain", 20, 11, once=True, group="shrine_hall")
-    m.enemy("shrine_archer", "river_archer", 11, 15, group="shrine_entry"); m.enemy("shrine_guard", "shield_guard", 28, 14, group="shrine_entry")
+    river_folk(m, "eel_captain", "eel_captain", 20, 11, "river_captain", once=True, group="shrine_hall")
+    river_folk(m, "shrine_archer", "river_archer", 11, 15, group="shrine_entry", dir=2); river_folk(m, "shrine_guard", "shield_guard", 28, 14, group="shrine_entry", dir=6)
     m.obj("entry", "door", 19.5, 21, dir=4)
     m.obj("exit", "to_ferry", 17, 23.2, 6, .8, target="stone_ferry", entry="shrine_door")
     m.check((19, 21)); m.save()
@@ -530,7 +541,10 @@ def ambush(name, ground, foes, trees, seed):
     m.road("dirt", [(-2, 18), (14, 16), (30, 18), (50, 14)], 1.6)
     m.fix(m.v)
     m.obj("entry", "start", 14, 16, dir=2)
-    for i, (k, x, y) in enumerate(foes, 1): m.enemy(f"foe_{i}", k, x, y, group="ambush")
+    for i, (k, x, y) in enumerate(foes, 1):
+        if k in ("river_archer", "shield_guard"):       # after the peace Old Whisker's people stay off the road, and tigers move in
+            m.enemy(f"foe_{i}", k, x, y, group="ambush", **{"if": NO_PEACE}); m.enemy(f"foe_{i}_tiger", "tiger", x, y, group="ambush", **{"if": PEACE})
+        else: m.enemy(f"foe_{i}", k, x, y, group="ambush")
     m.reserve(lambda x, y: math.hypot((x - 23) / 1.5, y - 16) < 8)
     m.scatter(trees, .12, lambda x, y: True, spacing=2)
     m.scatter(LITTER, .06, lambda x, y: True, solid=False)
@@ -568,14 +582,14 @@ def cave():
     for v, y1 in ((m.v, 12.5), (low, 14.5)):
         if v is low: m.paint("sand", lambda x, y: pool(x, y, 14.5) < 1.6, v)
         m.paint("shallow", lambda x, y: pool(x, y, y1) < .5, v); m.paint("river", lambda x, y: pool(x, y, y1) < -.6, v); m.fix(v)
-    m.f, m.flood_if = low, flag("sea.entered")
+    m.f, m.flood_if = low, flag("sea.entered") + unset("sea.steadied")
     m.reserve(lambda x, y: room(x + .5, y + .5) > 1.5 or pool(x + .5, y + .5, 15) < 1)
     m.prop("stone_chair", 18.5, 6); m.obj("sign", "stone_chair", 17.5, 5, 2, 1, dialogue="stone_chair"); m.block |= {(17, 5), (18, 5), (19, 5)}
     m.prop("cave_mural", 8.5, 5); m.obj("sign", "cave_mural", 7.5, 4, 2, 1, dialogue="cave_mural"); m.block |= {(x, 4) for x in range(7, 11)}
     m.obj("npc", "grandmother_mo", 14, 11, sprite="white_monkey", dialogue="grandmother_mo", dir=1)
     m.obj("npc", "young_monkey", 21, 12, sprite="tribe_monkey", dialogue="cave_young_monkey", dir=2, **{"if": SAFE})
     for i, (x, y) in enumerate(((9, 9), (11, 14)), 1): m.obj("npc", f"cave_tribe_{i}", x, y, sprite="tribe_monkey", dialogue="cave_tribe", dir=1, **{"if": SAFE})
-    m.obj("npc", "whisker_guard", 21, 16, sprite="catfish", dialogue="whisker_pool", dir=2, **{"if": outcome(2) + SAFE})
+    m.obj("npc", "whisker_guard", 21, 16, sprite="catfish", dialogue="whisker_pool", dir=2, **{"if": PEACE + stage("complete")})
     m.obj("shrine", "cave_shrine", 8, 17, prop="bronze_ding"); m.block |= {(7, 17), (8, 17)}
     m.obj("barrier", "to_upper_sea", 24.6, 5, 11, 10.6, dialogue="salt_pool")
     # the chest stands across the pool, behind rocks
@@ -632,11 +646,12 @@ def upper_sea():
     m.obj("location", "coral_shallows", 8, 6, 62, 46, text="location.coral_shallows")
     m.prop("coral_arch", 42, 24, solid=False); m.block |= {(39, 23), (40, 23), (44, 23), (45, 23)}
     m.reserve(lambda x, y: 38 <= x <= 46 and 18 <= y <= 27)
-    stream("stream_lesson", 20, 20, 18, 3, 1, 0)
-    m.enemy("arch_1", "crab_soldier", 48, 21, group="arch"); m.enemy("arch_2", "crab_soldier", 48, 25, group="arch")
+    stream("stream_lesson", 20, 20, 18, 3, 1, 0, unset("sea.steadied"))
+    m.enemy("arch_1", "crab_soldier", 48, 21, group="arch"); m.enemy("arch_2", "crab_soldier", 48, 25, group="arch"); m.enemy("arch_eel", "reef_eel", 45, 22, group="arch")
     m.reserve(lambda x, y: 28 <= x < 52 and 28 <= y < 42)                                   # the sand flat stays open
     m.enemy("flat_eel_1", "reef_eel", 36, 34, group="flat_eels"); m.enemy("flat_eel_2", "reef_eel", 45, 37, group="flat_eels")
-    m.enemy("shallows_eel_1", "reef_eel", 12, 30); m.enemy("shallows_crab_1", "crab_soldier", 60, 46)
+    m.enemy("shallows_eel_1", "reef_eel", 12, 30); m.enemy("shallows_eel_2", "reef_eel", 22, 34)
+    m.enemy("shallows_crab_1", "crab_soldier", 60, 46); m.enemy("shallows_crab_2", "crab_soldier", 34, 24); m.enemy("shallows_crab_3", "crab_soldier", 52, 44)
     m.obj("point", "eel_post", 17, 38); m.obj("point", "crab_post", 70, 45)
     m.obj("chest", "coral_chest", 8, 44, effects=[{"item": ["peach", 2]}, {"pearls": 35}])
     # the clam sits in a hollow of white coral, open only to the north
@@ -694,14 +709,18 @@ def upper_sea():
     m.obj("gap", "reef_out", 88, 10, 3, 4, to_x=95.5 * T, to_y=19.4 * T); m.obj("gap", "reef_back", 94, 18, 3, 1.2, to_x=88.6 * T, to_y=12.6 * T)
     # the keel tunnel: one slab closes it from both sides
     m.block |= {(x, y) for x in (107, 108, 112, 113) for y in range(56, 71)}
-    m.obj("barrier", "keel_door", 109, 58, 3, 1, solid=True, prop="hold_hatch", dialogue="keel_door", **{"if": unset("sea.keel_tunnel")})
+    m.obj("barrier", "keel_door", 109, 58, 3, 1, solid=True, prop="reef_boulder_b", dialogue="keel_door", **{"if": unset("sea.keel_tunnel")})
     for y in range(57, 70, 3): m.prop("kelp_mid", 108.6, y, solid=False); m.prop("kelp_mid", 112.4, y + 1, solid=False)
 
     # --- the Drowned Fleet
     m.obj("shade", "fleet_gloom", 0, 66, 128, 62, ambient=.84); m.obj("location", "drowned_fleet", 34, 72, 80, 50, text="location.drowned_fleet")
     crew = unset("sea.fleet.roll_read") + [{"flag": ADMIRAL, "op": "<", "value": 2}]
-    m.enemy("hull_sailor_1", "drowned_sailor", 69, 74, group="hull_gate", **{"if": crew}); m.enemy("hull_sailor_2", "drowned_sailor", 75, 74, group="hull_gate", **{"if": crew}); m.enemy("hull_crab", "crab_soldier", 72, 71, group="hull_gate", **{"if": away})
-    m.enemy("row_sailor_1", "drowned_sailor", 40, 97, group="wreck_row", **{"if": crew}); m.enemy("row_sailor_2", "drowned_sailor", 45, 102, group="wreck_row", **{"if": crew}); m.enemy("row_eel", "reef_eel", 41, 104, group="wreck_row")
+    m.enemy("hull_sailor_1", "drowned_sailor", 69, 74, group="hull_gate", **{"if": crew}); m.enemy("hull_sailor_2", "drowned_sailor", 75, 74, group="hull_gate", **{"if": crew}); m.enemy("hull_sailor_3", "drowned_sailor", 72, 76, group="hull_gate", **{"if": crew}); m.enemy("hull_crab", "crab_soldier", 72, 71, group="hull_gate", **{"if": away})
+    m.enemy("row_sailor_1", "drowned_sailor", 40, 97, group="wreck_row", **{"if": crew}); m.enemy("row_sailor_2", "drowned_sailor", 45, 102, group="wreck_row", **{"if": crew}); m.enemy("row_sailor_3", "drowned_sailor", 48, 98, group="wreck_row", **{"if": crew}); m.enemy("row_eel", "reef_eel", 41, 104, group="wreck_row")
+    m.enemy("shallows_sailor_1", "drowned_sailor", 48, 52, **{"if": crew}); m.enemy("shallows_sailor_2", "drowned_sailor", 38, 48, **{"if": crew})
+    m.enemy("efleet_sailor_1", "drowned_sailor", 96, 86, group="east_fleet", **{"if": crew}); m.enemy("efleet_sailor_2", "drowned_sailor", 101, 90, group="east_fleet", **{"if": crew}); m.enemy("efleet_crab", "crab_soldier", 93, 91, group="east_fleet", **{"if": away})
+    m.enemy("sfleet_sailor_1", "drowned_sailor", 53, 94, group="south_fleet", **{"if": crew}); m.enemy("sfleet_sailor_2", "drowned_sailor", 52, 107, group="south_fleet", **{"if": crew}); m.enemy("sfleet_eel", "reef_eel", 54, 113, group="south_fleet")
+    m.enemy("nfleet_sailor_1", "drowned_sailor", 82, 82, group="north_fleet", **{"if": crew}); m.enemy("nfleet_sailor_2", "drowned_sailor", 86, 86, group="north_fleet", **{"if": crew})
     stream("stream_wrecks", 34, 95, 14, 10, 0, .8)
     # the flagship: main deck, then the stern with the hold behind a bulkhead
     for x in range(60, 86):
@@ -732,8 +751,9 @@ def upper_sea():
     m.obj("npc", "admiral_npc", 73, 104, sprite="ghost_admiral", dialogue="ghost_admiral", group="ghost_admiral", dir=0, **{"if": quiet})
     m.obj("area", "flagship_deck", 60, 98.4, 26, 13.4, dialogue="ghost_admiral", group="ghost_admiral", **{"if": quiet})
     m.enemy("admiral", "ghost_admiral", 73, 104, group="ghost_admiral", waits=True, once=True, **{"if": quiet})
-    for i, (x, y) in enumerate(((63, 101), (82, 101), (63, 109), (82, 109)), 1): m.enemy(f"deck_sailor_{i}", "drowned_sailor", x, y, group="deck_crew", waits=True, **{"if": quiet + unset("sea.fleet.roll_read")})
-    m.obj("current", "deck_current", 60, 98, 26, 14, flow_x=1.0, flow_y=0.0, boss="ghost_admiral")
+    for i, (x, y) in enumerate(((63, 101), (82, 101), (63, 109), (82, 109), (67, 101), (78, 109)), 1): m.enemy(f"deck_sailor_{i}", "drowned_sailor", x, y, group="deck_crew", waits=True, **{"if": quiet + unset("sea.fleet.roll_read")})
+    # only along the rails, in opposite directions: the middle of the deck stays calm, so he can always be reached
+    m.obj("current", "deck_current", 60, 98, 26, 3, flow_x=1.0, flow_y=0.0, boss="ghost_admiral"); m.obj("current", "deck_current_south", 60, 109, 26, 3, flow_x=-1.0, flow_y=0.0, boss="ghost_admiral")
     m.obj("barrier", "deck_gate", 72, 111.4, 3, .6, solid=True, dialogue="deck_gate", **{"if": quiet})
     for x in (72, 73, 74): m.prop("deck_rail", x + .5, 112.4, cond=quiet, solid=False)
     # behind him, the pillar and the edge of the deep: only his deck leads there
@@ -742,7 +762,8 @@ def upper_sea():
     m.reserve(lambda x, y: 64 <= x <= 83 and 113 <= y <= 126)
     m.obj("sign", "pillar_fleet", 73, 117, solid=True, prop="iron_pillar", dialogue="pillar_fleet", **{"if": unset("sea.pillar.fleet")}); m.obj("sign", "pillar_fleet_turned", 73, 117, solid=True, prop="iron_pillar_turned", dialogue="pillar_fleet", **{"if": flag("sea.pillar.fleet")})
     stream("stream_deep", 64, 119, 20, 5, 0, -4, unset("sea.pillar.fleet"))
-    m.obj("sign", "to_deep_sea", 73, 125, dialogue="to_deep_sea")
+    m.obj("exit", "to_deep_sea", 68, 126.5, 10, 1.4, target="deep_sea", entry="from_upper_sea")
+    m.obj("entry", "from_deep_sea", 73, 124.5, dir=4)
     # Shen, the burner, the tax boat
     m.obj("npc", "sailor_shen", 48, 86, sprite="sailor_shen", dialogue="sailor_shen", dir=0, **{"if": unset("sea.shen.rest")}); m.prop("green_lantern", 46.5, 86.6, cond=unset("sea.shen.rest")); m.prop("green_lantern_dark", 46.5, 86.6, cond=flag("sea.shen.rest"))
     m.obj("shrine", "lantern_shrine", 66, 84, prop="bronze_ding"); m.block |= {(65, 84), (66, 84)}; lantern(68.5, 84.6)
@@ -765,6 +786,13 @@ def upper_sea():
     # --- greenery, or what passes for it
     paved = lambda x, y: 93 <= x <= 116 and 27 <= y <= 42 or 99 <= x <= 109 and 20 <= y <= 49 or x >= 114 and 28 <= y <= 34
     m.scatter(["coral_tree_white", "coral_white_a", "coral_white_b", "reef_spire_small"], .10, lambda x, y: shallows(x, y) > 1 and x + (26 - y) * .8 > 48, spacing=2)
+    # when the sea is steadied, colour returns to the bleached eastern coral
+    healed = []
+    for p in m.props:
+        if p["name"] in ("coral_tree_white", "coral_white_a", "coral_white_b") and p["cond"] is None:
+            p["cond"] = unset("sea.steadied")
+            healed.append(dict(p, name=p["name"].replace("white", "red"), cond=flag("sea.steadied")))
+    m.props.extend(healed)
     m.scatter(["coral_tree_red", "coral_red_a", "coral_red_b", "coral_gold", "reef_boulder_a"], .10, lambda x, y: shallows(x, y) > 1 and x + (26 - y) * .8 <= 48, spacing=2)
     m.scatter(["coral_red_a", "coral_gold", "coral_red_b"], .07, lambda x, y: village(x, y) > 1 and not paved(x, y), spacing=2.4)
     m.scatter(["reef_spire_medium", "reef_boulder_b", "coral_tree_white", "reef_spire_small"], .045, lambda x, y: fleet(x, y) > 1, spacing=3)
@@ -817,21 +845,619 @@ def hold():
     m.prop("anchor", 10, 13); m.prop("barrel_broken", 7, 12, solid=False); m.prop("weapon_rack", 12.5, 5); m.prop("jar_broken", 5, 11, solid=False)
     m.check((4, 6)); m.save()
 
+# ---------------------------------------------------------------- the Deep Sea: The Trench and Dragon Palace city
+def deep_sea():
+    m = Map("deep_sea", 128, 128, "river", "region", "deep_sea", ambient=.72, sea=True)
+    n = m.n
+    box = lambda x, y, x0, y0, x1, y1: min(x - x0, x1 - x, y - y0, y1 - y)
+    way = lambda x, y, pts, w: w - seg(x, y, pts)
+    trench_n = lambda x, y: box(x, y, 16.5 if y >= 60 else 10.5, 4.5, 58.5, 76.5) + 1.1 * n(x, y, 7)
+    trench_s = lambda x, y: box(x, y, 18.5, 97.5, 50.5, 119.5) + .9 * n(x, y, 6)
+    chasm_isle = lambda x, y: box(x, y, 3.5, 66.5, 11.5, 76.5) + .4 * n(x, y, 4)
+    north_spur = lambda x, y: box(x, y, 52.5, 22.5, 64.5, 31.5) + .4 * n(x, y, 4)
+    palace = lambda x, y: box(x, y, 70.5, 6.5, 124.5, 122.5) + .7 * n(x, y, 7)
+    causeway = lambda x, y: box(x, y, 43.5, 58.5, 74.5, 64.5)
+    sluice_ch = lambda x, y: box(x, y, 27.5, 74.5, 33.5, 99.5)
+    kelp_fis = [(45, 89), (56, 92), (66, 94), (76, 95)]
+    kelp_link = lambda x, y: max(way(x, y, kelp_fis, 2.3), box(x, y, 40, 74, 48, 92))
+    land = lambda x, y: max(trench_n(x, y), trench_s(x, y), chasm_isle(x, y), north_spur(x, y), palace(x, y), causeway(x, y), sluice_ch(x, y), kelp_link(x, y))
+    m.paint("shallow", lambda x, y: land(x, y) > -1.1)
+    m.paint("sand", lambda x, y: land(x, y) >= 0)
+    # Trench floor: dark abyssal soil and sand; Palace: jade-stone slabs and grass courts
+    m.paint("soil", lambda x, y: (trench_n(x, y) > 2 or trench_s(x, y) > 2) and n(x, y, 9) > -.35)
+    m.paint("leaves", lambda x, y: trench_n(x, y) > 5 and n(x + 17, y, 7) > .38 and not (18 <= x <= 42 and 42 <= y <= 56))
+    m.paint("grass", lambda x, y: palace(x, y) > 2)
+    m.paint("slab", lambda x, y: (72 <= x <= 123 and 10 <= y <= 117) or (72 <= x <= 74 and 58 <= y <= 65) or (45 <= x <= 49 and 104 <= y <= 108))
+    m.fix(m.v)
+    REEF = ["reef_boulder_a", "reef_boulder_b", "reef_spire_small", "reef_spire_medium"]
+    def rocks(cells, names=REEF):
+        for i, (x, y) in enumerate(cells):
+            m.block.add((x, y)); m.keep.add((x, y)); m.props.append(dict(kind="prop", name=names[(x * 7 + y * 3 + i) % len(names)], x=x + .5, y=y + 1, cond=None, overhead=False, flat=False))
+    def stream(id_, x, y, w, h, fx, fy, cond=None):
+        m.obj("current", id_, x, y, w, h, flow_x=float(fx), flow_y=float(fy), **({"if": cond} if cond else {})); m.reserve(lambda a, b: x <= a < x + w and y <= b < y + h)
+
+    # --- lighting shades and location labels
+    m.obj("shade", "trench_gloom", 0, 0, 68, 128, ambient=.58)
+    m.obj("shade", "palace_glow", 68, 0, 60, 128, ambient=.90)
+    m.obj("location", "the_trench", 8, 6, 56, 114, text="location.the_trench")
+    m.obj("location", "dragon_palace", 71, 8, 52, 74, text="location.dragon_palace")
+    m.obj("location", "night_market", 74, 84, 48, 36, text="location.night_market")
+
+    # --- The Trench: descent from Drowned Fleet, NW sunken ruins, NE wreck pocket
+    m.prop("tide_stairs", 26, 6, solid=False); m.block |= {(x, y) for x in (24, 25, 26, 27) for y in (3, 4)} | {(24, 5), (27, 5)}
+    m.obj("exit", "to_upper_sea", 25, 5, 2, .9, target="upper_sea", entry="from_deep_sea"); m.obj("entry", "from_upper_sea", 26, 8, dir=0)
+    m.obj("shrine", "trench_shrine", 21, 13, prop="bronze_ding"); m.block |= {(20, 13), (21, 13)}
+    m.prop("abyssal_vent", 23.5, 11); m.prop("abyssal_vent", 31.5, 12); m.prop("reef_cairn", 28.5, 9); m.prop("reef_cairn", 23.5, 17)
+    m.enemy("trench_eel_e1", "reef_eel", 24, 20, group="trench_entry"); m.enemy("trench_eel_e2", "reef_eel", 30, 22, group="trench_entry"); m.enemy("trench_crab_e1", "crab_soldier", 27, 24, group="trench_entry")
+    # NW sunken shrine ruins & ambush
+    m.prop("palace_pavilion", 15, 19, "building"); m.prop("reef_cliff_altar", 15, 22); m.prop("lion_statue_l", 12.5, 21); m.prop("lion_statue_r", 17.5, 21)
+    for x in (12, 13, 18, 19): m.wall(x, 15)
+    m.prop("stone_lantern", 12, 23); m.prop("stone_lantern", 18, 23); m.prop("abyssal_vent", 14, 27)
+    m.enemy("nw_sailor_1", "drowned_sailor", 16, 25, group="nw_ruins"); m.enemy("nw_sailor_2", "drowned_sailor", 21, 26, group="nw_ruins"); m.enemy("nw_sailor_3", "drowned_sailor", 18, 22, group="nw_ruins"); m.enemy("nw_eel", "reef_eel", 15, 27, group="nw_ruins")
+    m.enemy("ne_patrol_s1", "drowned_sailor", 43, 24, group="ne_patrol"); m.enemy("ne_patrol_s2", "drowned_sailor", 49, 28, group="ne_patrol"); m.enemy("ne_patrol_crab", "crab_soldier", 46, 33, group="ne_patrol")
+    # NE sunken wreck, scavenger camp, lore stele, hidden vent chest
+    m.prop("wreck_c", 39, 14); m.prop("pearl_crate", 35, 15); m.prop("empty_crate", 38, 17); m.prop("anchor", 43, 16)
+    m.obj("npc", "trench_scavenger", 36, 17, sprite="fish_merchant", dialogue="trench_scavenger", dir=0)
+    m.prop("wreck_b", 48, 21); m.prop("reef_beast_skull", 44, 28); m.prop("abyssal_vent", 51, 16); m.prop("abyssal_vent", 54, 14); m.prop("reef_cairn", 47, 13)
+    m.obj("chest", "vent_chest", 52, 12, effects=[{"item": ["peach", 2]}, {"pearls": 45}])
+    m.obj("sign", "trench_stele", 38, 28, solid=True, prop="dragon_stele", dialogue="trench_stele")
+    m.prop("stone_lantern", 36, 29); m.prop("stone_lantern", 40, 29)
+
+    # --- The Trench: Sunken Archway landmark, Hermit Gu, Scout-Captain Lin and Ruin Basin (24 x 14)
+    m.prop("ruin_arch", 30, 36, solid=False); m.block |= {(27, 35), (28, 35), (32, 35), (33, 35)}
+    for x in (23, 24, 35, 36): m.wall(x, 35)
+    m.prop("stone_lantern", 25, 37); m.prop("stone_lantern", 35, 37); m.prop("lion_statue_l", 26, 38); m.prop("lion_statue_r", 34, 38)
+    m.prop("abyssal_vent", 22, 36); m.prop("abyssal_vent", 38, 36); m.prop("abyssal_vent", 17.5, 42); m.prop("abyssal_vent", 43.5, 42)
+    m.prop("abyssal_vent", 17.5, 55); m.prop("abyssal_vent", 43.5, 55); m.prop("reef_beast_skull", 45, 44); m.prop("reef_cairn", 43, 38)
+    m.prop("trench_hut", 15, 35, "building"); m.prop("tea_table", 19, 36); m.prop("bench", 13.5, 37, solid=False); m.prop("jar_large", 18, 34); m.prop("baskets", 13, 35)
+    m.obj("npc", "trench_hermit", 16, 37, sprite="trench_hermit", dialogue="trench_hermit", dir=2)
+    m.obj("chest", "trench_chest", 12, 32, effects=[{"item": ["peach", 2]}, {"pearls": 55}])
+    # Scout-Captain Lin's survey camp
+    m.obj("npc", "trench_captain", 47, 50, sprite="trench_captain", dialogue="trench_captain", dir=6)
+    m.prop("jade_lantern", 49.5, 50); m.prop("weapon_rack", 50, 48); m.prop("spear_rack", 52, 49); m.prop("barrel", 49, 53); m.prop("sect_banner_indigo", 46, 48); m.prop("sect_banner_indigo", 52, 52)
+    m.reserve(lambda x, y: 18 <= x < 42 and 42 <= y < 56)                                   # open 24 x 14 Ruin Basin
+    m.enemy("ruin_sailor_1", "drowned_sailor", 24, 46, group="trench_ruins", once=True)
+    m.enemy("ruin_sailor_2", "drowned_sailor", 35, 46, group="trench_ruins", once=True)
+    m.enemy("ruin_sailor_3", "drowned_sailor", 29, 44, group="trench_ruins", once=True)
+    m.enemy("ruin_crab", "crab_soldier", 29, 49, group="trench_ruins", once=True)
+    m.enemy("ruin_halberd", "palace_guard", 31, 52, group="trench_ruins", once=True)
+    stream("stream_ruin_drift", 11, 42, 5, 16, 0, 1.5, unset("sea.steadied"))
+
+    # --- The Trench: Western Fissure secret (staff vault)
+    m.obj("gap", "chasm_out", 16, 69, 2, 3, to_x=9.5 * T, to_y=71 * T); m.obj("gap", "chasm_back", 9, 69, 2, 3, to_x=18.5 * T, to_y=71 * T)
+    m.obj("chest", "trench_secret_chest", 6, 70, effects=[{"item": ["cold_iron", 1]}, {"item": ["abyssal_lantern", 1]}, {"pearls": 45}])
+    m.prop("abyssal_vent", 7.5, 67); m.prop("reef_cairn", 5.5, 74); m.prop("coral_gold", 8.5, 74); m.prop("kelp_tall", 5, 68, solid=False)
+
+    # --- The Trench: North Deep Pillar & Palace Causeway Stream
+    rocks([(x, 58) for x in range(44, 68)] + [(x, 65) for x in range(44, 68)])
+    stream("stream_trench_north", 45, 59, 16, 6, -3, 0, unset("sea.pillar.trench_n") + unset("sea.steadied"))
+    stream("stream_trench_north_turned", 45, 59, 16, 6, 2, 0, flag("sea.pillar.trench_n") + unset("sea.steadied"))
+    m.obj("sign", "pillar_trench_north", 41, 67, solid=True, prop="iron_pillar", dialogue="pillar_trench_north", **{"if": unset("sea.pillar.trench_n")})
+    m.obj("sign", "pillar_trench_north_turned", 41, 67, solid=True, prop="iron_pillar_turned", dialogue="pillar_trench_north", **{"if": flag("sea.pillar.trench_n")})
+    m.enemy("patrol_crab_1", "crab_soldier", 63, 60, group="trench_patrol")
+    m.enemy("patrol_crab_2", "crab_soldier", 63, 63, group="trench_patrol")
+    m.enemy("patrol_sailor", "drowned_sailor", 64, 62, group="trench_patrol")
+    m.enemy("patrol_halberd", "palace_guard", 65, 61, group="trench_patrol")
+
+    # --- The Trench: South Deep Pillar, Sunken Sword, Lost Sentry & Abyssal Sluice Basin
+    rocks([(27, y) for y in range(77, 99)] + [(34, y) for y in range(77, 99)])
+    stream("stream_trench_south", 28, 78, 6, 20, 0, -3, unset("sea.pillar.trench_s") + unset("sea.steadied"))
+    stream("stream_trench_south_turned", 28, 78, 6, 20, 0, 2, flag("sea.pillar.trench_s") + unset("sea.steadied"))
+    m.obj("sign", "pillar_trench_south", 24, 75, solid=True, prop="iron_pillar", dialogue="pillar_trench_south", **{"if": unset("sea.pillar.trench_s")})
+    m.obj("sign", "pillar_trench_south_turned", 24, 75, solid=True, prop="iron_pillar_turned", dialogue="pillar_trench_south", **{"if": flag("sea.pillar.trench_s")})
+    m.obj("sign", "sunken_sword", 21, 61, solid=True, prop="reef_giant_sword", dialogue="sunken_sword")
+    m.prop("reef_beast_skull", 37, 68); m.prop("wreck_c", 51, 72); m.prop("abyssal_vent", 23, 62); m.prop("abyssal_vent", 45, 70)
+    m.obj("npc", "lost_sentry", 25, 71, sprite="crab_soldier", dialogue="lost_sentry", dir=0)
+    m.enemy("trench_sailor_1", "drowned_sailor", 21, 65); m.enemy("trench_sailor_2", "drowned_sailor", 34, 62)
+    m.enemy("trench_sailor_3", "drowned_sailor", 27, 65); m.enemy("trench_sailor_4", "drowned_sailor", 43, 69); m.enemy("trench_crab_1", "crab_soldier", 35, 68)
+    m.enemy("trench_eel_1", "reef_eel", 38, 74); m.enemy("trench_eel_2", "reef_eel", 46, 73)
+    # South basin: sunken altar, wreck, chest, vents, sluice patrol
+    m.prop("reef_cliff_altar", 24, 103); m.prop("stone_lantern", 22, 104); m.prop("stone_lantern", 26, 104)
+    m.prop("wreck_b", 26, 113); m.prop("anchor", 32, 116); m.prop("reef_beast_skull", 38, 116); m.prop("reef_cairn", 45, 102)
+    m.prop("abyssal_vent", 31, 102); m.prop("abyssal_vent", 43, 105); m.prop("abyssal_vent", 22, 110); m.prop("abyssal_vent", 44, 114)
+    m.obj("chest", "sluice_chest", 22, 116, effects=[{"item": ["cold_iron", 1]}, {"pearls": 35}])
+    m.enemy("sluice_crab_1", "crab_soldier", 31, 107, group="sluice_guards")
+    m.enemy("sluice_crab_2", "crab_soldier", 35, 112, group="sluice_guards")
+    m.enemy("sluice_halberd", "palace_guard", 37, 107, group="sluice_guards")
+    m.enemy("sluice_sailor_1", "drowned_sailor", 27, 108, group="sluice_patrol")
+    m.enemy("sluice_sailor_2", "drowned_sailor", 40, 111, group="sluice_patrol")
+    m.enemy("sluice_eel", "reef_eel", 33, 114, group="sluice_patrol")
+    # Abyssal Sluice (WEST entrance of Treasury): east-facing cliff tunnel at (48, 106)
+    rocks([(49, y) for y in range(102, 111) if y not in (105, 106)] + [(48, 103), (48, 104), (48, 108), (48, 109)])
+    m.prop("sluice_tunnel_e", 48.8, 107.6, solid=False); m.block |= {(48, 104), (49, 104), (48, 108), (49, 108)}
+    m.prop("jade_lantern", 46.5, 104); m.prop("jade_lantern", 46.5, 109)
+    m.obj("exit", "to_treasury_sluice", 47.6, 105.2, 1.8, 2.2, target="treasury", entry="from_sluice")
+    m.obj("entry", "from_treasury_sluice", 45.5, 106, dir=6)
+
+    # --- The Trench: Hidden Kelp Fissure (Bao's escape route + hidden Night Market entry)
+    m.obj("location", "kelp_fissure", 55, 89, 12, 7, text="location.kelp_fissure")
+    m.enemy("escape_eel_1", "reef_eel", 55, 91, group="trench_eels", once=True)
+    m.enemy("escape_eel_2", "reef_eel", 59, 93, group="trench_eels", once=True)
+    m.enemy("escape_eel_3", "reef_eel", 63, 92, group="trench_eels", once=True)
+    for x in range(47, 75):
+        for k in range(2):
+            y = 89 + (x - 47) * .22 + m.rng.uniform(-2.0, 2.4)
+            m.prop(m.rng.choice(["kelp_tall", "kelp_tall", "kelp_mid"]), x + m.rng.random(), y + 1.2, solid=False)
+    m.reserve(lambda x, y: seg(x, y, kelp_fis) < 2.2 or 40 <= x <= 48 and 74 <= y <= 92)
+
+    # --- North Canal Staff Vault (power way into Dragon Palace city)
+    m.obj("gap", "north_canal_out", 61, 25, 2, 3, to_x=72 * T, to_y=26.5 * T)
+    m.obj("gap", "north_canal_back", 71, 25, 2, 3, to_x=59.5 * T, to_y=26.5 * T)
+
+    # --- Dragon Palace city: Outer Gate wall & guards (clean N-S palace wall flanking the E-W road)
+    barred = flag("sea.gate.barred") + unset("sea.gate.opened")
+    for y in list(range(50, 60)) + list(range(63, 74)): m.wall(71, y)
+    m.block |= {(x, y) for x in (69, 70, 71, 72) for y in (58, 59, 63, 64)}
+    m.prop("lion_statue_l", 73, 59.5); m.prop("lion_statue_r", 73, 64.5)
+    m.prop("jade_lantern", 70, 59.5); m.prop("jade_lantern", 70, 64.5)
+    m.obj("barrier", "palace_gate", 71, 60, 1, 3, solid=True, prop="toll_gate", dialogue="palace_gate", **{"if": barred})
+    for i, (x, y) in enumerate(((69, 60), (69, 62)), 1):
+        m.obj("npc", f"pgate_npc_{i}", x, y, sprite="crab_soldier", dialogue="palace_gate", group="gate_guards", dir=6, **{"if": barred})
+        m.enemy(f"pgate_crab_{i}", "crab_soldier", x, y, group="gate_guards", waits=True, **{"if": barred})
+    m.enemy("pgate_halberd", "palace_guard", 68, 61, group="gate_guards", waits=True, **{"if": barred})
+    m.reserve(lambda x, y: 66 <= x <= 78 and 58 <= y <= 65)
+
+    # Helper for walk-through Siheyuan gatehouse (广亮大门): blocks side jambs, leaves center doorway open
+    def gate(x, y):
+        m.prop("siheyuan_gate", x, y, "building")
+        gx, gy = round(x - 1.5), math.ceil(y) - 1
+        m.block -= {(gx + 1, gy - j) for j in range(3)}
+
+    # --- Dragon Palace city: Night Market Fang (夜市坊, market square enclosed by joined shopfront buildings)
+    # North shopfront arcade (tightly abutted row flanking the North Market Gate at x = 98)
+    m.prop("palace_pavilion", 77.5, 92, "building"); m.prop("palace_teahouse", 81.5, 92, "building")
+    m.prop("palace_shop_cloth", 85.2, 92, "building"); m.prop("palace_zhengfang", 89.5, 92, "building"); m.prop("palace_shop_pottery", 93.5, 92, "building")
+    m.prop("palace_shop_pottery", 102.5, 92, "building"); m.prop("palace_forge", 106.5, 92, "building")
+    m.prop("palace_shop_cloth", 110.2, 92, "building"); m.prop("palace_alchemy", 114.2, 92, "building"); m.prop("palace_house_a", 118.2, 92, "building")
+    # East market arcade (long vertical wings facing west into the bazaar square, joining NE & SE corners)
+    m.prop("palace_wing_e", 120.5, 98.5, "building"); m.prop("palace_wing_e", 120.5, 105.0, "building"); m.prop("palace_wing_e", 120.5, 111.5, "building")
+    # West edge wing (between the hidden kelp-fissure lane at y = 93..96 and Smuggler's Drain at y = 103..109)
+    m.prop("palace_wing_w_s", 76.0, 101.5, "building")
+    # South shopfront reverse-hall row (continuous building wall facing south onto the south residential hutong)
+    for x in (78, 82, 86, 90): m.prop("palace_back_hall", x, 114.5, "building")
+    m.prop("palace_back_hall_s", 93.5, 114.5, "building")
+    m.prop("palace_back_hall_s", 102.5, 114.5, "building")
+    for x in (106, 110): m.prop("palace_back_hall", x, 114.5, "building")
+    m.prop("palace_back_hall_s", 113.5, 114.5, "building"); gate(116.5, 114.5); m.prop("palace_back_hall_s", 119.5, 114.5, "building")
+    # South residential hutong row (y = 115..118, behind the south market row)
+    m.prop("shell_hut_blue", 81, 118.5, "building"); m.prop("palace_house_b", 88, 118.5, "building"); m.prop("shell_hut_gold", 98, 119, "building")
+    m.prop("palace_house_a", 106, 118.5, "building"); m.prop("shell_hut_red", 112, 118.5, "building")
+    # Stalls, tables, smithy props, hanging lanterns
+    m.prop("noodle_stall", 84, 96); m.prop("market_stall", 95, 96); m.prop("market_stall", 103, 96)
+    m.prop("market_stall", 110, 103); m.prop("market_stall", 89, 109); m.prop("tea_table", 84, 109); m.prop("tea_table", 105, 109)
+    m.prop("bench", 81, 109, solid=False); m.prop("bench", 108, 109, solid=False); m.prop("hand_cart", 93, 102); m.prop("hand_cart", 113, 109)
+    m.prop("armor_stand", 109, 96); m.prop("weapon_rack", 112, 96); m.prop("pearl_crate", 91, 99); m.prop("rice_sacks", 81, 99); m.prop("jar_large", 87, 95); m.prop("baskets", 102, 108)
+    def lantern_span(x, y):
+        m.prop("jade_lantern", x - 1.75, y); m.prop("jade_lantern", x + 1.75, y)
+        m.prop("lantern_string", x, y - 1.0, overhead=True)
+    for x, y in ((98, 91), (98, 112), (87, 99), (107, 99), (98, 107)): lantern_span(x, y)
+    for x, y in ((79, 95), (115, 95), (79, 111), (115, 111)): m.prop("jade_lantern", x, y)
+    m.obj("shrine", "market_shrine", 85, 102, prop="bronze_ding"); m.block |= {(84, 102), (85, 102)}
+    m.obj("npc", "night_peddler", 92, 95, sprite="fish_merchant", dialogue="night_peddler", dir=0)
+    m.obj("npc", "palace_smith", 106, 95, sprite="palace_smith", dialogue="palace_smith", dir=0)
+    m.obj("npc", "market_cook", 83, 96, sprite="turtle_elder", dialogue="market_cook", dir=0)
+    m.obj("npc", "market_diver", 109, 105, sprite="turtle_diver", dialogue="market_diver", dir=6)
+    m.obj("npc", "market_watch", 95, 111, sprite="crab_soldier", dialogue="market_watch", dir=0)
+    m.obj("chest", "market_chest", 119, 116, effects=[{"pearls": 65}, {"item": ["peach", 2]}])
+    xie_mad = outcome_of("sea.tax.outcome", 3) + unset("sea.xie.settled")
+    m.obj("npc", "disgraced_xie", 98, 104, sprite="crab_collector", dialogue="disgraced_xie", group="xie_revenge", dir=4, **{"if": xie_mad})
+    m.enemy("xie_revenge", "crab_collector", 98, 104, group="xie_revenge", waits=True, once=True, **{"if": xie_mad})
+    # Smuggler's drain (EAST entrance of Treasury): cut into the western Night Market cliff at (75, 106) — walk WEST in
+    rocks([(73, y) for y in range(101, 111)] + [(74, 103), (74, 104), (74, 108), (74, 109)])
+    m.prop("drain_culvert_w", 74.6, 107.6, solid=False); m.block |= {(74, 104), (75, 104), (74, 108), (75, 108)}
+    m.prop("empty_crate", 76.5, 104); m.prop("pearl_crate", 76.5, 109.5)
+    m.reserve(lambda x, y: 73 <= x <= 80 and 103 <= y <= 110)
+    m.obj("exit", "to_treasury_drain", 74.2, 105.2, 1.8, 2.2, target="treasury", entry="from_drain")
+    m.obj("entry", "from_treasury_drain", 77.5, 106, dir=2)
+
+    # --- Dragon Palace city: West Garrison Siheyuan & Barracks Hutongs (buildings form all four sealed sides!)
+    # North-West Garrison Siheyuan (x = 73..89, y = 41..55): continuous north hall range, full west wing, east wing + shrine door, sealed south gate row
+    m.prop("palace_erfang", 74.5, 43.5, "building"); m.prop("palace_erfang", 77.5, 43.5, "building")
+    m.prop("palace_vault", 81.5, 43.5, "building")
+    m.block -= {(81, 43), (82, 43)}
+    m.obj("exit", "to_garrison", 80.8, 43.0, 1.6, 1.0, target="garrison_hall", entry="from_city")
+    m.obj("entry", "from_garrison", 81.5, 45.2, dir=0)
+    m.prop("palace_erfang", 85.0, 43.5, "building"); m.prop("palace_erfang", 88.0, 43.5, "building")
+    m.prop("palace_wing_w", 74.0, 50.0, "building"); m.prop("palace_wing_w_s", 74.0, 53.0, "building")
+    m.prop("palace_wing_e", 88.5, 50.0, "building")                                        # East wing (2-tile passage south to palace_shrine)
+    m.prop("palace_back_hall", 75.5, 55, "building"); m.prop("palace_back_hall", 79.5, 55, "building")
+    gate(83.5, 55); m.prop("palace_back_hall", 87.5, 55, "building")
+    m.prop("weapon_rack", 80, 51); m.prop("spear_rack", 84, 46); m.prop("armor_stand", 76.5, 46); m.prop("barrel", 76.5, 52)
+    m.prop("sect_banner_indigo", 81.5, 56.2); m.prop("sect_banner_indigo", 85.5, 56.2)
+    m.obj("sign", "palace_notice", 89, 57, prop="shop_sign_tall", dialogue="palace_notice")
+    m.obj("npc", "barracks_sergeant", 85, 57, sprite="crab_collector", dialogue="barracks_sergeant", dir=0)
+    m.obj("chest", "barracks_chest", 77, 50, effects=[{"item": ["forged_pass", 1]}, {"pearls": 40}])
+    # South-West Barracks Siheyuans separated by Bao's Hutong (x = 79..81, walled by facing wing buildings!)
+    # West Drill Siheyuan (x = 73..78, y = 66..78.5)
+    gate(75.5, 69); m.prop("palace_wing_w", 73.5, 76.0, "building"); m.prop("palace_wing_e_s", 78.0, 73.0, "building")
+    m.prop("palace_back_hall", 75.5, 78.5, "building")
+    m.prop("straw_dummy", 75.5, 71.5); m.prop("straw_dummy", 75.5, 74.5)
+    m.obj("npc", "barracks_recruit", 77, 67, sprite="crab_soldier", dialogue="barracks_recruit", dir=2)
+    m.obj("npc", "crab_deserter", 80, 75, sprite="crab_soldier", dialogue="crab_deserter", dir=2, **{"if": unset("sea.deserter.outcome")})
+    # East Officer Siheyuan (x = 82..92, y = 66..77.5)
+    m.prop("palace_erfang", 84.5, 69, "building"); gate(87.5, 69); m.prop("palace_erfang", 90.5, 69, "building")
+    m.prop("palace_wing_w", 83.0, 75.0, "building"); m.prop("palace_wing_e", 91.5, 75.0, "building")
+    m.prop("palace_back_hall", 85.0, 77.5, "building"); gate(88.5, 77.5); m.prop("palace_back_hall_s", 91.0, 77.5, "building")
+    m.prop("war_drum", 86.5, 73)
+
+    # --- Dragon Palace city: East Siheyuan & Hutong Grid (东城四合院胡同: sealed four-building courtyard blocks!)
+    # North-East Block 1: Jade Tide Inn Siheyuan (x = 103..112, y = 41..55)
+    m.prop("palace_erfang", 104.5, 43.5, "building"); m.prop("palace_inn", 108.0, 43.5, "building"); m.prop("palace_erfang", 111.0, 43.5, "building")
+    m.block -= {(107, 43), (108, 43)}
+    m.obj("exit", "to_jade_inn", 107.2, 43.0, 1.6, 1.0, target="jade_inn", entry="from_city")
+    m.obj("entry", "from_jade_inn", 108.0, 45.2, dir=0)
+    m.prop("palace_wing_w", 104.0, 50.0, "building"); m.prop("palace_wing_w_s", 104.0, 53.0, "building")
+    m.prop("palace_wing_e", 111.5, 50.0, "building"); m.prop("palace_wing_e_s", 111.5, 53.0, "building")
+    m.prop("palace_back_hall_s", 105.0, 55, "building"); gate(108.0, 55); m.prop("palace_back_hall_s", 111.0, 55, "building")
+    m.prop("lotus_basin", 108, 48.5); m.prop("coral_planter", 106, 46.5); m.prop("coral_planter", 110, 46.5)
+    m.obj("npc", "noble_lady", 107, 51, sprite="palace_lady", dialogue="noble_lady", dir=0)
+    # Pagoda Hutong (x = 113..114) runs directly between Inn East Wing (111.5) and Pagoda Temple West Wing (115.5)
+    # North-East Block 2: Pagoda Temple Siheyuan (x = 115..123, y = 41..55)
+    m.prop("palace_erfang", 116.0, 43.5, "building"); m.prop("palace_teahouse", 119.0, 43.5, "building"); m.prop("palace_erfang", 121.5, 43.5, "building")
+    m.prop("palace_wing_w", 115.5, 50.0, "building"); m.prop("palace_wing_w_s", 115.5, 53.0, "building")
+    m.prop("palace_wing_e", 122.0, 50.0, "building"); m.prop("palace_wing_e_s", 122.0, 53.0, "building")
+    m.prop("palace_back_hall_s", 116.0, 55, "building"); gate(119.0, 55); m.prop("palace_back_hall_s", 121.5, 55, "building")
+    m.prop("palace_pagoda", 119, 50.5, "building")
+    m.obj("npc", "pagoda_monk", 118, 52.5, sprite="turtle_elder", dialogue="pagoda_monk", dir=0)
+    # South-East Row 1 (north of E-W Residential Hutong at y = 76..77)
+    # Teahouse Siheyuan (x = 104..112, y = 66..75)
+    m.prop("palace_erfang", 105.0, 69, "building"); m.prop("palace_teahouse", 108.0, 69, "building"); m.prop("palace_erfang", 111.0, 69, "building")
+    m.prop("palace_wing_w_s", 104.5, 73.0, "building"); m.prop("palace_wing_e_s", 111.5, 73.0, "building")
+    m.prop("palace_back_hall_s", 105.0, 75.0, "building"); gate(108.0, 75.0); m.prop("palace_back_hall_s", 111.0, 75.0, "building")
+    m.prop("tea_table", 109.2, 71.5); m.prop("bench", 106.8, 71.5, solid=False)
+    # East Garden Siheyuan (x = 114..122, y = 66..75)
+    m.prop("palace_erfang", 115.0, 69, "building"); m.prop("palace_zhengfang", 118.0, 69, "building"); m.prop("palace_erfang", 121.0, 69, "building")
+    m.prop("palace_wing_w_s", 114.5, 73.0, "building"); m.prop("palace_wing_e_s", 121.5, 73.0, "building")
+    m.prop("palace_back_hall_s", 115.0, 75.0, "building"); gate(118.0, 75.0); m.prop("palace_back_hall_s", 121.0, 75.0, "building")
+    m.prop("lotus_basin", 118, 71.5)
+    # South-East Row 2 (south of E-W Residential Hutong y = 76..77, bordering the Night Market at y = 89)
+    # Clan Siheyuan (x = 104..112, y = 79..87.5)
+    m.prop("palace_erfang", 105.0, 81.0, "building"); gate(108.0, 81.0); m.prop("palace_erfang", 111.0, 81.0, "building")
+    m.prop("palace_wing_w_s", 104.5, 85.5, "building"); m.prop("palace_wing_e_s", 111.5, 85.5, "building")
+    m.prop("palace_back_hall_s", 105.0, 87.5, "building"); gate(108.0, 87.5); m.prop("palace_back_hall_s", 111.0, 87.5, "building")
+    m.prop("water_jar", 106.5, 84); m.prop("laundry_line", 109.2, 84, solid=False)
+    m.obj("npc", "hutong_weaver", 108, 83, sprite="palace_lady", dialogue="hutong_weaver", dir=0)
+    # Conch Mansion Siheyuan (x = 114..122, y = 79..87.5)
+    m.prop("palace_erfang", 115.0, 81.0, "building"); m.prop("shell_house", 118, 82.0, "building"); m.prop("palace_erfang", 121.0, 81.0, "building")
+    m.prop("palace_wing_w_s", 114.5, 85.5, "building"); m.prop("palace_wing_e_s", 121.5, 85.5, "building")
+    m.prop("palace_back_hall_s", 115.0, 87.5, "building"); gate(118.0, 87.5); m.prop("palace_back_hall_s", 121.0, 87.5, "building")
+    m.prop("coral_planter", 103, 57); m.prop("coral_planter", 103, 65)
+    for x, y in ((93, 44), (102, 44), (93, 67), (103, 67), (93, 76), (103, 76), (113, 57), (113, 76.5)): m.prop("jade_lantern", x, y)
+    for x, y in ((98, 56), (98, 72), (80, 58.5)): lantern_span(x, y)
+    # Imperial Avenue officials, guards & couriers
+    m.obj("npc", "ave_guard_w", 94, 54, sprite="palace_guard", dialogue="ave_guard", dir=2)
+    m.obj("npc", "ave_guard_e", 101, 54, sprite="palace_guard", dialogue="ave_guard", dir=6)
+    m.obj("npc", "official_works", 95, 48, sprite="court_official", dialogue="official_works", dir=2)
+    m.obj("npc", "official_censor", 101, 69, sprite="court_minister", dialogue="official_censor", dir=6)
+    m.obj("npc", "palace_courier", 95, 62, sprite="crab_soldier", dialogue="palace_courier", dir=2)
+    m.obj("npc", "palace_gossip", 106, 66, sprite="turtle_man", dialogue="palace_gossip", dir=6)
+    m.obj("shrine", "palace_shrine", 91, 46, prop="bronze_ding"); m.block |= {(90, 46), (91, 46)}
+
+    # --- Dragon Palace city: Royal Inner Palace (龙宫内廷, three-courtyard building-enclosed imperial complex)
+    # North Imperial Hall Range (continuous joined palace roofs across the north!)
+    m.prop("palace_bell", 88, 15, "building"); m.prop("palace_erfang", 92, 15, "building")
+    m.prop("palace_hall", 98, 15, "building")
+    m.block -= {(97, 14), (98, 14)}
+    m.obj("exit", "to_throne", 97.0, 14.0, 2.0, 1.0, target="palace_throne", entry="from_court")
+    m.obj("entry", "from_throne", 98.0, 16.0, dir=0)
+    m.prop("palace_erfang", 104, 15, "building"); m.prop("palace_bell", 108, 15, "building")
+    # Symmetrical East & West Palace Side-Galleries (配殿) framing the open 22 x 13 Royal Courtyard (86..107, 18..30)
+    m.prop("palace_wing_w", 84.5, 22.5, "building"); m.prop("palace_wing_w_s", 84.5, 33.5, "building")
+    m.prop("palace_wing_e", 111.5, 22.5, "building"); m.prop("palace_wing_e_s", 111.5, 33.5, "building")
+    # West Imperial Side-Court (西六宫): North Archive Hall + ear room, West Wings flanking north_canal_back
+    m.prop("palace_vault", 79.5, 16, "building"); m.prop("palace_erfang", 83.0, 16, "building")
+    m.prop("palace_wing_w", 74.5, 23.0, "building"); m.prop("palace_wing_w_s", 74.5, 33.5, "building")
+    m.prop("palace_pavilion", 79.5, 28, "building"); m.prop("lotus_basin", 79.5, 21); m.prop("bonsai_pine", 82, 19); m.prop("bench", 77, 29, solid=False)
+    # East Imperial Side-Court (东六宫): North Imperial Library (enterable!) + ear room, East Wings
+    m.prop("palace_erfang", 113.0, 16, "building"); m.prop("palace_library", 116.5, 16, "building")
+    m.block -= {(116, 15), (117, 15)}
+    m.obj("exit", "to_archive", 115.8, 15.0, 1.6, 1.1, target="imperial_archive", entry="from_court")
+    m.obj("entry", "from_archive", 116.5, 17.5, dir=0)
+    m.prop("palace_wing_e", 121.5, 23.0, "building"); m.prop("palace_wing_e_s", 121.5, 33.5, "building")
+    m.prop("palace_pavilion", 116.5, 28, "building"); m.prop("lotus_basin", 116.5, 21); m.prop("bonsai_pine", 114, 19); m.prop("dragon_stele", 119.5, 29)
+    # South Palace Gatehouse Range (continuous imperial facade flanking palace_gate_arch at x = 98.5)
+    for x in (76.5, 80.5, 84.5, 88.5, 92.5): m.prop("palace_back_hall", x, 35.5, "building")
+    for x in (104.5, 108.5, 112.5, 116.5, 120.5): m.prop("palace_back_hall", x, 35.5, "building")
+    m.prop("palace_gate_arch", 98.5, 36.1, "building")
+    m.block -= {(x, y) for x in (97, 98, 99) for y in (34, 35, 36)}
+    m.prop("lion_statue_l", 95.5, 36.6); m.prop("lion_statue_r", 101.5, 36.6); m.prop("sect_banner_red", 94.5, 36.6); m.prop("sect_banner_red", 102.5, 36.6)
+    m.obj("npc", "court_sentry", 92, 37, sprite="imperial_guard", dialogue="court_sentry", dir=0)
+    m.obj("npc", "court_sentry_e", 103, 37, sprite="imperial_guard", dialogue="court_sentry_e", dir=0)
+    m.obj("sign", "court_stele", 105, 37, solid=True, prop="dragon_stele", dialogue="court_stele")
+    m.prop("lion_statue_l", 94, 16.5); m.prop("lion_statue_r", 102, 16.5); m.prop("sect_banner_red", 92, 16.5); m.prop("sect_banner_red", 104, 16.5)
+    m.prop("armor_stand", 90, 16.5); m.prop("armor_stand", 106, 16.5); m.prop("coral_planter", 87, 17); m.prop("coral_planter", 109, 17)
+    m.prop("coral_planter", 87, 33); m.prop("coral_planter", 109, 33)
+    for x, y in ((86, 21), (110, 21), (86, 27), (110, 27), (86, 32), (110, 32), (76, 17), (120, 17)): m.prop("jade_lantern", x, y)
+    m.obj("npc", "palace_scholar", 115, 22, sprite="turtle_elder", dialogue="palace_scholar", dir=6)
+    m.obj("chest", "garden_chest", 75, 11, effects=[{"item": ["cold_iron", 1]}, {"pearls": 40}])
+    m.reserve(lambda x, y: 86 <= x < 108 and 18 <= y < 31)                                  # open 22 x 13 Royal Courtyard
+    # Heart Pillar stands at the ceremonial center of the Royal Courtyard; Dragon King Ao Guang holds court inside Jade Dragon Hall
+    m.obj("sign", "heart_pillar", 98, 18, solid=True, prop="heart_pillar", dialogue="heart_pillar", **{"if": unset("sea.steadied")})
+    m.obj("sign", "heart_pillar_lit", 98, 18, solid=True, prop="heart_pillar_lit", dialogue="heart_pillar", **{"if": flag("sea.steadied")})
+    m.obj("npc", "dragon_heir", 91, 21, sprite="dragon_heir", dialogue="dragon_heir", dir=1, **{"if": [{"flag": "sea.ruler", "op": "<", "value": 2}]})
+    m.obj("npc", "sea_general", 105, 21, sprite="sea_general", dialogue="sea_general", group="general_duel", dir=7, **{"if": unset("sea.general.gone") + unset("sea.ruler")})
+    m.enemy("general_yin", "sea_general", 105, 21, group="general_duel", waits=True, once=True, **{"if": unset("sea.general.gone") + unset("sea.ruler")})
+    for i, (k, x, y) in enumerate((("palace_guard", 89, 25), ("palace_guard", 107, 25), ("crab_soldier", 93, 28), ("crab_soldier", 103, 28)), 1):
+        m.enemy(f"rguard_{i}", k, x, y, group="royal_guards", waits=True, once=True, **{"if": unset("sea.steadied")})
+    m.obj("npc", "court_xie", 84, 24, sprite="crab_collector", dialogue="court_xie", dir=2, **{"if": outcome_of("sea.tax.outcome", 2)})
+    m.obj("chest", "palace_chest", 119, 11, effects=[{"item": ["cold_iron", 1]}, {"item": ["peach", 2]}, {"pearls": 60}])
+    # Grand Vault Stairs (NORTH entrance of Treasury): guarded by Vault Stairs Guards until fought through or granted favor
+    m.reserve(lambda x, y: 85 <= x <= 93 and 78 <= y <= 86)
+    m.prop("vault_stairs_s", 89, 84, solid=False); m.block |= {(87, 81), (87, 82), (87, 83), (90, 81), (90, 82), (90, 83), (87, 84), (88, 84), (89, 84), (90, 84)}
+    m.prop("lion_statue_l", 86.5, 81); m.prop("lion_statue_r", 91.5, 81)
+    m.prop("jade_lantern", 86.5, 84); m.prop("jade_lantern", 91.5, 84)
+    vault_locked = unset("sea.vault_front.open")
+    m.obj("barrier", "vault_gate", 88, 81, 2, 1, solid=True, prop="vault_gate", dialogue="vault_gate", **{"if": vault_locked})
+    for i, (x, y) in enumerate(((87.5, 78.8), (90.0, 78.8)), 1):
+        m.obj("npc", f"vstairs_npc_{i}", x, y, sprite="palace_guard", dialogue="vault_gate", group="vault_stairs_guards", dir=4, **{"if": vault_locked})
+        m.enemy(f"vstairs_guard_{i}", "palace_guard", x, y, group="vault_stairs_guards", waits=True, once=True, **{"if": vault_locked})
+    m.enemy("vstairs_crab_1", "crab_soldier", 85.5, 78.8, group="vault_stairs_guards", waits=True, once=True, **{"if": vault_locked})
+    m.enemy("vstairs_crab_2", "crab_soldier", 92.0, 78.8, group="vault_stairs_guards", waits=True, once=True, **{"if": vault_locked})
+    m.obj("npc", "vault_sentry", 87, 79.5, sprite="imperial_guard", dialogue="vault_sentry", dir=0, **{"if": flag("sea.vault_front.open")})
+    m.obj("exit", "to_treasury_front", 88, 82.8, 2.0, 1.3, target="treasury", entry="from_palace")
+    m.obj("entry", "from_treasury_front", 89, 80, dir=4)
+
+    # --- Deep Sea scenery (lush abyssal kelp, pale/gold reefs outside the walled palace city)
+    paved = lambda x, y: (72 <= x <= 123 and 10 <= y <= 118) or (45 <= x <= 49 and 104 <= y <= 108)
+    m.scatter(["reef_spire_medium", "reef_spire_small", "reef_boulder_a", "reef_boulder_b", "coral_tree_white", "coral_white_a", "reef_cairn"], .13,
+              lambda x, y: (trench_n(x, y) > 1 or trench_s(x, y) > 1) and not (18 <= x < 42 and 42 <= y < 56), spacing=2.2)
+    m.scatter(["coral_gold", "coral_red_a", "coral_red_b", "coral_tree_red", "reef_spire_small"], .09,
+              lambda x, y: palace(x, y) > 1 and not paved(x, y), spacing=2.3)
+    m.scatter(["kelp_tall", "kelp_mid", "kelp_short", "coral_fan_white", "coral_pink", "sea_snail", "starfish", "jar_broken", "barrel_broken"], .13,
+              lambda x, y: (trench_n(x, y) > 0 or trench_s(x, y) > 0) and not (18 <= x < 42 and 42 <= y < 56), solid=False)
+    m.scatter(["coral_pink", "coral_fan_red", "coral_fan_pink", "kelp_short", "starfish", "sea_shell", "sea_snail"], .12,
+              lambda x, y: palace(x, y) > 0 and not paved(x, y), solid=False)
+
+    # --- layout checks
+    start = (26, 8); cells = lambda x, y, w, h: {(a, b) for a in range(x, x + w) for b in range(y, y + h)}
+    north_s, south_s, kelp_c = cells(45, 59, 18, 6), cells(28, 78, 6, 20), cells(58, 88, 2, 10)
+    court, market, sluice = (98, 25), (96, 100), (45, 106)
+    everything = m.objects
+    opened = lambda *ids: [o for o in everything if o["id"] not in ids]
+    def reach(closed, *gone):
+        m.objects = opened(*gone); seen = m.reach(start, closed=closed); m.objects = everything; return seen
+    assert court in reach(kelp_c | south_s, "palace_gate"), "causeway does not reach Dragon Palace"
+    assert court not in reach(kelp_c | south_s), "barred outer gate does not close Dragon Palace"
+    assert market in reach(north_s | south_s), "hidden kelp fissure does not reach Night Market"
+    assert market not in reach(north_s | south_s | kelp_c), "Dragon Palace has an unplanned leak"
+    assert sluice in reach(north_s | kelp_c) and sluice not in reach(north_s | kelp_c | south_s), "south stream does not guard the abyssal sluice"
+    assert (6, 70) not in reach(set()), "western fissure chest can be reached without the staff"
+    for name, (x0, y0, w, h) in dict(ruin_basin=(18, 42, 24, 14), royal_courtyard=(86, 18, 22, 13)).items():
+        busy = {(x, y) for x, y in cells(x0, y0, w, h) if (x, y) in m.block}
+        assert any(not (cells(a, b, 20, 12) & busy) for a in range(x0, x0 + w - 19) for b in range(y0, y0 + h - 11)), f"{name} has no open 20 x 12 fighting space"
+    assert (89, 82) not in reach(set(), "palace_gate"), "vault_gate does not guard the front Treasury stairs"
+    assert (89, 82) in reach(set(), "palace_gate", "vault_gate"), "opening vault_gate does not reach the front Treasury stairs"
+    m.objects = opened("palace_gate", "vault_gate"); m.check(start, ("trench_secret_chest", "chasm_back")); m.objects = everything
+    m.save()
+
+# ---------------------------------------------------------------- The Treasury (interior boss dungeon)
+def treasury():
+    m = Map("treasury", 40, 24, "canal", "interior", "deep_sea", ambient=.68, sea=True, boss_seals=True)
+    # Stone slab vault + NORTH palace stairs + WEST Trench sluice + EAST Night Market drain, framed by sunken canal water
+    m.paint("slab", lambda x, y: (1 <= x <= 39 and 2 <= y <= 23) or (18 <= x <= 22 and 0 <= y <= 2)
+            or (0 <= x <= 2 and 12 <= y <= 15) or (38 <= x <= 40 and 12 <= y <= 15))
+    # Sunken canal channel separating the NW secret alcove (staff vault across y = 7..9)
+    m.paint("canal", lambda x, y: 2 <= x <= 8 and 8 <= y <= 9)
+    m.fix(m.v)
+    for x in range(1, 39):
+        if x not in (19, 20): m.wall(x, 2)
+        m.wall(x, 22)
+    for y in (0, 1): m.wall(18, y); m.wall(21, y)
+    for y in range(3, 22):
+        if y not in (12, 13, 14): m.wall(1, y); m.wall(38, y)
+    for y in range(3, 8): m.wall(8, y)
+    m.reserve(lambda x, y: 9 <= x < 31 and 6 <= y < 19)                                     # open 22 x 13 Central Vault
+    m.obj("location", "the_treasury", 2, 3, 35, 18, text="location.the_treasury")
+
+    # Three entrances aligned to their true compass positions on deep_sea:
+    # NORTH = Dragon Palace Vault Stairs, WEST = Trench Abyssal Sluice, EAST = Night Market Drain
+    m.obj("exit", "to_palace", 19, 0.0, 2, 1.0, target="deep_sea", entry="from_treasury_front"); m.obj("entry", "from_palace", 20, 4.2, dir=0)
+    m.obj("exit", "to_sluice", 0.0, 12, 1.0, 3, target="deep_sea", entry="from_treasury_sluice"); m.obj("entry", "from_sluice", 4, 13.5, dir=2)
+    m.obj("exit", "to_drain", 39.0, 12, 1.0, 3, target="deep_sea", entry="from_treasury_drain"); m.obj("entry", "from_drain", 35, 13.5, dir=6)
+
+    # People on opposite sides of the conflict + the Vault Warden boss
+    m.obj("npc", "treasury_keeper", 16, 4.5, sprite="treasury_keeper", dialogue="treasury_keeper", dir=0)
+    m.obj("npc", "smuggler_miao", 34, 16, sprite="smuggler", dialogue="smuggler_miao", dir=6)
+    m.obj("npc", "warden_npc", 20, 13, sprite="vault_warden", dialogue="vault_warden", group="vault_warden", dir=4, **{"if": unset("sea.treasury.warden_gone")})
+    m.enemy("vault_warden", "vault_warden", 20, 13, group="vault_warden", waits=True, once=True, **{"if": unset("sea.treasury.warden_gone")})
+    # Two royal Palace Guards flank the Vault Warden and fight alongside it during the Trial of Arms
+    for i, (x, y, d) in enumerate(((15, 11, 1), (25, 11, 7)), 1):
+        m.obj("npc", f"tguard_npc_{i}", x, y, sprite="palace_guard", dialogue="vault_trial_guard", group="vault_warden", dir=d, **{"if": unset("sea.treasury.warden_gone") + unset("sea.treasury.stolen")})
+        m.enemy(f"trial_guard_{i}", "vault_guard", x, y, group="vault_warden", waits=True, once=True, **{"if": unset("sea.treasury.warden_gone")})
+    # Theft rings the alarm: the Warden's two guards and the side doors at once, then reinforcements down the palace stairs.
+    # Every further weapon brings one more pair. The usual patrols wait until the player has left and come back.
+    alarm = lambda group, *foes: [m.enemy(f"{group}_{i}", k, x, y, group=group, waits=True, once=True) for i, (k, x, y) in enumerate(foes, 1)]
+    alarm("vault_alarm", ("palace_guard", 15, 11), ("vault_guard", 25, 11), ("crab_soldier", 3, 13), ("crab_soldier", 36, 13))
+    alarm("vault_reinforcements", ("palace_guard", 19.5, 3), ("crab_soldier", 18.4, 5), ("crab_soldier", 20.6, 5))
+    for w in ("halberd", "staff", "cudgel"): alarm(f"vault_alarm_{w}", ("palace_guard", 19, 4), ("crab_soldier", 20.5, 4))
+    hostile = [{"reputation": "dragon", "op": "<=", "value": -50}, {"flag": "sea.treasury.alarm", "op": "!=", "value": 1}]
+    m.enemy("vguard_1", "palace_guard", 13, 5, group="vault_front", **{"if": hostile})
+    m.enemy("vguard_2", "palace_guard", 27, 5, group="vault_front", **{"if": hostile})
+    m.enemy("vcrab_1", "crab_soldier", 6, 17, group="vault_side", **{"if": hostile})
+    m.enemy("vcrab_2", "crab_soldier", 33, 18, group="vault_side", **{"if": hostile})
+    m.enemy("vault_eel", "reef_eel", 35, 7)
+    # Phase-2 vault currents along north and south aisles; middle stays calm
+    m.obj("current", "vault_current_north", 9, 6, 22, 3, flow_x=1.2, flow_y=0.0, boss="vault_warden")
+    m.obj("current", "vault_current_south", 9, 15, 22, 3, flow_x=-1.2, flow_y=0.0, boss="vault_warden")
+
+    # Three legendary weapon pedestals + Wukong's empty Great Pillar socket along the south dais
+    for id_, prop_, taken, x in (("rack_halberd", "weapon_pedestal_halberd", "sea.weapon.halberd", 15),
+                                 ("rack_staff", "weapon_pedestal_staff", "sea.weapon.staff", 20),
+                                 ("rack_cudgel", "weapon_pedestal_cudgel", "sea.weapon.cudgel", 25)):
+        m.obj("sign", id_, x, 20, solid=True, prop=prop_, dialogue=id_, **{"if": unset(taken)})
+        m.obj("sign", id_ + "_empty", x, 20, solid=True, prop="weapon_pedestal_empty", dialogue=id_, **{"if": flag(taken)})
+    m.obj("sign", "pillar_socket", 10, 20, solid=True, prop="empty_socket", dialogue="pillar_socket")
+
+    # Safe spot (west sluice alcove), staff-vault secret (NW alcove), extra chests, celestial sky chart lead
+    m.obj("shrine", "treasury_shrine", 4, 19, prop="bronze_ding"); m.block |= {(3, 19), (4, 19)}
+    m.obj("gap", "vault_gap_out", 4, 10, 2, 1.2, to_x=5 * T, to_y=6.5 * T)
+    m.obj("gap", "vault_gap_back", 4, 6, 2, 1.2, to_x=5 * T, to_y=11.5 * T)
+    m.obj("chest", "vault_secret_chest", 4, 4, effects=[{"item": ["cold_iron", 1]}, {"item": ["abyssal_pearl", 1]}, {"pearls": 75}])
+    m.obj("chest", "vault_gold_chest", 36, 20, effects=[{"pearls": 90}, {"item": ["peach", 2]}])
+    m.obj("chest", "vault_iron_chest", 2, 20.5, effects=[{"item": ["cold_iron", 1]}, {"pearls": 35}])
+    m.obj("sign", "sky_chart", 34, 4, solid=True, prop="sky_chart_stele", dialogue="sky_chart")
+
+    # Rich Dragon Treasury decor: gold hoards, armor stands, weapon racks, banners, lions, braziers, lanterns
+    for x, y in ((12.5, 20.6), (27.5, 20.6)): m.prop("lion_statue_l" if x < 20 else "lion_statue_r", x, y)
+    for x, y in ((17, 4), (23, 4)): m.prop("lion_statue_l" if x < 20 else "lion_statue_r", x, y)
+    for x in (13.5, 26.5): m.prop("sect_banner_red", x, 3.6)
+    for x in (10, 30): m.prop("sect_banner_indigo", x, 3.6)
+    for x, y in ((17.5, 20.6), (22.5, 20.6), (36, 17.5), (6.5, 15.5)): m.prop("armor_stand", x, y)
+    for x, y in ((36.8, 8.8), (3, 15.8)): m.prop("weapon_rack", x, y)
+    for x, y in ((32, 6.8), (6.5, 21)): m.prop("spear_rack", x, y)
+    for x, y in ((36.5, 5.6), (30, 21), (8, 21), (34, 21.2), (6.5, 4.6), (2.5, 4.6), (32, 4.4)): m.prop("treasure_pile", x, y)
+    for x, y in ((34, 19.2), (32, 19.2), (6.5, 19)): m.prop("pearl_crate", x, y)
+    m.prop("jar_large", 32, 16.5); m.prop("bronze_ding", 15, 4); m.prop("bronze_ding", 25, 4)
+    m.prop("dragon_stele", 11.5, 4); m.prop("dragon_stele", 28.5, 4)
+    for x, y in ((9.5, 5.4), (30, 5.4), (8.5, 19.6), (30, 19.6), (35, 10.6), (35, 15), (6.5, 6.6), (2.5, 18.2)): m.prop("jade_lantern", x, y)
+
+    # Checks
+    cells = lambda x, y, w, h: {(a, b) for a in range(x, x + w) for b in range(y, y + h)}
+    busy = {(x, y) for x, y in cells(9, 6, 22, 13) if (x, y) in m.block}
+    assert any(not (cells(a, b, 20, 12) & busy) for a in range(9, 12) for b in range(6, 8)), "treasury has no open 20 x 12 fighting space"
+    assert (4, 4) not in m.reach((19, 4)), "treasury secret chest can be reached without the staff"
+    for exit_pt in ((19, 2), (1, 13), (38, 13)): assert exit_pt in m.reach((19, 4)), f"treasury exit {exit_pt} is blocked"
+    m.check((19, 4), ("vault_secret_chest", "vault_gap_back"))
+    m.save()
+
+# ---------------------------------------------------------------- Dragon Palace Interiors (Throne Hall, Inn, Archive, Garrison)
+def palace_throne():
+    """The Jade Dragon Throne Hall (40 x 24): raised Dragon Throne, crimson carpet, honor guards & court officials."""
+    m = Map("palace_throne", 40, 24, "canal", "interior", "deep_sea", ambient=.84, sea=True)
+    m.paint("slab", lambda x, y: (1 <= x <= 39 and 2 <= y <= 23) or (18 <= x <= 22 and 22 <= y <= 24))
+    m.fix(m.v)
+    for x in range(1, 39):
+        m.wall(x, 2)
+        if x not in (19, 20): m.wall(x, 22)
+    for y in range(3, 22): m.wall(1, y); m.wall(38, y)
+    for y in (23,): m.wall(18, y); m.wall(21, y)
+    m.obj("location", "palace_throne", 2, 3, 35, 18, text="location.palace_throne")
+    m.obj("exit", "to_court", 19, 22.8, 2, 1.2, target="deep_sea", entry="from_throne")
+    m.obj("entry", "from_court", 20, 20.2, dir=4)
+
+    # Crimson-and-gold imperial carpet aisle leading straight to the Dragon Throne
+    for y in (10, 12, 14, 16, 18, 20, 22): m.prop("throne_carpet", 20, y)
+    m.prop("dragon_throne", 20, 7.8, solid=False)
+    m.block |= {(x, 5) for x in (18, 19, 20, 21)} | {(18, 6), (21, 6), (18, 7), (21, 7)}
+
+    # Enthroned ruler (Dragon King Ao Guang by default; Prince Ao Mo or General Yin after succession!)
+    m.obj("npc", "dragon_king", 19.5, 6.2, sprite="dragon_king", dialogue="dragon_king", dir=0, **{"if": [{"flag": "sea.ruler", "op": "!=", "value": 2}, {"flag": "sea.ruler", "op": "!=", "value": 3}]})
+    m.obj("npc", "dragon_king_elder", 16.5, 7.5, sprite="dragon_king", dialogue="dragon_king", dir=1, **{"if": outcome_of("sea.ruler", 2)})
+    m.obj("npc", "dragon_heir_throne", 19.5, 6.2, sprite="dragon_heir", dialogue="dragon_heir", dir=0, **{"if": outcome_of("sea.ruler", 2)})
+    m.obj("npc", "sea_general_throne", 19.5, 6.2, sprite="sea_general", dialogue="sea_general", dir=0, **{"if": outcome_of("sea.ruler", 3)})
+
+    # Golden Imperial Honor Guard & Court Officials lining both sides of the royal aisle
+    for i, (x, y, d) in enumerate(((16, 11, 2), (24, 11, 6), (16, 16, 2), (24, 16, 6)), 1):
+        m.obj("npc", f"throne_guard_{i}", x, y, sprite="imperial_guard", dialogue="throne_guard", dir=d)
+    m.obj("npc", "court_chancellor", 14, 8.5, sprite="court_chancellor", dialogue="court_chancellor", dir=2)
+    m.obj("npc", "tide_minister", 26, 8.5, sprite="court_minister", dialogue="tide_minister", dir=6)
+    m.obj("npc", "imperial_scribe", 11, 13.5, sprite="court_official", dialogue="imperial_scribe", dir=2)
+    m.obj("npc", "court_chamberlain", 29, 13.5, sprite="court_official", dialogue="court_chamberlain", dir=6)
+    m.obj("npc", "lady_pearl", 11, 18.5, sprite="palace_lady", dialogue="lady_pearl", dir=2)
+    m.obj("sign", "imperial_edict", 29, 19.5, solid=True, prop="dragon_stele", dialogue="imperial_edict")
+    m.obj("chest", "throne_chest", 4, 5, effects=[{"pearls": 60}, {"item": ["peach", 2]}])
+
+    # Imperial hall decor: red banners, bronze braziers, scroll racks, lions, armor, jade lanterns & tribute hoards
+    for x in (13, 17, 23, 27): m.prop("sect_banner_red", x, 3.6)
+    for x in (7, 33): m.prop("sect_banner_indigo", x, 3.6)
+    for x in (15.5, 24.5): m.prop("bronze_ding", x, 6.2)
+    for x in (17.5, 22.5): m.prop("lion_statue_l" if x < 20 else "lion_statue_r", x, 20.6)
+    for x in (10, 30): m.prop("bookshelf_jade", x, 4.2)
+    m.prop("dragon_stele", 10, 20.6)
+    for x in (6, 34): m.prop("armor_stand", x, 11); m.prop("armor_stand", x, 16); m.prop("coral_planter", x, 20.6)
+    m.prop("writing_desk", 9, 13.5); m.prop("treasure_pile", 35, 5.2); m.prop("treasure_pile", 35, 8.2)
+    for x, y in ((14, 13.5), (26, 13.5), (14, 19.5), (26, 19.5), (6, 7), (34, 7)): m.prop("jade_lantern", x, y)
+    m.check((20, 20)); m.save()
+
+def _small_interior(name, back_entry, ambient=.82):
+    m = Map(name, 24, 18, "canal", "interior", "deep_sea", ambient=ambient, sea=True)
+    m.paint("slab", lambda x, y: (1 <= x <= 23 and 2 <= y <= 17) or (10 <= x <= 14 and 16 <= y <= 18))
+    m.fix(m.v)
+    for x in range(1, 23):
+        m.wall(x, 2)
+        if x not in (11, 12): m.wall(x, 16)
+    for y in range(3, 16): m.wall(1, y); m.wall(22, y)
+    m.wall(10, 17); m.wall(13, 17)
+    m.obj("location", name, 2, 3, 19, 12, text=f"location.{name}")
+    m.obj("exit", "to_city", 11, 16.8, 2, 1.2, target="deep_sea", entry=back_entry)
+    m.obj("entry", "from_city" if back_entry != "from_archive" else "from_court", 12, 14.2, dir=4)
+    return m
+
+def jade_inn():
+    """Jade Tide Inn & Teahouse (24 x 18): lantern-lit inn, resting hearth, off-duty guards, brokers & coral bard."""
+    m = _small_interior("jade_inn", "from_jade_inn", ambient=.88)
+    m.prop("noodle_stall", 12, 5.2); m.prop("jar_large", 8.5, 4.5); m.prop("rice_sacks", 15.5, 4.5)
+    m.prop("tea_table", 6, 9); m.prop("bench", 4, 9, solid=False); m.prop("tea_table", 17, 10); m.prop("bench", 19.5, 10, solid=False)
+    m.prop("tea_table", 6, 13.5); m.prop("bench", 4, 13.5, solid=False)
+    m.prop("meditation_cushion_red", 18, 6, solid=False); m.prop("bookshelf_jade", 20, 4.2)
+    m.prop("coral_planter", 4, 15); m.prop("coral_planter", 20, 15)
+    for x, y in ((5, 5.5), (19, 5.5), (9, 14.5), (15, 14.5)): m.prop("jade_lantern", x, y)
+    m.obj("shrine", "inn_hearth", 16, 5.2, prop="bronze_ding"); m.block |= {(15, 5), (16, 5)}
+    m.obj("npc", "innkeeper_su", 12, 6.2, sprite="palace_lady", dialogue="innkeeper_su", dir=0)
+    m.obj("npc", "offduty_guard", 6, 10.5, sprite="palace_guard", dialogue="offduty_guard", dir=2)
+    m.obj("npc", "caravan_broker", 17, 11.5, sprite="fish_merchant", dialogue="caravan_broker", dir=6)
+    m.obj("npc", "coral_bard", 18, 7.2, sprite="trench_hermit", dialogue="coral_bard", dir=0)
+    m.obj("chest", "inn_chest", 3, 5, effects=[{"pearls": 35}, {"item": ["peach", 2]}])
+    m.check((12, 14)); m.save()
+
+def imperial_archive():
+    """Imperial Archive & Scriptorium (24 x 18): jade scroll racks, royal histories & scholar scribes."""
+    m = _small_interior("imperial_archive", "from_archive", ambient=.80)
+    for x in (5, 8, 16, 19): m.prop("bookshelf_jade", x, 4.2)
+    for y in (7, 11): m.prop("bookshelf_jade", 3.5, y); m.prop("bookshelf_jade", 20.5, y)
+    m.prop("writing_desk", 7, 10.5); m.prop("writing_desk", 17, 10.5); m.prop("lotus_basin", 12, 9.5)
+    m.prop("sect_banner_indigo", 10.5, 3.6); m.prop("sect_banner_indigo", 13.5, 3.6)
+    for x, y in ((6, 6.5), (18, 6.5), (9, 14.5), (15, 14.5)): m.prop("jade_lantern", x, y)
+    m.obj("npc", "archive_keeper", 12, 6.2, sprite="treasury_keeper", dialogue="archive_keeper", dir=0)
+    m.obj("npc", "archive_scribe", 7, 12, sprite="court_official", dialogue="archive_scribe", dir=2)
+    m.obj("sign", "archive_tides", 6, 14.2, solid=True, prop="dragon_stele", dialogue="archive_tides")
+    m.obj("sign", "archive_wukong", 12, 4.2, solid=True, prop="dragon_stele", dialogue="archive_wukong")
+    m.obj("sign", "archive_heaven", 18, 14.2, solid=True, prop="sky_chart_stele", dialogue="archive_heaven")
+    m.obj("chest", "archive_chest", 20, 13.6, effects=[{"item": ["cold_iron", 1]}, {"pearls": 45}])
+    m.check((12, 14)); m.save()
+
+def garrison_hall():
+    """Garrison Command Hall (24 x 18): tactical war table, uniformed crab troopers & barracks dispatches."""
+    m = _small_interior("garrison_hall", "from_garrison", ambient=.80)
+    m.prop("war_table", 12, 9.5)
+    for x in (4.5, 19.5): m.prop("weapon_rack", x, 5); m.prop("spear_rack", x, 13.5)
+    for x in (7.5, 16.5): m.prop("armor_stand", x, 4.6)
+    m.prop("war_drum", 5, 10.5); m.prop("sect_banner_indigo", 10, 3.6); m.prop("sect_banner_indigo", 14, 3.6)
+    m.prop("barrel", 19, 11); m.prop("pearl_crate", 19, 8.5)
+    for x, y in ((9, 5), (15, 5), (9, 14.5), (15, 14.5)): m.prop("jade_lantern", x, y)
+    m.obj("npc", "garrison_captain", 12, 6.8, sprite="trench_captain", dialogue="garrison_captain", dir=0)
+    m.obj("npc", "crab_armourer", 6, 8, sprite="crab_soldier", dialogue="crab_armourer", dir=2)
+    m.obj("npc", "crab_orderly", 17, 10, sprite="crab_soldier", dialogue="crab_orderly", dir=6)
+    m.obj("sign", "garrison_board", 18, 6.2, solid=True, prop="shop_sign_tall", dialogue="garrison_board")
+    m.obj("chest", "garrison_chest", 3, 7, effects=[{"pearls": 45}, {"item": ["peach", 2]}])
+    m.check((12, 14)); m.save()
+
 # ---------------------------------------------------------------- the painted scroll map
+class Brush:
+    """Draws the scroll map in units of the 640 by 360 screen, on a picture with twice that many pixels."""
+    def __init__(s, im): s.d = ImageDraw.Draw(im)
+    def flat(s, pts): return [v * 2 for p in pts for v in (p if isinstance(p, (tuple, list)) else (p,))]
+    def line(s, pts, width=1, **k): s.d.line(s.flat(pts), width=round(width * 2), **k)
+    def polygon(s, pts, **k): s.d.polygon(s.flat(pts), **k)
+    def box(s, b): x0, y0, x1, y1 = s.flat(b); return round(x0), round(y0), round(x1) + 1, round(y1) + 1
+    def rectangle(s, b, **k): s.d.rectangle(s.box(b), width=2, **k)
+    def ellipse(s, b, **k): s.d.ellipse(s.box(b), width=2, **k)
+    def arc(s, b, a0, a1, **k): s.d.arc(s.box(b), a0, a1, width=2, **k)
+
 def scroll_picture():
     C = {k: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) for k, v in dict(paper="e8dcc4", paper2="d2c4a8", line="6b5f52", ink="3a3440", green="80995f", green2="557046", water="8aaeb3", water2="6f97a0", red="c8483a",
          snow="e4e6e0", rock="9d9079", rock2="837665", road="a5705a", gold="d8a84a", autumn="e07b5f", autumn2="8e2f2a").items()}
-    im = Image.new("RGB", (640, 360), C["paper"]); d = ImageDraw.Draw(im); r = random.Random(5); n = noise("scroll")
-    for y in range(0, 360, 2):
-        for x in range(0, 640, 2):
-            if n(x, y, 40) + .5 * n(x, y, 12) > .45: d.rectangle((x, y, x + 1, y + 1), fill=C["paper2"])
+    im = Image.new("RGB", (1280, 720), C["paper"]); d = Brush(im); r = random.Random(5); n = noise("scroll")
+    for y in range(0, 720, 2):
+        for x in range(0, 1280, 2):
+            if n(x / 2, y / 2, 40) + .5 * n(x / 2, y / 2, 12) > .45: im.paste(C["paper2"], (x, y, x + 2, y + 2))
     coast = lambda x: 292 + 10 * n(x, 0, 40) if x < 250 else 292 + (x - 250) * 1.2 + 8 * n(x, 0, 30)
-    for x in range(0, 640):
+    for x in (k / 2 for k in range(1280)):
         c = coast(x)
-        if c < 360: d.line((x, c, x, 360), fill=C["water"]); d.line((x, c, x, c + 2), fill=C["ink"]); d.line((x, c + 6, x, c + 7), fill=C["paper"])
-    for y in range(0, 360):
+        if c < 360: d.line((x, c, x, 360), .5, fill=C["water"]); d.line((x, c, x, c + 2), .5, fill=C["ink"]); d.line((x, c + 6, x, c + 7), .5, fill=C["paper"])
+    for y in (k / 2 for k in range(720)):
         w = 84 + 8 * n(0, y, 30) if y < 300 else 0
-        if w: d.line((0, y, w, y), fill=C["water"]); d.line((w, y, w + 2, y), fill=C["ink"])
+        if w: d.line((0, y, w, y), .5, fill=C["water"]); d.line((w, y, w + 2, y), .5, fill=C["ink"])
     for _ in range(60):
         x, y = r.randrange(6, 240), r.randrange(6, 350)
         if x < 66 or y > coast(x) + 14: d.arc((x, y, x + 9, y + 6), 180, 360, fill=C["water2"])
@@ -865,12 +1491,13 @@ def scroll_picture():
         else: tree(x, y, C["green"], C["green2"])
     for k in (0, 1, 2): d.rectangle((4 + k * 3, 4 + k * 3, 635 - k * 3, 355 - k * 3), outline=C["line"] if k != 1 else C["gold"])
     for name, x, y, sc in (("house_a", 446, 150, .6), ("inn", 486, 152, .6), ("house_b", 512, 158, .6), ("bamboo_hut", 336, 290, .6)):
-        i = IMG["buildings"][name]; i = i.resize((round(i.width * sc), round(i.height * sc)), 0); im.paste(i, (round(x - i.width / 2), round(y - i.height)), i)
+        i = IMG["buildings"][name]; i = i.resize((round(i.width * sc), round(i.height * sc)), 0); im.paste(i, (round(x * 2 - i.width / 2), round(y * 2 - i.height)), i)
     (ROOT / "assets/ui").mkdir(exist_ok=True); im.save(ROOT / "assets/ui/scroll_map.png")
 
-c = Image.new("RGBA", (48, 16)); d = ImageDraw.Draw(c)
-d.rectangle((16, 0, 31, 15), fill=(220, 40, 40, 140)); d.rectangle((32, 0, 47, 15), fill=(40, 90, 220, 140)); c.save(ROOT / "maps/collision.png")
-mountain(); ferry(); shrine(); hermit(); cave(); upper_sea(); hold()
+c = Image.new("RGBA", (3 * T, T)); d = ImageDraw.Draw(c)
+d.rectangle((T, 0, 2 * T - 1, T - 1), fill=(220, 40, 40, 140)); d.rectangle((2 * T, 0, 3 * T - 1, T - 1), fill=(40, 90, 220, 140)); c.save(ROOT / "maps/collision.png")
+mountain(); ferry(); shrine(); hermit(); cave(); upper_sea(); hold(); deep_sea(); treasury(); palace_throne(); jade_inn(); imperial_archive(); garrison_hall()
 ambush("ambush_road", "road", [("tiger", 27, 13), ("tiger", 28, 20), ("river_archer", 33, 16)], ["pine_tree", "willow_tree", "plum_tree"], 3)
 ambush("ambush_forest", "forest", [("shield_guard", 26, 16), ("river_archer", 32, 12), ("tiger", 28, 21)], ["pine_tree", "pine_tree", "bamboo_dense"], 4)
 scroll_picture()
+import ground_maps; ground_maps.build(globals())      # the Cracked Plain and White Bone Ridge

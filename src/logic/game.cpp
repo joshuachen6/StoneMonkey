@@ -154,6 +154,7 @@ void Game::refreshObjects() {
         std::string key = map_.id + "/" + o.id;
         bool on = test(o.conditions);
         if ((o.type == "npc" || o.type == "area") && !o.group.empty() && fights_.count(o.group)) on = false;   // he is in the fight instead
+        if (!o.standsFor.empty()) if (std::string foe = map_.id + "/" + o.standsFor; world_.changed.count(foe) || world_.defeated.count(foe)) on = false;
         active_[i] = on;
         positions_[i] = {o.rect.x + o.rect.w / 2, o.rect.y + o.rect.h};
         auto mv = world_.moved.find(key);
@@ -206,6 +207,7 @@ void Game::updateTriggers() {
         auto& o = map_.objects[i];
         if (!active_[i] || !o.rect.contains(p)) continue;
         if (o.type == "exit") {
+            if (map_.bossSeals && boss()) continue;   // the Trial of Arms keeps the vault shut until it is settled
             if (o.target == "scroll") {
                 if (auto* pl = content_->scroll.place(o.entry)) marker_ = pl->pos;
                 leaveToScroll();

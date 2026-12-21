@@ -38,11 +38,11 @@ The gate guards ask for the toll before they fight. After the tax is settled, th
 
 The currents have ruined the harvest, the last tax boat sank in the Drowned Fleet, and Collector Xie wants it all paid again. The boat's ledger shows that the general's office doubled the tax without telling the Dragon King.
 
-| Outcome | How it is reached | Now | Later, not built |
+| Outcome | How it is reached | Now | In the Deep Sea |
 | --- | --- | --- | --- |
-| Fight | Defeat Xie and his guards in the drying yard | `dragon` −15. The village keeps its pearls. | The palace gates start out guarded against the player |
+| Fight | Defeat Xie and his guards in the drying yard | `dragon` −15. The village keeps its pearls. | The palace outer gate starts out barred and guarded against the player |
 | Talk | Show Xie the ledger from the flagship's hold | `dragon` +10. Xie carries the ledger home. | The king knows, the general knows who told him, and Xie is a contact at court |
-| Trick | Fill `tax_chest` with the clam's false pearls | No change. Xie leaves satisfied. | He is blamed when they dissolve, and comes to find the player |
+| Trick | Fill `tax_chest` with the clam's false pearls | No change. Xie leaves satisfied. | He is blamed when they dissolve, and waits angrily in the Night Market |
 
 The result is stored in `sea.tax.outcome` as 1, 2 or 3, like the river's.
 

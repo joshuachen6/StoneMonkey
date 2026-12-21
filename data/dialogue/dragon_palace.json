@@ -1,0 +1,545 @@
+[
+  {
+    "id": "palace_gate",
+    "starts": [{"node": "halt"}],
+    "nodes": {
+      "halt": {
+        "speaker": "speaker.palace_guard",
+        "text": "dialogue.palace_gate.halt",
+        "choices": [
+          {
+            "text": "dialogue.palace_gate.halt.choice1",
+            "if": [{"reputation": "dragon", "value": 0}],
+            "effects": [{"flag": ["sea.gate.opened", 1]}, {"flag": ["sea.gate.barred", 0]}],
+            "next": "pass"
+          },
+          {"text": "dialogue.palace_gate.halt.choice2", "effects": [{"fight": "gate_guards"}]},
+          {"text": "dialogue.palace_gate.halt.choice3"}
+        ]
+      },
+      "pass": {"speaker": "speaker.palace_guard", "text": "dialogue.palace_gate.pass"}
+    }
+  },
+  {
+    "id": "vault_gate",
+    "starts": [{"node": "halt"}],
+    "nodes": {
+      "halt": {
+        "speaker": "speaker.palace_guard",
+        "text": "dialogue.vault_gate.halt",
+        "choices": [
+          {
+            "text": "dialogue.vault_gate.choice_favor",
+            "if": [{"flag": "sea.palace.favor"}, {"reputation": "dragon", "value": 40}],
+            "locked": "dialogue.vault_gate.favor_locked",
+            "effects": [{"flag": ["sea.vault_front.open", 1]}],
+            "next": "pass"
+          },
+          {"text": "dialogue.vault_gate.choice_fight", "effects": [{"fight": "vault_stairs_guards"}]},
+          {"text": "dialogue.vault_gate.choice_leave"}
+        ]
+      },
+      "pass": {"speaker": "speaker.palace_guard", "text": "dialogue.vault_gate.pass"}
+    }
+  },
+  {
+    "id": "dragon_king",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}, {"stage": ["sea_throne", "complete"]}], "node": "king_after"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}], "node": "king_won"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}], "node": "king_abdicated"},
+      {"if": [{"flag": "sea.king.met"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.dragon_king",
+        "text": "dialogue.dragon_king.hello",
+        "effects": [{"flag": ["sea.king.met", 1]}, {"stage": ["sea_throne", "court_audience"]}],
+        "next": "staff"
+      },
+      "staff": {
+        "speaker": "speaker.dragon_king",
+        "text": "dialogue.dragon_king.staff",
+        "choices": [
+          {"text": "dialogue.dragon_king.staff.choice1", "next": "refused"},
+          {"text": "dialogue.dragon_king.staff.choice2", "next": "refused"}
+        ]
+      },
+      "refused": {
+        "speaker": "speaker.dragon_king",
+        "text": "dialogue.dragon_king.refused",
+        "choices": [
+          {
+            "text": "dialogue.dragon_king.seal.choice",
+            "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}, {"flag": "sea.seal.answered", "op": "==", "value": 0}],
+            "next": "seal"
+          },
+          {"text": "dialogue.dragon_king.refused.choice1", "next": "again"}
+        ]
+      },
+      "seal": {
+        "speaker": "speaker.dragon_king",
+        "text": "dialogue.dragon_king.seal",
+        "choices": [
+          {
+            "text": "dialogue.dragon_king.seal.confess",
+            "effects": [{"flag": ["sea.seal.answered", 1]}, {"reputation": ["dragon", 5]}],
+            "next": "seal_honest"
+          },
+          {
+            "text": "dialogue.dragon_king.seal.bluff",
+            "if": [{"stat": "spirit", "value": 5}],
+            "locked": "dialogue.dragon_king.seal.bluff_locked",
+            "effects": [{"flag": ["sea.seal.answered", 1]}],
+            "next": "seal_bluff"
+          },
+          {
+            "text": "dialogue.dragon_king.seal.silent",
+            "effects": [{"flag": ["sea.seal.answered", 1]}, {"reputation": ["dragon", -5]}],
+            "next": "seal_cold"
+          }
+        ]
+      },
+      "seal_honest": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.seal_honest", "next": "again"},
+      "seal_bluff": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.seal_bluff", "next": "again"},
+      "seal_cold": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.seal_cold", "next": "again"},
+      "again": {
+        "speaker": "speaker.dragon_king",
+        "text": "dialogue.dragon_king.again",
+        "choices": [
+          {
+            "text": "dialogue.dragon_king.seal.choice",
+            "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}, {"flag": "sea.seal.answered", "op": "==", "value": 0}],
+            "next": "seal"
+          },
+          {"text": "dialogue.dragon_king.again.choice1", "next": "vision"},
+          {"text": "dialogue.dragon_king.again.choice2"}
+        ]
+      },
+      "vision": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.vision"},
+      "king_won": {
+        "speaker": "speaker.dragon_king",
+        "text": "dialogue.dragon_king.won",
+        "effects": [{"stage": ["sea_throne", "complete"]}],
+        "next": "king_after"
+      },
+      "king_after": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.after"},
+      "king_abdicated": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.abdicated"}
+    }
+  },
+  {
+    "id": "dragon_heir",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}, {"stage": ["sea_throne", "complete"]}], "node": "heir_after"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}], "node": "heir_won"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}], "node": "heir_yield"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.prince_ao_mo",
+        "text": "dialogue.dragon_heir.hello",
+        "effects": [{"stage": ["sea_throne", "court_audience"]}],
+        "next": "plea"
+      },
+      "plea": {"speaker": "speaker.prince_ao_mo", "text": "dialogue.dragon_heir.plea"},
+      "heir_won": {
+        "speaker": "speaker.prince_ao_mo",
+        "text": "dialogue.dragon_heir.won",
+        "effects": [{"stage": ["sea_throne", "complete"]}],
+        "next": "heir_after"
+      },
+      "heir_after": {"speaker": "speaker.prince_ao_mo", "text": "dialogue.dragon_heir.after"},
+      "heir_yield": {"speaker": "speaker.prince_ao_mo", "text": "dialogue.dragon_heir.yield"}
+    }
+  },
+  {
+    "id": "sea_general",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}, {"stage": ["sea_throne", "complete"]}], "node": "gen_after"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen_won"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.general_yin",
+        "text": "dialogue.sea_general.hello",
+        "effects": [{"stage": ["sea_throne", "court_audience"]}],
+        "next": "pitch"
+      },
+      "pitch": {"speaker": "speaker.general_yin", "text": "dialogue.sea_general.pitch"},
+      "gen_won": {
+        "speaker": "speaker.general_yin",
+        "text": "dialogue.sea_general.won",
+        "effects": [{"stage": ["sea_throne", "complete"]}],
+        "next": "gen_after"
+      },
+      "gen_after": {"speaker": "speaker.general_yin", "text": "dialogue.sea_general.after"}
+    }
+  },
+  {
+    "id": "heart_pillar",
+    "starts": [
+      {"if": [{"flag": "sea.steadied"}], "node": "steady"},
+      {"if": [{"flag": "sea.pillar.trench_n"}, {"flag": "sea.pillar.trench_s"}], "node": "ready"},
+      {"node": "sleeping"}
+    ],
+    "nodes": {
+      "sleeping": {"text": "dialogue.heart_pillar.sleeping"},
+      "ready": {
+        "text": "dialogue.heart_pillar.ready",
+        "choices": [
+          {"text": "dialogue.heart_pillar.choice_king", "next": "pick_king"},
+          {"text": "dialogue.heart_pillar.choice_heir", "next": "pick_heir"},
+          {"text": "dialogue.heart_pillar.choice_general", "next": "pick_general"},
+          {"text": "dialogue.heart_pillar.choice_wait"}
+        ]
+      },
+      "pick_king": {
+        "speaker": "speaker.general_yin",
+        "text": "dialogue.heart_pillar.pick_king",
+        "choices": [
+          {
+            "text": "dialogue.heart_pillar.king_peace_xie",
+            "if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}],
+            "effects": [
+              {"flag": ["sea.ruler", 1]}, {"flag": ["sea.general.gone", 1]}, {"flag": ["sea.steadied", 1]},
+              {"reputation": ["dragon", 20]}, {"reputation": ["towns", 10]},
+              {"essence": 800}, {"pearls": 150}, {"item": ["cold_iron", 1]},
+              {"stage": ["sea_throne", "settled"]}
+            ],
+            "next": "king_done"
+          },
+          {
+            "text": "dialogue.heart_pillar.king_peace_rep",
+            "if": [{"reputation": "dragon", "value": 30}],
+            "effects": [
+              {"flag": ["sea.ruler", 1]}, {"flag": ["sea.general.gone", 1]}, {"flag": ["sea.steadied", 1]},
+              {"reputation": ["dragon", 20]}, {"reputation": ["towns", 10]},
+              {"essence": 800}, {"pearls": 150}, {"item": ["cold_iron", 1]},
+              {"stage": ["sea_throne", "settled"]}
+            ],
+            "next": "king_done"
+          },
+          {
+            "text": "dialogue.heart_pillar.fight_yin",
+            "effects": [{"flag": ["sea.duel.backing", 1]}, {"fight": "general_duel"}]
+          },
+          {"text": "dialogue.heart_pillar.choice_wait"}
+        ]
+      },
+      "king_done": {"text": "dialogue.heart_pillar.king_done"},
+      "pick_heir": {
+        "speaker": "speaker.general_yin",
+        "text": "dialogue.heart_pillar.pick_heir",
+        "choices": [
+          {
+            "text": "dialogue.heart_pillar.heir_peace_xie",
+            "if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}],
+            "effects": [
+              {"flag": ["sea.ruler", 2]}, {"flag": ["sea.general.gone", 1]}, {"flag": ["sea.steadied", 1]},
+              {"reputation": ["dragon", 15]}, {"reputation": ["mountain", 15]}, {"reputation": ["towns", 15]},
+              {"essence": 800}, {"pearls": 150}, {"item": ["cold_iron", 1]},
+              {"stage": ["sea_throne", "settled"]}
+            ],
+            "next": "heir_done"
+          },
+          {
+            "text": "dialogue.heart_pillar.heir_peace_spirit",
+            "if": [{"stat": "spirit", "value": 6}],
+            "effects": [
+              {"flag": ["sea.ruler", 2]}, {"flag": ["sea.general.gone", 1]}, {"flag": ["sea.steadied", 1]},
+              {"reputation": ["dragon", 15]}, {"reputation": ["mountain", 15]}, {"reputation": ["towns", 15]},
+              {"essence": 800}, {"pearls": 150}, {"item": ["cold_iron", 1]},
+              {"stage": ["sea_throne", "settled"]}
+            ],
+            "next": "heir_done"
+          },
+          {
+            "text": "dialogue.heart_pillar.fight_yin",
+            "effects": [{"flag": ["sea.duel.backing", 2]}, {"fight": "general_duel"}]
+          },
+          {"text": "dialogue.heart_pillar.choice_wait"}
+        ]
+      },
+      "heir_done": {"text": "dialogue.heart_pillar.heir_done"},
+      "pick_general": {
+        "speaker": "speaker.dragon_king",
+        "text": "dialogue.heart_pillar.pick_general",
+        "choices": [
+          {"text": "dialogue.heart_pillar.fight_guards", "effects": [{"fight": "royal_guards"}]},
+          {"text": "dialogue.heart_pillar.choice_wait"}
+        ]
+      },
+      "steady": {"text": "dialogue.heart_pillar.steady"}
+    }
+  },
+  {
+    "id": "court_xie",
+    "starts": [{"if": [{"flag": "sea.xie.gift"}], "node": "later"}, {"node": "thanks"}],
+    "nodes": {
+      "thanks": {
+        "speaker": "speaker.collector_xie",
+        "text": "dialogue.court_xie.thanks",
+        "effects": [{"flag": ["sea.xie.gift", 1]}, {"reputation": ["dragon", 5]}, {"item": ["cold_iron", 1]}],
+        "next": "later"
+      },
+      "later": {"speaker": "speaker.collector_xie", "text": "dialogue.court_xie.later"}
+    }
+  },
+  {
+    "id": "disgraced_xie",
+    "starts": [{"node": "furious"}],
+    "nodes": {
+      "furious": {
+        "speaker": "speaker.collector_xie",
+        "text": "dialogue.disgraced_xie.furious",
+        "choices": [
+          {
+            "text": "dialogue.disgraced_xie.pay",
+            "if": [{"pearls": 100}],
+            "locked": "dialogue.disgraced_xie.pay_locked",
+            "effects": [{"pearls": -100}, {"flag": ["sea.xie.settled", 1]}, {"reputation": ["dragon", 5]}],
+            "next": "paid"
+          },
+          {
+            "text": "dialogue.disgraced_xie.talk",
+            "if": [{"stat": "spirit", "value": 5}],
+            "locked": "dialogue.disgraced_xie.talk_locked",
+            "effects": [{"flag": ["sea.xie.settled", 1]}],
+            "next": "walked"
+          },
+          {"text": "dialogue.disgraced_xie.fight", "effects": [{"fight": "xie_revenge"}]}
+        ]
+      },
+      "paid": {"speaker": "speaker.collector_xie", "text": "dialogue.disgraced_xie.paid"},
+      "walked": {"speaker": "speaker.collector_xie", "text": "dialogue.disgraced_xie.walked"}
+    }
+  },
+  {
+    "id": "night_peddler",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.peddler_fen",
+        "text": "dialogue.night_peddler.hello",
+        "choices": [
+          {"text": "dialogue.night_peddler.choice_shop", "effects": [{"shop": "night_market"}]},
+          {"text": "dialogue.night_peddler.choice_drain", "next": "drain"},
+          {"text": "dialogue.night_peddler.choice_leave"}
+        ]
+      },
+      "drain": {"speaker": "speaker.peddler_fen", "text": "dialogue.night_peddler.drain"}
+    }
+  },
+  {
+    "id": "palace_smith",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.master_tie",
+        "text": "dialogue.palace_smith.hello",
+        "choices": [
+          {"text": "dialogue.palace_smith.choice_shop", "effects": [{"shop": "palace_forge"}]},
+          {"text": "dialogue.palace_smith.choice_iron", "next": "iron"},
+          {"text": "dialogue.palace_smith.choice_leave"}
+        ]
+      },
+      "iron": {"speaker": "speaker.master_tie", "text": "dialogue.palace_smith.iron"}
+    }
+  },
+  {
+    "id": "crab_deserter",
+    "starts": [
+      {"if": [{"flag": "sea.deserter.met"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.private_bao",
+        "text": "dialogue.crab_deserter.hello",
+        "effects": [{"flag": ["sea.deserter.met", 1]}, {"stage": ["crab_deserter", "hiding"]}],
+        "next": "again"
+      },
+      "again": {
+        "speaker": "speaker.private_bao",
+        "text": "dialogue.crab_deserter.again",
+        "choices": [
+          {
+            "text": "dialogue.crab_deserter.choice_eels",
+            "if": [{"flag": "sea.trench.eels_cleared"}],
+            "effects": [{"stage": ["crab_deserter", "escaped"]}, {"flag": ["sea.deserter.outcome", 1]}],
+            "next": "escaped"
+          },
+          {
+            "text": "dialogue.crab_deserter.choice_pass",
+            "if": [{"item": "forged_pass"}],
+            "effects": [{"item": ["forged_pass", -1]}, {"stage": ["crab_deserter", "escaped"]}, {"flag": ["sea.deserter.outcome", 1]}],
+            "next": "escaped"
+          },
+          {"text": "dialogue.crab_deserter.choice_wait"}
+        ]
+      },
+      "escaped": {
+        "speaker": "speaker.private_bao",
+        "text": "dialogue.crab_deserter.escaped",
+        "effects": [{"essence": 250}, {"item": ["crab_charm", 1]}, {"flag": ["sea.treasury.sluice_known", 1]}, {"stage": ["crab_deserter", "complete"]}]
+      }
+    }
+  },
+  {
+    "id": "barracks_sergeant",
+    "starts": [
+      {"if": [{"flag": "sea.deserter.outcome", "op": "==", "value": 1}], "node": "missed"},
+      {"if": [{"flag": "sea.deserter.outcome", "op": "==", "value": 2}], "node": "caught"},
+      {"if": [{"flag": "sea.deserter.outcome", "op": "==", "value": 3}], "node": "pardoned_after"},
+      {"if": [{"flag": "sea.deserter.met"}], "node": "ask_about"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.sergeant_qiao",
+        "text": "dialogue.barracks_sergeant.hello",
+        "effects": [{"stage": ["crab_deserter", "hiding"]}]
+      },
+      "ask_about": {
+        "speaker": "speaker.sergeant_qiao",
+        "text": "dialogue.barracks_sergeant.ask_about",
+        "choices": [
+          {
+            "text": "dialogue.barracks_sergeant.choice_turn_in",
+            "effects": [{"flag": ["sea.deserter.outcome", 2]}, {"stage": ["crab_deserter", "turned_in"]}],
+            "next": "reward_turn_in"
+          },
+          {
+            "text": "dialogue.barracks_sergeant.choice_pardon_spirit",
+            "if": [{"stat": "spirit", "value": 5}],
+            "locked": "dialogue.barracks_sergeant.pardon_locked",
+            "effects": [{"flag": ["sea.deserter.outcome", 3]}, {"stage": ["crab_deserter", "pardoned"]}],
+            "next": "reward_pardon"
+          },
+          {
+            "text": "dialogue.barracks_sergeant.choice_pardon_tax",
+            "if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}],
+            "effects": [{"flag": ["sea.deserter.outcome", 3]}, {"stage": ["crab_deserter", "pardoned"]}],
+            "next": "reward_pardon"
+          },
+          {
+            "text": "dialogue.barracks_sergeant.choice_pardon_prince",
+            "if": [{"flag": "sea.ruler", "op": "==", "value": 2}],
+            "effects": [{"flag": ["sea.deserter.outcome", 3]}, {"stage": ["crab_deserter", "pardoned"]}],
+            "next": "reward_pardon"
+          },
+          {"text": "dialogue.barracks_sergeant.choice_nothing"}
+        ]
+      },
+      "reward_turn_in": {
+        "speaker": "speaker.sergeant_qiao",
+        "text": "dialogue.barracks_sergeant.reward_turn_in",
+        "effects": [{"reputation": ["dragon", 15]}, {"pearls": 100}, {"essence": 200}, {"stage": ["crab_deserter", "complete"]}]
+      },
+      "reward_pardon": {
+        "speaker": "speaker.sergeant_qiao",
+        "text": "dialogue.barracks_sergeant.reward_pardon",
+        "effects": [{"reputation": ["dragon", 10]}, {"essence": 300}, {"item": ["crab_charm", 1]}, {"flag": ["sea.treasury.sluice_known", 1]}, {"stage": ["crab_deserter", "complete"]}]
+      },
+      "missed": {"speaker": "speaker.sergeant_qiao", "text": "dialogue.barracks_sergeant.missed"},
+      "caught": {"speaker": "speaker.sergeant_qiao", "text": "dialogue.barracks_sergeant.caught"},
+      "pardoned_after": {"speaker": "speaker.sergeant_qiao", "text": "dialogue.barracks_sergeant.pardoned_after"}
+    }
+  },
+  {
+    "id": "palace_gossip",
+    "starts": [
+      {"if": [{"flag": "sea.clam.told_tax"}], "node": "gossip_tax"},
+      {"if": [{"flag": "sea.clam.told_summons"}], "node": "gossip_summons"},
+      {"if": [{"flag": "sea.clam.told_hermit"}], "node": "gossip_hermit"},
+      {"if": [{"flag": "sea.clam.told_promise"}], "node": "gossip_promise"},
+      {"node": "plain"}
+    ],
+    "nodes": {
+      "plain": {"speaker": "speaker.court_gossip", "text": "dialogue.palace_gossip.plain"},
+      "gossip_promise": {"speaker": "speaker.court_gossip", "text": "dialogue.palace_gossip.promise"},
+      "gossip_summons": {"speaker": "speaker.court_gossip", "text": "dialogue.palace_gossip.summons"},
+      "gossip_hermit": {"speaker": "speaker.court_gossip", "text": "dialogue.palace_gossip.hermit"},
+      "gossip_tax": {"speaker": "speaker.court_gossip", "text": "dialogue.palace_gossip.tax"}
+    }
+  },
+  {
+    "id": "palace_scholar",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "after"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.tutor_ning",
+        "text": "dialogue.palace_scholar.hello",
+        "choices": [
+          {"text": "dialogue.palace_scholar.choice_wukong", "next": "wukong"},
+          {"text": "dialogue.palace_scholar.choice_leave"}
+        ]
+      },
+      "wukong": {"speaker": "speaker.tutor_ning", "text": "dialogue.palace_scholar.wukong"},
+      "after": {"speaker": "speaker.tutor_ning", "text": "dialogue.palace_scholar.after"}
+    }
+  },
+  {
+    "id": "court_sentry",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen"},
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"node": "tense"}
+    ],
+    "nodes": {
+      "tense": {"speaker": "speaker.palace_guard", "text": "dialogue.court_sentry.tense"},
+      "calm": {"speaker": "speaker.palace_guard", "text": "dialogue.court_sentry.calm"},
+      "gen": {"speaker": "speaker.palace_guard", "text": "dialogue.court_sentry.gen"}
+    }
+  },
+  {
+    "id": "court_stele",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.court_stele.read"}}
+  },
+  {
+    "id": "barracks_recruit",
+    "starts": [{"if": [{"flag": "sea.deserter.outcome"}], "node": "after"}, {"node": "gripe"}],
+    "nodes": {
+      "gripe": {"speaker": "speaker.crab_soldier", "text": "dialogue.barracks_recruit.gripe"},
+      "after": {"speaker": "speaker.crab_soldier", "text": "dialogue.barracks_recruit.after"}
+    }
+  },
+  {
+    "id": "palace_notice",
+    "starts": [
+      {"if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}], "node": "summons"},
+      {"node": "plain"}
+    ],
+    "nodes": {
+      "plain": {"text": "dialogue.palace_notice.plain"},
+      "summons": {"text": "dialogue.palace_notice.summons"}
+    }
+  },
+  {
+    "id": "market_cook",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "busy"}],
+    "nodes": {
+      "busy": {"speaker": "speaker.cook_lian", "text": "dialogue.market_cook.busy"},
+      "calm": {"speaker": "speaker.cook_lian", "text": "dialogue.market_cook.calm"}
+    }
+  },
+  {
+    "id": "market_diver",
+    "starts": [
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 1}], "node": "fight"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}], "node": "talk"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 3}], "node": "trick"},
+      {"node": "plain"}
+    ],
+    "nodes": {
+      "plain": {"speaker": "speaker.pearl_diver", "text": "dialogue.market_diver.plain"},
+      "fight": {"speaker": "speaker.pearl_diver", "text": "dialogue.market_diver.fight"},
+      "talk": {"speaker": "speaker.pearl_diver", "text": "dialogue.market_diver.talk"},
+      "trick": {"speaker": "speaker.pearl_diver", "text": "dialogue.market_diver.trick"}
+    }
+  }
+]

@@ -58,9 +58,8 @@
       "close": {
         "text": "dialogue.old_ape.close",
         "effects": [{"stage": ["stolen_river", "complete"]}, {"essence": 200}, {"stage": ["pearl_tax", "salt_water"]}],
-        "next": "end"
+        "next": ""
       },
-      "end": {"text": "dialogue.old_ape.end", "next": ""},
       "after": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.after", "next": ""},
       "cave": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.cave", "effects": [{"stage": ["pearl_tax", "salt_water"]}], "next": ""}
     }

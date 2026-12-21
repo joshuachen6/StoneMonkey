@@ -41,7 +41,7 @@ Nobody. `crossroads_sign` and Scribe Wen both describe the place before the play
 
 ### How it changes
 
-Nothing changes when the quest ends. The soldiers stay even after their master has made peace, been beaten or left.
+After the talk outcome the river soldiers at the shrine door stop fighting. They stay at their posts and can be talked to. Soldiers already beaten stay gone. After the other outcomes nothing changes.
 
 ## Plan checklist
 
@@ -57,7 +57,7 @@ Nothing changes when the quest ends. The soldiers stay even after their master h
 
 ## Proposals
 
-- **Let the outcome reach the soldiers.** After the talk outcome they could stop attacking. After the fight there could be more of them. This uses conditions the map already supports.
+- **Let the other outcomes reach the soldiers too.** After the fight there could be more of them. This uses conditions the map already supports.
 - **A deserter.** An eel soldier hiding in the woods would give the demons a voice, fill the conflict gap, and offer another way into the shrine. It also mirrors the crab soldier who wants to desert in the sea world.
 - **Two more tiles of clearing** beside `woods_shrine` would meet the fighting-space rule.
 

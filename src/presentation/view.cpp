@@ -6,7 +6,15 @@ using namespace sm;
 
 static float hash01(int x, int y) { unsigned h = (unsigned)(x * 374761393 + y * 668265263); h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xffff) / 65535.f; }
 
-void View::init() { light_ = LoadRenderTexture(VIEW_W, VIEW_H); mini_ = LoadRenderTexture(384, 384); SetTextureFilter(mini_.texture, TEXTURE_FILTER_POINT); }
+void View::init() { light_ = LoadRenderTexture(VIEW_W * ART, VIEW_H * ART); mini_ = LoadRenderTexture(384, 384); SetTextureFilter(mini_.texture, TEXTURE_FILTER_POINT); }
+
+// Outlines one unit wide: raylib's own are one picture pixel, too thin to read as a warning.
+static void stroke(Vector2 a, Vector2 b, Color c) { DrawLineEx(a, b, 1, c); }
+static void circle(Vector2 o, float r, Color c) { DrawRing(o, std::max(0.f, r - .5f), r + .5f, 0, 360, 64, c); }
+static void sector(Vector2 o, float r, float from, float to, int parts, Color c) {
+    DrawRing(o, r - .5f, r + .5f, from, to, parts, c);
+    for (float deg : {from, to}) stroke(o, {o.x + std::cos(deg * PI_F / 180) * r, o.y + std::sin(deg * PI_F / 180) * r}, c);
+}
 
 // ---------------------------------------------------------------- per tick
 
@@ -44,14 +52,17 @@ void View::onEvent(const Game& g, const Event& e) {
     else if (e.type == "power_gained") { burst(g.player().pos, 40, pal::gold, 3); shake(5); }
     else if (e.type == "dodge") burst(e.pos, 5, pal::paper2, .8f);
     else if (e.type == "phase_changed") { burst(e.pos + Vec2{0, -16}, 40, pal::water, 3.2f); shake(6); }
-    else if (e.type == "projectile_gone") burst(e.pos + Vec2{0, -8}, 4, g.content().attacks.at(e.id).projectileSprite == "water" ? pal::water : pal::paper2, .9f, 1);
+    else if (e.type == "projectile_gone") {
+        auto& spr = g.content().attacks.at(e.id).projectileSprite;
+        burst(e.pos + Vec2{0, -8}, spr == "jade" ? 6 : 4, spr == "jade" ? pal::jade : spr == "water" ? pal::water : pal::paper2, .9f, spr == "jade" ? 2 : 1);
+    }
     else if (e.type == "landed") { burst(e.pos, 10, pal::paper2, 1.4f); shake(2); }
     else if (e.type == "chest_opened") burst(e.pos + Vec2{0, -6}, 14, pal::gold, 1.4f);
     else if (e.type == "emerged") { burst(e.pos, 16, pal::paper2, 1.6f); burst(e.pos + Vec2{0, -6}, 6, pal::white, .8f, 1); }
     else if (e.type == "tide_turned") { burst(e.pos + Vec2{0, -10}, 50, pal::water, 4); shake(6); }
     else if (e.type == "enemy_swing") {
         auto& a = g.content().attacks.at(e.id);
-        if (a.anim == "attack_slam" || a.shape == AttackDef::Circle) { effects_.push_back({"fx/ground_slam_sheet", 48, 24, 6, 5, {24, 13}, e.pos, 0}); shake(5); }
+        if (a.anim == "attack_slam" || a.shape == AttackDef::Circle || a.shape == AttackDef::Ring || a.shape == AttackDef::Cross) { effects_.push_back({"fx/ground_slam_sheet", 48, 24, 6, 5, {24, 13}, e.pos, 0}); shake(5); }
     } else if (e.type == "map_entered") { sparks_.clear(); numbers_.clear(); effects_.clear(); ghosts_.clear(); }
 }
 
@@ -92,9 +103,9 @@ void View::update(const Game& g) {
 
 void View::drawCharacter(const std::string& who, const std::string& anim, int frame, int dir, Vector2 feet, Color tint, float scale) {
     auto& s = res_.sheet(who, anim);
-    float c = (float)s.cell;
+    float c = (float)s.cell; scale /= ART;
     Rectangle src{(float)(std::clamp(frame, 0, s.frames - 1)) * c, dir * c, c, c};
-    DrawTexturePro(s.tex, src, {std::round(feet.x - s.foot.x * scale), std::round(feet.y - s.foot.y * scale), c * scale, c * scale}, {0, 0}, 0, tint);
+    DrawTexturePro(s.tex, src, {snap(feet.x - s.foot.x * scale), snap(feet.y - s.foot.y * scale), c * scale, c * scale}, {0, 0}, 0, tint);
 }
 
 // Spreads an attack's animation over its windup, active and recovery, so the pose always matches the rules.
@@ -109,7 +120,7 @@ static int attackFrame(const AttackDef& a, int t, int frames) {
     return std::min(frames - 1, s1 + (frames - s1) * (t - a.windup - a.strike() - 1) / std::max(1, a.recovery));
 }
 
-static void shadow(Vector2 p, float r) { DrawEllipse((int)p.x, (int)p.y - 1, r, r * .42f, Fade(pal::ink, .32f)); }
+static void shadow(Vector2 p, float r) { DrawEllipseV({p.x, p.y - 1}, r, r * .42f, Fade(pal::ink, .32f)); }
 
 void View::drawSwing(Vec2 p, Vec2 f, const AttackDef& a, int t, Color c) {
     if (a.shape != AttackDef::Arc || a.hitAt(t) < 0) return;
@@ -148,7 +159,7 @@ void View::drawPlayer(const Game& g, Vec2 pos) {
     bool blink = p.mercy > 0 && p.state != Player::Dead && p.state != Player::Hurt && clock_ / 3 % 2;
     s.y -= lift;
     if (!blink) drawCharacter("stone_monkey", anim, frame, dir, s, playerFlash_ > 5 ? pal::coral : WHITE);
-    if (p.state == Player::Eat) DrawTexture(res_.tex("icons/food_immortal_peach"), (int)s.x - 8, (int)s.y - 38 + (p.t < Game::EAT_WINDUP ? 0 : (p.t - Game::EAT_WINDUP) * 2), WHITE);
+    if (p.state == Player::Eat) drawArt(res_.tex("icons/food_immortal_peach"), s.x - 8, s.y - 38 + (p.t < Game::EAT_WINDUP ? 0 : (p.t - Game::EAT_WINDUP) * 2));
     if (p.state == Player::Attack && p.t > p.attack->windup && p.t <= p.attack->windup + p.attack->strike()) {
         if (p.attack->shape == AttackDef::Circle) {   // the growing staff
             float k = (float)(p.t - p.attack->windup) / p.attack->active, ang = std::atan2(p.facing.y, p.facing.x) + k * 2 * PI_F;
@@ -160,7 +171,7 @@ void View::drawPlayer(const Game& g, Vec2 pos) {
                 DrawLineEx(back, tip, 4, Fade(i ? pal::gold : pal::ochre, i ? .28f - i * .05f : 1));
                 if (!i) DrawCircleV(tip, 4, pal::red);
             }
-            DrawCircleLinesV(o, p.attack->reach * std::min(1.f, .4f + k), Fade(pal::cream, 1 - k * .7f));
+            circle(o, p.attack->reach * std::min(1.f, .4f + k), Fade(pal::cream, 1 - k * .7f));
         } else drawSwing(pos, p.facing, *p.attack, p.t, pal::white);
     }
 }
@@ -183,7 +194,7 @@ void View::drawEnemy(const Game& g, const Enemy& e, Vec2 pos) {
     auto drawShield = [&] {
         auto& t = res_.tex("icons/weapons_rattan_shield");
         Vector2 c{s.x + e.facing.x * 8, s.y - 8 + e.facing.y * 5};
-        DrawTexturePro(t, {0, 0, 16, 16}, {std::round(c.x - 6), std::round(c.y - 6), 13, 13}, {0, 0}, 0, WHITE);
+        DrawTexturePro(t, {0, 0, (float)t.width, (float)t.height}, {snap(c.x - 6), snap(c.y - 6), 13, 13}, {0, 0}, 0, WHITE);
     };
     if (shielded && e.facing.y < -.3f) drawShield();
     Color tint = e.flash > 4 ? pal::coral : e.def->id == "catfish_deceived" ? Color{255, 205, 205, 255} : WHITE;
@@ -198,7 +209,7 @@ void View::drawEnemy(const Game& g, const Enemy& e, Vec2 pos) {
         float ang = std::atan2(e.facing.y, e.facing.x) + (winding ? k * k * 9 : 9 + k * 2 * PI_F), r = winding ? 12 + 12 * k : 24 + (e.attack->reach - 28) * std::min(1.f, k * 3);
         Vector2 o{s.x, s.y - (winding ? 34.f - 0 : 14.f)}, tip{o.x + std::cos(ang) * r, o.y + std::sin(ang) * r * (winding ? .5f : 1)};
         for (int i = 1; i * 5 < r; i++) DrawCircleV({o.x + (tip.x - o.x) * i * 5 / r, o.y + (tip.y - o.y) * i * 5 / r}, 1.4f, i % 2 ? pal::ink : pal::grey);
-        DrawTexturePro(w, {0, 0, (float)w.width, (float)w.height}, {tip.x, tip.y, (float)w.width, (float)w.height}, {w.width / 2.f, w.height / 2.f}, ang * 180 / PI_F + 90, WHITE);
+        DrawTexturePro(w, {0, 0, (float)w.width, (float)w.height}, {tip.x, tip.y, artW(w), artH(w)}, {artW(w) / 2, artH(w) / 2}, ang * 180 / PI_F + 90, WHITE);
     }
     float top = e.def->boss() ? 44 : who == "tiger" ? 24 : 27;
     if (e.state == Enemy::Attack && e.t <= e.attack->windup) {   // the warning is a shape as well as a colour
@@ -206,16 +217,16 @@ void View::drawEnemy(const Game& g, const Enemy& e, Vec2 pos) {
         Vector2 c{s.x, s.y - top - 5};
         Color col = e.attack->mark ? pal::red : pal::gold;
         DrawPoly(c, 4, 6 * k, 0, pal::ink); DrawPoly(c, 4, 4.5f * k, 0, col);
-        if (k >= 1) { DrawRectangle((int)c.x - 1, (int)c.y - 3, 2, 3, pal::ink); DrawRectangle((int)c.x - 1, (int)c.y + 1, 2, 1, pal::ink); }
+        if (k >= 1) { DrawRectangleV({c.x - 1, c.y - 3}, {2, 3}, pal::ink); DrawRectangleV({c.x - 1, c.y + 1}, {2, 1}, pal::ink); }
     }
     if (e.state == Enemy::Staggered) for (int i = 0; i < 3; i++) {
         float a = clock_ * .12f + i * 2.09f;
-        DrawRectangle((int)(s.x + std::cos(a) * 8), (int)(s.y - top + std::sin(a) * 3), 2, 2, pal::gold);
+        DrawRectangleV({snap(s.x + std::cos(a) * 8), snap(s.y - top + std::sin(a) * 3)}, {2, 2}, pal::gold);
     }
     if (!e.def->boss() && e.state != Enemy::Dead && e.hp < e.def->hp) {
         int w = e.def->role == "elite" ? 30 : 18;
-        int x = (int)s.x - w / 2, y = (int)(s.y - top);
-        if (e.state != Enemy::Attack || e.t > e.attack->windup) { DrawRectangle(x - 1, y - 1, w + 2, 4, pal::ink); DrawRectangle(x, y, (int)(w * std::max(0.f, e.hp / e.def->hp)), 2, pal::red); }
+        float x = s.x - w / 2, y = s.y - top;
+        if (e.state != Enemy::Attack || e.t > e.attack->windup) { DrawRectangleV({x - 1, y - 1}, {w + 2.f, 4}, pal::ink); DrawRectangleV({x, y}, {snap(w * std::max(0.f, e.hp / e.def->hp)), 2}, pal::red); }
     }
     (void)g;
 }
@@ -231,7 +242,7 @@ void View::drawTiles(const Game& g) {
         if (l.name == "overhead" || !g.layerShown(l)) continue;
         for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) {
             int id = l.tiles[(size_t)y * m.width + x];
-            if (id >= 0) DrawTextureRec(t, {(float)(id % 16 * 16), (float)(id / 16 * 16), 16, 16}, {std::round(x * 16 - cam_.x), std::round(y * 16 - cam_.y)}, WHITE);
+            if (id >= 0) DrawTexturePro(t, {(float)(id % 16 * 32), (float)(id / 16 * 32), 32, 32}, {snap(x * 16 - cam_.x), snap(y * 16 - cam_.y), 16, 16}, {0, 0}, 0, WHITE);
         }
     }
     if (m.sea) return;
@@ -240,8 +251,8 @@ void View::drawTiles(const Game& g) {
         if (g.cell(x, y) != Cell::Water) continue;
         int phase = (int)(clock_ + hash01(x, y) * 400) % 400;
         if (phase > 60) continue;
-        Vector2 p{std::round(x * 16 - cam_.x) + 3 + phase / 14, std::round(y * 16 - cam_.y) + 4 + hash01(y, x) * 8};
-        DrawRectangle((int)p.x, (int)p.y, 5, 1, Fade(pal::water, std::sin(phase / 60.f * PI_F) * .8f));
+        Vector2 p{snap(x * 16 - cam_.x + 3 + phase / 14.f), snap(y * 16 - cam_.y + 4 + hash01(y, x) * 8)};
+        DrawRectangleV(p, {5, .5f}, Fade(pal::water, std::sin(phase / 60.f * PI_F) * .8f));
     }
 }
 
@@ -262,11 +273,11 @@ void View::drawCurrents(const Game& g) {
             float speed = power * (1.1f + hash01(k, (int)i + 7) * .7f), along = wrap(hash01(k, (int)i) * run + speed * clock_, run), across = hash01((int)i + 3, k) * lane;
             float sway = std::sin(along * .05f + k) * 2, ends = std::min({1.f, along / 24, (run - along) / 24});
             Vec2 head{d.x ? (d.x > 0 ? along : run - along) : across + sway, d.x ? across + sway : (d.y > 0 ? along : run - along)};
-            Vector2 a = screen(Vec2{o.rect.x, o.rect.y} + head), b{std::round(a.x - d.x * std::min(length, along)), std::round(a.y - d.y * std::min(length, along))};
+            Vector2 a = screen(Vec2{o.rect.x, o.rect.y} + head), b{snap(a.x - d.x * std::min(length, along)), snap(a.y - d.y * std::min(length, along))};
             if (a.x < -40 || a.y < -40 || a.x > VIEW_W + 40 || a.y > VIEW_H + 40) continue;
             Color c = Fade(k % 3 ? pal::white : pal::water, std::max(0.f, ends) * std::min(.8f, .3f + power * .16f));
             DrawLineEx(a, b, power > 2.2f && k % 2 ? 2 : 1, c);
-            if (k % 4 == 0) { DrawLineV(a, {a.x - d.x * 3 - d.y * 3, a.y - d.y * 3 - d.x * 3}, c); DrawLineV(a, {a.x - d.x * 3 + d.y * 3, a.y - d.y * 3 + d.x * 3}, c); }   // arrow heads
+            if (k % 4 == 0) { stroke(a, {a.x - d.x * 3 - d.y * 3, a.y - d.y * 3 - d.x * 3}, c); stroke(a, {a.x - d.x * 3 + d.y * 3, a.y - d.y * 3 + d.x * 3}, c); }   // arrow heads
         }
     }
 }
@@ -275,17 +286,18 @@ void View::drawProp(const Game& g, const Prop& p, Vec2 player) {
     if (!visible(p.pos, 110) || !g.test(p.conditions)) return;
     Vector2 s = screen(p.pos);
     if (p.kind == "wall") {
-        DrawTextureRec(res_.tex("tiles/walls"), {res_.wallIndex(p.name) * 16.f, 0, 16, 42}, {s.x - 8, s.y - 42}, WHITE);
+        DrawTexturePro(res_.tex("tiles/walls"), {res_.wallIndex(p.name) * 32.f, 0, 32, 84}, {s.x - 8, s.y - 42, 16, 42}, {0, 0}, 0, WHITE);
         return;
     }
     std::string name = p.name;
     if (name == "waterfall_0") name = "waterfall_" + std::to_string(clock_ / 8 % 4);
     auto& t = res_.tex(p.kind + "s/" + name);
+    float tw = artW(t), th = artH(t);
     Color tint = WHITE;
-    if (!p.flat && t.height >= 28 && player.y < p.pos.y - 2 && player.y > p.pos.y - t.height && std::abs(player.x - p.pos.x) < t.width / 2.f + 2) tint = Fade(WHITE, .45f);
+    if (!p.flat && th >= 28 && player.y < p.pos.y - 2 && player.y > p.pos.y - th && std::abs(player.x - p.pos.x) < tw / 2 + 2) tint = Fade(WHITE, .45f);
     if (p.overhead && dist(player, p.pos) < 40) tint = Fade(WHITE, .5f);
-    if (!p.flat && !p.overhead && p.kind != "building" && t.width >= 14 && t.width < 80) shadow({s.x, s.y - 1}, t.width * .32f);
-    DrawTexture(t, (int)(s.x - t.width / 2.f), (int)(s.y - t.height), tint);
+    if (!p.flat && !p.overhead && p.kind != "building" && tw >= 14 && tw < 80) shadow({s.x, s.y - 1}, tw * .32f);
+    drawArt(t, s.x - tw / 2, s.y - th, tint);
 }
 
 void View::drawObject(const Game& g, size_t i) {
@@ -296,17 +308,17 @@ void View::drawObject(const Game& g, size_t i) {
     if (o.type == "npc") {
         Vec2 to = g.player().pos - pos;
         int dir = to.len() < 40 ? direction8(to) : o.dir;
-        shadow(s, o.sprite == "catfish" ? 12 : 6);
+        shadow(s, o.sprite == "catfish" || o.sprite == "vault_warden" || o.sprite == "dragon_king" ? 12 : 6);
         drawCharacter(o.sprite, "idle", (int)(clock_ + i * 11) / 13 % 4, dir, s);
     } else if (o.type == "chest") {
         auto& t = res_.tex(g.objectChanged(i) ? "props/chest_open" : "props/chest_closed");
         shadow(s, 7);
-        DrawTexture(t, (int)s.x - 8, (int)s.y - t.height, WHITE);
-        if (!g.objectChanged(i) && clock_ / 6 % 12 == (int)i % 12) DrawRectangle((int)s.x + 3, (int)s.y - 9, 2, 2, pal::cream);
+        drawArt(t, s.x - 8, s.y - artH(t));
+        if (!g.objectChanged(i) && clock_ / 6 % 12 == (int)i % 12) DrawRectangleV({s.x + 3, s.y - 9}, {2, 2}, pal::cream);
     } else if (!o.prop.empty()) {
         auto& t = res_.tex("props/" + o.prop);
-        shadow({s.x, s.y - 1}, t.width * .32f);
-        DrawTexture(t, (int)(s.x - t.width / 2.f), (int)(s.y - t.height), WHITE);
+        shadow({s.x, s.y - 1}, artW(t) * .32f);
+        drawArt(t, s.x - artW(t) / 2, s.y - artH(t));
         if (o.type == "shrine" && clock_ % 14 == 0) sparks_.push_back({pos + Vec2{(float)GetRandomValue(-5, 5), -20}, {GetRandomValue(-10, 10) / 60.f, -.35f}, 50, 50, 2, -.002f, pal::grey});
     }
 }
@@ -316,17 +328,44 @@ void View::drawWarnings(const Game& g, float alpha) {
     g.enemies().each([&](const Enemy& e) {
         if (e.state != Enemy::Attack) return;
         auto& a = *e.attack;
-        bool winding = e.t <= a.windup, active = !winding && e.t <= a.windup + a.strike();
+        bool gapWarn = a.retarget && e.t > a.windup && e.t <= a.windup + a.strike() && a.hitAt(e.t) < 0;
+        bool winding = e.t <= a.windup || gapWarn, active = !winding && e.t <= a.windup + a.strike();
         Vec2 pos = at(e, alpha), aim = a.atTarget ? e.aimPoint : pos;
         Vector2 o = screen(aim + Vec2{0, -5});
-        if (a.atTarget && active) {   // the whirlpool keeps turning
+        if (a.atTarget && active) {
+            if (a.retarget) {   // falling spectral armory impact
+                int sub = (e.t - a.windup - 1) % (a.active + a.gap);
+                float k = (float)(sub + 1) / a.active;
+                DrawCircleV(o, a.reach * (.4f + .6f * k), Fade(pal::gold, .45f * (1.2f - k)));
+                DrawRing(o, a.reach * .65f, a.reach, 0, 360, 32, Fade(pal::jade, .85f * (1.1f - k)));
+                DrawLineEx({o.x, o.y - 34}, {o.x, o.y + 4}, 4, pal::ink); DrawLineEx({o.x, o.y - 34}, {o.x, o.y + 4}, 2, pal::gold);
+                return;
+            }
             float r = a.reach;
             DrawCircleV(o, r, Fade(pal::deepWater, .75f));
             for (int k = 0; k < 4; k++) for (int q = 0; q < 9; q++) {
                 float ang = clock_ * .14f + k * PI_F / 2 + q * .28f, rr = r * (1 - q / 10.f);
                 DrawCircleV({o.x + std::cos(ang) * rr, o.y + std::sin(ang) * rr}, 2.6f - q * .2f, Fade(pal::water, .9f));
             }
-            DrawCircleLinesV(o, r, pal::water);
+            circle(o, r, pal::water);
+            return;
+        }
+        if (a.shape == AttackDef::Ring && active) {
+            float k = (float)(e.t - a.windup) / a.strike();
+            float r0 = a.innerReach, r1 = a.innerReach + (a.reach - a.innerReach) * std::min(1.f, k * 1.4f);
+            DrawRing(o, r0, r1, 0, 360, 48, Fade(pal::jade, .55f * (1.2f - k)));
+            DrawRing(o, std::max(r0, r1 - 12), r1, 0, 360, 48, Fade(pal::gold, .85f * (1.2f - k)));
+            return;
+        }
+        if (a.shape == AttackDef::Cross && active) {
+            float k = (float)(e.t - a.windup) / a.strike();
+            float len = a.reach * std::min(1.f, .3f + k * 1.2f);
+            for (int arm = 0; arm < 4; arm++) {
+                float ang = std::atan2(e.facing.y, e.facing.x) + arm * PI_F / 2;
+                Vector2 tip{o.x + std::cos(ang) * len, o.y + std::sin(ang) * len};
+                DrawLineEx(o, tip, a.width * .8f, Fade(pal::jade, .55f * (1.2f - k)));
+                DrawLineEx(o, tip, a.width * .32f, Fade(pal::white, .75f * (1.2f - k)));
+            }
             return;
         }
         if (a.shape == AttackDef::Lanes && active) {   // ghostly shot, one ball to a lane
@@ -340,13 +379,37 @@ void View::drawWarnings(const Game& g, float alpha) {
             return;
         }
         if (!a.mark || !winding) return;
-        float k = (float)e.t / a.windup;
-        Color fill = Fade(pal::red, .16f + .1f * k), full = Fade(pal::red, .34f), line = Fade(pal::coral, clock_ / 4 % 2 && k > .7f ? 1.f : .75f);
+        float k = gapWarn ? (float)(((e.t - a.windup - 1) % (a.active + a.gap)) - a.active + 1) / std::max(1, a.gap) : (float)e.t / a.windup;
+        Color fill = Fade(pal::red, .16f + .1f * k), full = Fade(pal::red, .34f), edge = Fade(pal::coral, clock_ / 4 % 2 && k > .7f ? 1.f : .75f);
         float mid = std::atan2(e.facing.y, e.facing.x) * 180 / PI_F;
-        if (a.shape == AttackDef::Circle) { DrawCircleV(o, a.reach, fill); DrawCircleV(o, a.reach * k, full); DrawCircleLinesV(o, a.reach, line); }
+        if (a.shape == AttackDef::Circle) {
+            DrawCircleV(o, a.reach, fill); DrawCircleV(o, a.reach * k, full); circle(o, a.reach, edge);
+            if (a.retarget) {   // falling spectral blade shadow descending onto target
+                float drop = (1.f - k) * 72.f;
+                DrawLineEx({o.x, o.y - drop - 28}, {o.x, o.y - drop}, 5, Fade(pal::ink, .6f + .4f * k));
+                DrawLineEx({o.x, o.y - drop - 28}, {o.x, o.y - drop}, 3, Fade(pal::gold, .6f + .4f * k));
+                DrawLineEx({o.x - 5, o.y - drop - 18}, {o.x + 5, o.y - drop - 18}, 2, Fade(pal::jade, .8f));
+            }
+        }
+        else if (a.shape == AttackDef::Ring) {
+            DrawRing(o, a.innerReach, a.reach, 0, 360, 48, fill);
+            DrawRing(o, a.innerReach, a.innerReach + (a.reach - a.innerReach) * k, 0, 360, 48, full);
+            circle(o, a.innerReach, edge); circle(o, a.reach, edge);
+        }
+        else if (a.shape == AttackDef::Cross) {
+            for (int arm = 0; arm < 4; arm++) {
+                float deg = mid + arm * 90.f, rad = deg * PI_F / 180;
+                Vec2 f{std::cos(rad), std::sin(rad)}, n{-f.y, f.x}; float h = a.width / 2;
+                DrawRectanglePro({o.x, o.y, a.reach, a.width}, {0, a.width / 2}, deg, fill);
+                DrawRectanglePro({o.x, o.y, a.reach * k, a.width}, {0, a.width / 2}, deg, full);
+                Vector2 c[4] = {{o.x + n.x * h, o.y + n.y * h}, {o.x + f.x * a.reach + n.x * h, o.y + f.y * a.reach + n.y * h},
+                                {o.x + f.x * a.reach - n.x * h, o.y + f.y * a.reach - n.y * h}, {o.x - n.x * h, o.y - n.y * h}};
+                for (int i = 0; i < 4; i++) stroke(c[i], c[(i + 1) % 4], edge);
+            }
+        }
         else if (a.shape == AttackDef::Arc) {
             DrawCircleSector(o, a.reach, mid - a.degrees / 2, mid + a.degrees / 2, 32, fill); DrawCircleSector(o, a.reach * k, mid - a.degrees / 2, mid + a.degrees / 2, 32, full);
-            DrawCircleSectorLines(o, a.reach, mid - a.degrees / 2, mid + a.degrees / 2, 32, line);
+            sector(o, a.reach, mid - a.degrees / 2, mid + a.degrees / 2, 32, edge);
         } else {
             float len = a.reach + a.lunge * a.active;
             Vec2 f = e.facing, n{-f.y, f.x}; float h = a.width / 2;
@@ -357,7 +420,7 @@ void View::drawWarnings(const Game& g, float alpha) {
             Vector2 o{middle.x + off.x, middle.y + off.y};
             DrawRectanglePro({o.x, o.y, len, a.width}, {0, a.width / 2}, mid, fill); DrawRectanglePro({o.x, o.y, len * k, a.width}, {0, a.width / 2}, mid, full);
             Vector2 c[4] = {{o.x + n.x * h, o.y + n.y * h}, {o.x + f.x * len + n.x * h, o.y + f.y * len + n.y * h}, {o.x + f.x * len - n.x * h, o.y + f.y * len - n.y * h}, {o.x - n.x * h, o.y - n.y * h}};
-            for (int i = 0; i < 4; i++) DrawLineV(c[i], c[(i + 1) % 4], line);
+            for (int i = 0; i < 4; i++) stroke(c[i], c[(i + 1) % 4], edge);
             }
         }
     });
@@ -367,29 +430,31 @@ void View::drawLight(const Game& g, Vec2 player, RenderTexture2D& target) {
     float a = ambient_;
     if (a >= .99f) return;
     EndTextureMode();
-    BeginTextureMode(light_);
+    beginPicture(light_);
     ClearBackground({(unsigned char)(a * 200), (unsigned char)(a * 215), (unsigned char)(a * 255), 255});
     BeginBlendMode(BLEND_ADDITIVE);
-    auto lamp = [&](Vec2 p, const char* size, float k) { auto& t = res_.tex(std::string("tiles/light_") + size); Vector2 s = screen(p); DrawTexture(t, (int)s.x - t.width / 2, (int)s.y - t.height / 2, Fade(WHITE, k)); };
+    auto lamp = [&](Vec2 p, const char* size, float k) { auto& t = res_.tex(std::string("tiles/light_") + size); Vector2 s = screen(p); drawArt(t, s.x - artW(t) / 2, s.y - artH(t) / 2, Fade(WHITE, k)); };
     for (auto& p : g.map().props) {
         if (!visible(p.pos) || !g.test(p.conditions) || p.name.find("_dark") != std::string::npos) continue;
         float flicker = .85f + .1f * std::sin(clock_ * .13f + p.pos.x);
-        if (p.name == "green_lantern" || p.name == "flagship_mast") lamp(p.pos + Vec2{0, p.name == "green_lantern" ? -20.f : -60.f}, "spirit_l", flicker);
-        else if (p.name == "pearl_lamp" || p.name.find("lantern") != std::string::npos) lamp(p.pos + Vec2{0, -16}, "l", flicker);
+        if (p.name == "green_lantern" || p.name == "flagship_mast" || p.name == "abyssal_vent") lamp(p.pos + Vec2{0, p.name == "flagship_mast" ? -60.f : -18.f}, "spirit_l", flicker);
+        else if (p.name == "pearl_lamp" || p.name == "jade_lantern" || p.name.find("lantern") != std::string::npos) lamp(p.pos + Vec2{0, -16}, "l", flicker);
+        else if (p.name == "treasure_pile" || p.name == "vault_door") lamp(p.pos + Vec2{0, -14}, "s", .45f * flicker);
+        else if (p.name == "dragon_throne") lamp(p.pos + Vec2{0, -28}, "l", .75f * flicker);
         if (p.name == "bronze_ding") lamp(p.pos + Vec2{0, -14}, "m", flicker);
     }
     for (size_t i = 0; i < g.map().objects.size(); i++) {
         auto& o = g.map().objects[i];
         if (!g.objectActive(i) || !visible(o.rect.centre())) continue;
         if (o.type == "shrine") lamp(g.objectPosition(i) + Vec2{0, -14}, "m", .9f);
-        if (o.prop.rfind("iron_pillar", 0) == 0) lamp(g.objectPosition(i) + Vec2{0, -20}, "spirit_l", .6f);
+        if (o.prop.rfind("iron_pillar", 0) == 0 || o.prop == "heart_pillar_lit" || o.prop == "sky_chart_stele" || o.prop == "empty_socket") lamp(g.objectPosition(i) + Vec2{0, -20}, "spirit_l", .7f);
     }
     lamp(player + Vec2{0, -8}, "l", .8f);
     EndBlendMode();
     EndTextureMode();
-    BeginTextureMode(target);
+    beginPicture(target);
     BeginBlendMode(BLEND_MULTIPLIED);
-    DrawTextureRec(light_.texture, {0, 0, VIEW_W, -(float)VIEW_H}, {0, 0}, WHITE);
+    DrawTexturePro(light_.texture, {0, 0, (float)light_.texture.width, -(float)light_.texture.height}, {0, 0, VIEW_W, VIEW_H}, {0, 0}, 0, WHITE);
     EndBlendMode();
 }
 
@@ -406,6 +471,8 @@ void View::drawBoxes(const Game& g) {
         Vector2 o = screen((a.atTarget ? aim : p) + Vec2{0, -6});
         Color c = on ? RED : ORANGE; float mid = std::atan2(f.y, f.x) * 180 / PI_F;
         if (a.shape == AttackDef::Circle) DrawCircleLinesV(o, a.reach, c);
+        if (a.shape == AttackDef::Ring) { DrawCircleLinesV(o, a.innerReach, c); DrawCircleLinesV(o, a.reach, c); }
+        if (a.shape == AttackDef::Cross) for (int arm = 0; arm < 4; arm++) DrawRectanglePro({o.x, o.y, a.reach, a.width}, {0, a.width / 2}, mid + arm * 90.f, Fade(c, .4f));
         if (a.shape == AttackDef::Arc) DrawCircleSectorLines(o, a.reach, mid - a.degrees / 2, mid + a.degrees / 2, 20, c);
         if (a.shape == AttackDef::Lane) DrawRectanglePro({o.x, o.y, a.reach, a.width}, {0, a.width / 2}, mid, Fade(c, .4f));
         if (a.shape == AttackDef::Lanes) for (int i = 0; i < a.lanes; i++) { float k = (i - (a.lanes - 1) / 2.f) * a.spacing; DrawRectanglePro({o.x - f.y * k, o.y + f.x * k, a.reach, a.width}, {0, a.width / 2}, mid, Fade(c, .4f)); }
@@ -425,7 +492,7 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
     look_ += (want - look_) * std::min(1.f, GetFrameTime() * 9);
     float w = (float)m.width * TILE, h = (float)m.height * TILE;
     auto hold = [](float v, float size, float view) { return size <= view ? (size - view) / 2 : std::clamp(v - view / 2, 0.f, size - view); };
-    cam_ = {std::round(hold(look_.x, w, VIEW_W)), std::round(hold(look_.y, h, VIEW_H))};
+    cam_ = {snap(hold(look_.x, w, VIEW_W)), snap(hold(look_.y, h, VIEW_H))};
     if (shake_ > .4f) cam_ += Vec2{std::round((float)GetRandomValue(-100, 100) / 100 * shake_), std::round((float)GetRandomValue(-100, 100) / 100 * shake_)};
 
     ClearBackground(pal::ink);
@@ -435,7 +502,7 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
     drawWarnings(g, alpha);
     for (auto& e : effects_) {
         Vector2 s = screen(e.pos);
-        DrawTextureRec(res_.tex(e.sheet), {(float)(e.t / e.ticks * e.cellW), 0, (float)e.cellW, (float)e.cellH}, {s.x - e.pivot.x, s.y - e.pivot.y}, WHITE);
+        DrawTexturePro(res_.tex(e.sheet), {(float)(e.t / e.ticks * e.cellW * ART), 0, (float)e.cellW * ART, (float)e.cellH * ART}, {s.x - e.pivot.x, s.y - e.pivot.y, (float)e.cellW, (float)e.cellH}, {0, 0}, 0, WHITE);
     }
 
     // characters and tall objects are drawn from back to front
@@ -459,7 +526,7 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
             float hop = k.t < 20 ? std::sin(k.t / 20.f * PI_F) * 12 : 1.5f * std::sin(clock_ * .1f);
             shadow(s, 4);
             if (k.item.empty()) { DrawCircleV({s.x, s.y - 4 - hop}, 3.5f, pal::ink); DrawCircleV({s.x, s.y - 4 - hop}, 2.5f, pal::white); DrawRectangle((int)s.x - 1, (int)(s.y - 6 - hop), 1, 1, WHITE); }
-            else DrawTexture(res_.tex("icons/" + g.content().items.at(k.item).icon), (int)s.x - 8, (int)(s.y - 15 - hop), WHITE);
+            else drawArt(res_.tex("icons/" + g.content().items.at(k.item).icon), s.x - 8, s.y - 15 - hop);
         }
     }
     g.projectiles().each([&](const Projectile& p) {
@@ -468,19 +535,26 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
         Vector2 s = screen(q);
         shadow(s, 3);
         if (p.attack->projectileSprite == "arrow") {
-            DrawTexturePro(res_.tex("fx/arrow_sheet"), {0, 0, 8, 8}, {s.x, s.y - 8, 12, 12}, {6, 6}, std::atan2(p.vel.y, p.vel.x) * 180 / PI_F - 90, WHITE);
+            DrawTexturePro(res_.tex("fx/arrow_sheet"), {0, 0, 16, 16}, {s.x, s.y - 8, 12, 12}, {6, 6}, std::atan2(p.vel.y, p.vel.x) * 180 / PI_F - 90, WHITE);
         } else if (p.attack->projectileSprite == "harpoon") {   // the chain leads back to whoever threw it
             Vector2 o = screen(p.from); Vec2 d = p.vel.norm();
             float len = dist(p.from, q);
             for (float k = 0; k < len; k += 5) DrawRectangle((int)(o.x + (s.x - o.x) * k / len), (int)(o.y - 8 + (s.y - o.y) * k / len), 2, 2, (int)(k / 5) % 2 ? pal::ink : pal::grey);
             Vector2 tail{s.x - d.x * 9, s.y - 8 - d.y * 9}, tip{s.x + d.x * 6, s.y - 8 + d.y * 6};
             DrawLineEx(tail, tip, 4, pal::ink); DrawLineEx(tail, {s.x + d.x, s.y - 8 + d.y}, 2, pal::ochre); DrawLineEx({s.x + d.x, s.y - 8 + d.y}, tip, 2, pal::white);
+        } else if (p.attack->projectileSprite == "jade") {   // sharp spinning jade crystal dart
+            Vec2 d = p.vel.norm(), n{-d.y, d.x};
+            Vector2 tip{s.x + d.x * 7, s.y - 8 + d.y * 7}, tail{s.x - d.x * 6, s.y - 8 - d.y * 6};
+            Vector2 l{s.x + n.x * 3.5f, s.y - 8 + n.y * 3.5f}, r{s.x - n.x * 3.5f, s.y - 8 - n.y * 3.5f};
+            DrawLineEx(tail, tip, 6, pal::ink); DrawLineEx(l, r, 4, pal::ink);
+            DrawTriangle(tip, l, tail, pal::jade); DrawTriangle(tip, tail, r, pal::deepJade);
+            DrawCircleV({s.x + d.x * 2, s.y - 8 + d.y * 2}, 1.8f, pal::white);
         } else {
             DrawCircleV({s.x, s.y - 8}, 5, pal::deepWater); DrawCircleV({s.x, s.y - 8}, 3.6f, pal::water2); DrawCircleV({s.x - 1, s.y - 9}, 1.6f, pal::white);
         }
     });
     for (auto& p : m.props) if (p.overhead) drawProp(g, p, player);
-    for (auto& s : sparks_) { Vector2 q = screen(s.pos); DrawRectangle((int)q.x, (int)q.y, (int)s.size, (int)s.size, Fade(s.colour, std::min(1.f, s.life / s.max * 1.6f))); }
+    for (auto& s : sparks_) { Vector2 q = screen(s.pos); DrawRectangleV(q, {std::floor(s.size), std::floor(s.size)}, Fade(s.colour, std::min(1.f, s.life / s.max * 1.6f))); }
     drawLight(g, player, target);
     for (auto& n : numbers_) {
         Vector2 q = screen(n.pos);

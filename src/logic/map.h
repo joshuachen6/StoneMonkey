@@ -16,6 +16,7 @@ struct MapObject {
     Rect rect;
     std::string enemy, sprite, dialogue, group, target, entry, text, prop;
     int dir = 0;
+    std::string standsFor;           // npc: not here if the enemy with this id was beaten
     bool solid = false, waits = false, once = false;
     Vec2 point;                      // where a gap lands
     Vec2 flow;                       // current: push in pixels per tick
@@ -29,6 +30,7 @@ struct MapData {
     std::string id, name, kind = "region", music = "river";
     float ambient = 1;               // below 1 the map is dark and lanterns glow
     bool sea = false;                // under water
+    bool bossSeals = false;          // no way out while a boss is fighting
     int width = 0, height = 0;
     std::vector<TileLayer> layers;
     std::vector<Cell> collision;     // the "collision" layer

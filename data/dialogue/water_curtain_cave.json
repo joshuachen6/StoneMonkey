@@ -2,6 +2,9 @@
   {
     "id": "grandmother_mo",
     "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}], "node": "steady_king"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}], "node": "steady_heir"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "steady_general"},
       {"if": [{"flag": "sea.tax.outcome"}], "node": "proud"},
       {"if": [{"item": "tide_pearl"}], "node": "again"},
       {"if": [{"stage": ["stolen_river", "mountain_safe"], "op": ">="}], "node": "tale"},
@@ -26,15 +29,23 @@
         "effects": [{"item": ["tide_pearl", 1]}, {"stage": ["pearl_tax", "tide_pearl"]}]
       },
       "again": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.again"},
-      "proud": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.proud"}
+      "proud": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.proud"},
+      "steady_king": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.steady_king"},
+      "steady_heir": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.steady_heir"},
+      "steady_general": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.steady_general"}
     }
   },
   {
     "id": "cave_young_monkey",
-    "starts": [{"if": [{"flag": "sea.entered"}], "node": "jealous"}, {"node": "look"}],
+    "starts": [
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"if": [{"flag": "sea.entered"}], "node": "jealous"},
+      {"node": "look"}
+    ],
     "nodes": {
       "look": {"speaker": "speaker.young_monkey", "text": "dialogue.cave_young_monkey.look"},
-      "jealous": {"speaker": "speaker.young_monkey", "text": "dialogue.cave_young_monkey.jealous"}
+      "jealous": {"speaker": "speaker.young_monkey", "text": "dialogue.cave_young_monkey.jealous"},
+      "calm": {"speaker": "speaker.young_monkey", "text": "dialogue.cave_young_monkey.calm"}
     }
   },
   {"id": "cave_tribe", "starts": [{"node": "talk"}], "nodes": {"talk": {"speaker": "speaker.tribe_monkey", "text": "dialogue.cave_tribe.talk"}}},

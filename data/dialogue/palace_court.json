@@ -1,0 +1,321 @@
+[
+  {
+    "id": "court_sentry_e",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen"},
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"node": "watch"}
+    ],
+    "nodes": {
+      "watch": {"speaker": "speaker.honor_guard", "text": "dialogue.court_sentry_e.watch"},
+      "calm": {"speaker": "speaker.honor_guard", "text": "dialogue.court_sentry_e.calm"},
+      "gen": {"speaker": "speaker.honor_guard", "text": "dialogue.court_sentry_e.gen"}
+    }
+  },
+  {
+    "id": "ave_guard",
+    "starts": [
+      {"if": [{"flag": "sea.treasury.stolen"}], "node": "stolen"},
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"node": "duty"}
+    ],
+    "nodes": {
+      "duty": {"speaker": "speaker.palace_guard", "text": "dialogue.ave_guard.duty"},
+      "calm": {"speaker": "speaker.palace_guard", "text": "dialogue.ave_guard.calm"},
+      "stolen": {"speaker": "speaker.palace_guard", "text": "dialogue.ave_guard.stolen"}
+    }
+  },
+  {
+    "id": "vault_sentry",
+    "starts": [
+      {"if": [{"flag": "sea.treasury.stolen"}], "node": "stolen"},
+      {"if": [{"flag": "sea.treasury.warden_gone"}], "node": "honored"},
+      {"node": "warn"}
+    ],
+    "nodes": {
+      "warn": {"speaker": "speaker.honor_guard", "text": "dialogue.vault_sentry.warn"},
+      "honored": {"speaker": "speaker.honor_guard", "text": "dialogue.vault_sentry.honored"},
+      "stolen": {"speaker": "speaker.honor_guard", "text": "dialogue.vault_sentry.stolen"}
+    }
+  },
+  {
+    "id": "official_works",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "busy"}],
+    "nodes": {
+      "busy": {"speaker": "speaker.minister_works", "text": "dialogue.official_works.busy"},
+      "calm": {"speaker": "speaker.minister_works", "text": "dialogue.official_works.calm"}
+    }
+  },
+  {
+    "id": "official_censor",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "silent"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}], "node": "xie"},
+      {"node": "watch"}
+    ],
+    "nodes": {
+      "watch": {"speaker": "speaker.imperial_censor", "text": "dialogue.official_censor.watch"},
+      "xie": {"speaker": "speaker.imperial_censor", "text": "dialogue.official_censor.xie"},
+      "silent": {"speaker": "speaker.imperial_censor", "text": "dialogue.official_censor.silent"}
+    }
+  },
+  {
+    "id": "noble_lady",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "court"}],
+    "nodes": {
+      "court": {"speaker": "speaker.lady_coral", "text": "dialogue.noble_lady.court"},
+      "calm": {"speaker": "speaker.lady_coral", "text": "dialogue.noble_lady.calm"}
+    }
+  },
+  {
+    "id": "pagoda_monk",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "chant"}],
+    "nodes": {
+      "chant": {"speaker": "speaker.pagoda_monk", "text": "dialogue.pagoda_monk.chant"},
+      "calm": {"speaker": "speaker.pagoda_monk", "text": "dialogue.pagoda_monk.calm"}
+    }
+  },
+  {
+    "id": "hutong_weaver",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "work"}],
+    "nodes": {
+      "work": {"speaker": "speaker.hutong_weaver", "text": "dialogue.hutong_weaver.work"},
+      "calm": {"speaker": "speaker.hutong_weaver", "text": "dialogue.hutong_weaver.calm"}
+    }
+  },
+  {
+    "id": "palace_courier",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "rush"}],
+    "nodes": {
+      "rush": {"speaker": "speaker.crab_courier", "text": "dialogue.palace_courier.rush"},
+      "calm": {"speaker": "speaker.crab_courier", "text": "dialogue.palace_courier.calm"}
+    }
+  },
+  {
+    "id": "market_watch",
+    "starts": [
+      {"if": [{"flag": "sea.treasury.stolen"}], "node": "alert"},
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"node": "patrol"}
+    ],
+    "nodes": {
+      "patrol": {"speaker": "speaker.crab_watch", "text": "dialogue.market_watch.patrol"},
+      "calm": {"speaker": "speaker.crab_watch", "text": "dialogue.market_watch.calm"},
+      "alert": {"speaker": "speaker.crab_watch", "text": "dialogue.market_watch.alert"}
+    }
+  },
+  {
+    "id": "throne_guard",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen"},
+      {"if": [{"flag": "sea.treasury.stolen"}], "node": "stolen"},
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"node": "stand"}
+    ],
+    "nodes": {
+      "stand": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.stand"},
+      "calm": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.calm"},
+      "gen": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.gen"},
+      "stolen": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.stolen"}
+    }
+  },
+  {
+    "id": "court_chancellor",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}], "node": "heir"},
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}], "node": "king"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.chancellor_gui",
+        "text": "dialogue.court_chancellor.hello",
+        "choices": [
+          {"text": "dialogue.court_chancellor.choice_factions", "next": "factions"},
+          {"text": "dialogue.court_chancellor.choice_wukong", "next": "wukong"},
+          {"text": "dialogue.court_chancellor.choice_leave"}
+        ]
+      },
+      "factions": {"speaker": "speaker.chancellor_gui", "text": "dialogue.court_chancellor.factions"},
+      "wukong": {"speaker": "speaker.chancellor_gui", "text": "dialogue.court_chancellor.wukong"},
+      "king": {"speaker": "speaker.chancellor_gui", "text": "dialogue.court_chancellor.king"},
+      "heir": {"speaker": "speaker.chancellor_gui", "text": "dialogue.court_chancellor.heir"},
+      "gen": {"speaker": "speaker.chancellor_gui", "text": "dialogue.court_chancellor.gen"}
+    }
+  },
+  {
+    "id": "tide_minister",
+    "starts": [
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"if": [{"flag": "sea.pillar.trench_n"}, {"flag": "sea.pillar.trench_s"}], "node": "ready"},
+      {"node": "trouble"}
+    ],
+    "nodes": {
+      "trouble": {"speaker": "speaker.minister_tides", "text": "dialogue.tide_minister.trouble"},
+      "ready": {"speaker": "speaker.minister_tides", "text": "dialogue.tide_minister.ready"},
+      "calm": {"speaker": "speaker.minister_tides", "text": "dialogue.tide_minister.calm"}
+    }
+  },
+  {
+    "id": "imperial_scribe",
+    "starts": [
+      {"if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}], "node": "seal"},
+      {"if": [{"flag": "sea.steadied"}], "node": "calm"},
+      {"node": "ledger"}
+    ],
+    "nodes": {
+      "ledger": {"speaker": "speaker.imperial_scribe", "text": "dialogue.imperial_scribe.ledger"},
+      "seal": {"speaker": "speaker.imperial_scribe", "text": "dialogue.imperial_scribe.seal"},
+      "calm": {"speaker": "speaker.imperial_scribe", "text": "dialogue.imperial_scribe.calm"}
+    }
+  },
+  {
+    "id": "court_chamberlain",
+    "starts": [
+      {"if": [{"flag": "sea.treasury.warden_gone"}], "node": "vault_done"},
+      {"node": "etiquette"}
+    ],
+    "nodes": {
+      "etiquette": {"speaker": "speaker.chamberlain", "text": "dialogue.court_chamberlain.etiquette"},
+      "vault_done": {"speaker": "speaker.chamberlain", "text": "dialogue.court_chamberlain.vault_done"}
+    }
+  },
+  {
+    "id": "lady_pearl",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "whisper"}],
+    "nodes": {
+      "whisper": {"speaker": "speaker.lady_pearl", "text": "dialogue.lady_pearl.whisper"},
+      "calm": {"speaker": "speaker.lady_pearl", "text": "dialogue.lady_pearl.calm"}
+    }
+  },
+  {
+    "id": "imperial_edict",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.imperial_edict.read"}}
+  },
+  {
+    "id": "innkeeper_su",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "welcome"}],
+    "nodes": {
+      "welcome": {
+        "speaker": "speaker.innkeeper_su",
+        "text": "dialogue.innkeeper_su.welcome",
+        "choices": [
+          {"text": "dialogue.innkeeper_su.choice_court", "next": "court"},
+          {"text": "dialogue.innkeeper_su.choice_market", "next": "market"},
+          {"text": "dialogue.innkeeper_su.choice_leave"}
+        ]
+      },
+      "court": {"speaker": "speaker.innkeeper_su", "text": "dialogue.innkeeper_su.court"},
+      "market": {"speaker": "speaker.innkeeper_su", "text": "dialogue.innkeeper_su.market"},
+      "calm": {"speaker": "speaker.innkeeper_su", "text": "dialogue.innkeeper_su.calm"}
+    }
+  },
+  {
+    "id": "offduty_guard",
+    "starts": [{"if": [{"flag": "sea.deserter.outcome"}], "node": "after"}, {"node": "gripe"}],
+    "nodes": {
+      "gripe": {"speaker": "speaker.palace_guard", "text": "dialogue.offduty_guard.gripe"},
+      "after": {"speaker": "speaker.palace_guard", "text": "dialogue.offduty_guard.after"}
+    }
+  },
+  {
+    "id": "caravan_broker",
+    "starts": [
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}], "node": "fair"},
+      {"node": "grim"}
+    ],
+    "nodes": {
+      "grim": {"speaker": "speaker.caravan_broker", "text": "dialogue.caravan_broker.grim"},
+      "fair": {"speaker": "speaker.caravan_broker", "text": "dialogue.caravan_broker.fair"}
+    }
+  },
+  {
+    "id": "coral_bard",
+    "starts": [{"node": "ballad"}],
+    "nodes": {
+      "ballad": {
+        "speaker": "speaker.coral_bard",
+        "text": "dialogue.coral_bard.ballad",
+        "choices": [
+          {"text": "dialogue.coral_bard.choice_verse", "next": "verse"},
+          {"text": "dialogue.coral_bard.choice_leave"}
+        ]
+      },
+      "verse": {"speaker": "speaker.coral_bard", "text": "dialogue.coral_bard.verse"}
+    }
+  },
+  {
+    "id": "archive_keeper",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.archivist_wen",
+        "text": "dialogue.archive_keeper.hello",
+        "choices": [
+          {"text": "dialogue.archive_keeper.choice_seas", "next": "seas"},
+          {"text": "dialogue.archive_keeper.choice_heaven", "next": "heaven"},
+          {"text": "dialogue.archive_keeper.choice_leave"}
+        ]
+      },
+      "seas": {"speaker": "speaker.archivist_wen", "text": "dialogue.archive_keeper.seas"},
+      "heaven": {"speaker": "speaker.archivist_wen", "text": "dialogue.archive_keeper.heaven"},
+      "calm": {"speaker": "speaker.archivist_wen", "text": "dialogue.archive_keeper.calm"}
+    }
+  },
+  {
+    "id": "archive_scribe",
+    "starts": [{"if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}], "node": "seal"}, {"node": "busy"}],
+    "nodes": {
+      "busy": {"speaker": "speaker.junior_scribe", "text": "dialogue.archive_scribe.busy"},
+      "seal": {"speaker": "speaker.junior_scribe", "text": "dialogue.archive_scribe.seal"}
+    }
+  },
+  {
+    "id": "archive_tides",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.archive_tides.read"}}
+  },
+  {
+    "id": "archive_wukong",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.archive_wukong.read"}}
+  },
+  {
+    "id": "archive_heaven",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.archive_heaven.read"}}
+  },
+  {
+    "id": "garrison_captain",
+    "starts": [
+      {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen"},
+      {"if": [{"flag": "sea.trench.ruins_cleared"}], "node": "cleared"},
+      {"node": "brief"}
+    ],
+    "nodes": {
+      "brief": {"speaker": "speaker.captain_feng", "text": "dialogue.garrison_captain.brief"},
+      "cleared": {"speaker": "speaker.captain_feng", "text": "dialogue.garrison_captain.cleared"},
+      "gen": {"speaker": "speaker.captain_feng", "text": "dialogue.garrison_captain.gen"}
+    }
+  },
+  {
+    "id": "crab_armourer",
+    "starts": [{"node": "talk"}],
+    "nodes": {"talk": {"speaker": "speaker.crab_armourer", "text": "dialogue.crab_armourer.talk"}}
+  },
+  {
+    "id": "crab_orderly",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "dispatch"}],
+    "nodes": {
+      "dispatch": {"speaker": "speaker.crab_orderly", "text": "dialogue.crab_orderly.dispatch"},
+      "calm": {"speaker": "speaker.crab_orderly", "text": "dialogue.crab_orderly.calm"}
+    }
+  },
+  {
+    "id": "garrison_board",
+    "starts": [{"node": "read"}],
+    "nodes": {"read": {"text": "dialogue.garrison_board.read"}}
+  }
+]

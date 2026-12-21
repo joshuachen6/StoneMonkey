@@ -38,6 +38,17 @@ inline int direction8(Vec2 f) {
 }
 inline Vec2 directionVector(int d) { return {std::sin(d * PI_F / 4), std::cos(d * PI_F / 4)}; }
 
+// Two opposite keys. While both are down the newer one wins, so rolling from one to the other never stops the player.
+struct KeyPair {
+    int dir = 0; bool less = false, more = false;
+    int update(bool l, bool m) {
+        if (l && m) { if (!less) dir = -1; else if (!more) dir = 1; }
+        else dir = (int)m - (int)l;
+        less = l; more = m;
+        return dir;
+    }
+};
+
 // The game's only source of randomness (splitmix64), so recorded fights replay identically.
 struct Rng {
     uint64_t state = 1;
