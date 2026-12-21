@@ -1,0 +1,42 @@
+{
+  "speed": 0.75,
+  "enter_radius": 28,
+  "places": [
+    {
+      "id": "flower_fruit_mountain",
+      "name": "place.flower_fruit_mountain",
+      "map": "flower_fruit_mountain",
+      "entry": "from_scroll",
+      "icon": "mountain",
+      "pos": [142, 236]
+    },
+    {"id": "stone_ferry", "name": "place.stone_ferry", "map": "stone_ferry", "entry": "from_scroll", "icon": "town", "pos": [470, 150]},
+    {
+      "id": "hermit_clearing",
+      "name": "place.hermit_clearing",
+      "map": "hermit_clearing",
+      "entry": "from_scroll",
+      "icon": "hermit",
+      "pos": [336, 292],
+      "reveal_radius": 44
+    }
+  ],
+  "areas": [
+    {
+      "id": "autumn_hills",
+      "name": "area.autumn_hills",
+      "rect": [300, 0, 340, 200],
+      "chance": 0.07,
+      "encounters": [{"map": "ambush_forest", "weight": 2}, {"map": "ambush_road", "weight": 1}]
+    },
+    {
+      "id": "old_road",
+      "name": "area.old_road",
+      "rect": [0, 0, 640, 360],
+      "chance": 0.05,
+      "encounters": [{"map": "ambush_road", "weight": 2}, {"map": "ambush_forest", "weight": 1}]
+    }
+  ],
+  "blocked": [[0, 290, 250, 70], [0, 0, 90, 360], [560, 230, 80, 130]],
+  "forced": [{"map": "ambush_road", "flag": "travel.first_ambush", "after": 210, "if": [{"stage": ["stolen_river", "dry_falls"]}]}]
+}

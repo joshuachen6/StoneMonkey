@@ -1,0 +1,76 @@
+[
+  {"id": "tide_pearl", "kind": "key", "icon": "peaks_stones_spirit_pearl", "max": 1, "name": "item.tide_pearl.name", "text": "item.tide_pearl.text"},
+  {
+    "id": "current_anchor",
+    "kind": "charm",
+    "icon": "weapons_meteor_hammer",
+    "current_resist": 0.5,
+    "name": "item.current_anchor.name",
+    "text": "item.current_anchor.text"
+  },
+  {
+    "id": "pearl_necklace",
+    "kind": "charm",
+    "icon": "peaks_artifacts_bone_prayer_beads",
+    "kill_spirit": 6,
+    "name": "item.pearl_necklace.name",
+    "text": "item.pearl_necklace.text"
+  },
+  {
+    "id": "bronze_whistle",
+    "kind": "charm",
+    "icon": "peaks_artifacts_bamboo_flute",
+    "dodge_saving": 0.3,
+    "name": "item.bronze_whistle.name",
+    "text": "item.bronze_whistle.text"
+  },
+  {
+    "id": "admirals_coat",
+    "kind": "armor",
+    "icon": "armour_general_armour",
+    "defense": 42,
+    "name": "item.admirals_coat.name",
+    "text": "item.admirals_coat.text"
+  },
+  {
+    "id": "coral_cloak",
+    "kind": "armor",
+    "icon": "armour_robe_jade",
+    "defense": 20,
+    "price": 110,
+    "name": "item.coral_cloak.name",
+    "text": "item.coral_cloak.text"
+  },
+  {
+    "id": "turtle_armor",
+    "kind": "armor",
+    "icon": "armour_leather_armour",
+    "defense": 36,
+    "price": 210,
+    "name": "item.turtle_armor.name",
+    "text": "item.turtle_armor.text"
+  },
+  {
+    "id": "reef_staff",
+    "kind": "weapon",
+    "icon": "weapons_trident_spear",
+    "multiplier": 1.5,
+    "price": 160,
+    "name": "item.reef_staff.name",
+    "text": "item.reef_staff.text"
+  },
+  {
+    "id": "cold_iron",
+    "kind": "ore",
+    "icon": "peaks_stones_star_iron_ore",
+    "max": 9,
+    "upgrade_ore": true,
+    "name": "item.cold_iron.name",
+    "text": "item.cold_iron.text"
+  },
+  {"id": "false_pearls", "kind": "key", "icon": "materials_money_pouch", "max": 1, "name": "item.false_pearls.name", "text": "item.false_pearls.text"},
+  {"id": "tax_ledger", "kind": "key", "icon": "manuals_book_stack", "max": 1, "name": "item.tax_ledger.name", "text": "item.tax_ledger.text"},
+  {"id": "muster_roll", "kind": "key", "icon": "manuals_scroll_open", "max": 1, "name": "item.muster_roll.name", "text": "item.muster_roll.text"},
+  {"id": "name_tag", "kind": "key", "icon": "peaks_manuals_wooden_tablet", "max": 1, "name": "item.name_tag.name", "text": "item.name_tag.text"},
+  {"id": "zhu_knife", "kind": "key", "icon": "weapons_dagger", "max": 1, "name": "item.zhu_knife.name", "text": "item.zhu_knife.text"}
+]

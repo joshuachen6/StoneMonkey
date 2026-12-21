@@ -1,0 +1,8 @@
+[
+  { "id": "player_light", "shape": { "type": "arc", "reach": 27, "degrees": 120 }, "windup": 8, "active": 5, "recovery": 14,
+    "stamina": 15, "damage": 10, "stagger": 10, "knockback": 2.2, "lunge": 1.2 },
+  { "id": "player_heavy", "anim": "special", "shape": { "type": "arc", "reach": 33, "degrees": 170 }, "windup": 20, "active": 6, "recovery": 26,
+    "stamina": 30, "damage": 25, "stagger": 28, "knockback": 4, "lunge": 2 },
+  { "id": "growing_staff", "anim": "special", "shape": { "type": "circle", "reach": 74 }, "windup": 14, "active": 10, "recovery": 24,
+    "stamina": 10, "spirit": 25, "damage": 24, "stagger": 40, "knockback": 6 }
+]

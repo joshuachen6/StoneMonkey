@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pearl_tax",
+    "name": "quest.pearl_tax.name",
+    "stages": [
+      {"id": "salt_water", "text": "quest.pearl_tax.salt_water", "next": ["tide_pearl"]},
+      {"id": "tide_pearl", "text": "quest.pearl_tax.tide_pearl", "next": ["heard_tax", "ledger_found", "settled"]},
+      {"id": "heard_tax", "text": "quest.pearl_tax.heard_tax", "next": ["ledger_found", "settled"]},
+      {"id": "ledger_found", "text": "quest.pearl_tax.ledger_found", "next": ["settled"]},
+      {"id": "settled", "text": "quest.pearl_tax.settled", "next": ["complete"]},
+      {"id": "complete", "text": "quest.pearl_tax.complete", "end": true}
+    ],
+    "on": [
+      {"event": "item_gained", "id": "tax_ledger", "effects": [{"flag": ["sea.tax.doubled", 1]}, {"stage": ["pearl_tax", "ledger_found"]}]},
+      {"event": "group_cleared", "id": "tax_guards", "effects": [{"flag": ["sea.tax.toll", 1]}]},
+      {
+        "event": "group_cleared",
+        "id": "collector",
+        "if": [{"flag": "sea.tax.outcome", "op": "==", "value": 0}],
+        "effects": [{"flag": ["sea.tax.outcome", 1]}, {"reputation": ["dragon", -15]}, {"stage": ["pearl_tax", "settled"]}]
+      },
+      {
+        "event": "enemy_killed",
+        "id": "ghost_admiral",
+        "if": [{"flag": "sea.fleet.outcome", "op": "==", "value": 0}, {"flag": "sea.fleet.roll_read", "op": "==", "value": 0}],
+        "effects": [{"flag": ["sea.fleet.outcome", 1]}, {"item": ["admirals_coat", 1]}, {"message": "quest.pearl_tax.on4.message"}]
+      },
+      {
+        "event": "enemy_killed",
+        "id": "ghost_admiral",
+        "if": [{"flag": "sea.fleet.outcome", "op": "==", "value": 0}, {"flag": "sea.fleet.roll_read"}],
+        "effects": [{"flag": ["sea.fleet.outcome", 2]}, {"item": ["admirals_coat", 1]}, {"message": "quest.pearl_tax.on5.message"}]
+      }
+    ]
+  },
+  {
+    "id": "word_to_shore",
+    "name": "quest.word_to_shore.name",
+    "stages": [
+      {"id": "carry_tag", "text": "quest.word_to_shore.carry_tag", "next": ["carry_answer"]},
+      {"id": "carry_answer", "text": "quest.word_to_shore.carry_answer", "next": ["complete"]},
+      {"id": "complete", "text": "quest.word_to_shore.complete", "end": true}
+    ]
+  },
+  {
+    "id": "one_secret",
+    "name": "quest.one_secret.name",
+    "stages": [{"id": "hungry", "text": "quest.one_secret.hungry", "next": ["complete"]}, {"id": "complete", "text": "quest.one_secret.complete", "end": true}]
+  }
+]

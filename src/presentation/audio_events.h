@@ -1,0 +1,45 @@
+// Decides which sounds and which music go with what happens in the game.
+#pragma once
+#include "resources.h"
+
+class AudioDirector {
+public:
+    explicit AudioDirector(Resources& r) : res_(r) {}
+    void onEvent(const sm::Game& g, const sm::Event& e) {
+        float pitch = .94f + GetRandomValue(0, 12) / 100.f;
+        // far away noises are quieter, and silent off screen
+        auto near = [&] { float d = sm::dist(e.pos, g.player().pos); return std::clamp(1.4f - d / 260, 0.f, 1.f); };
+        const std::string& t = e.type;
+        if (t == "swing") res_.play(e.id == "player_heavy" ? "swing_heavy" : e.id == "growing_staff" ? "staff" : "swing", 1, pitch);
+        else if (t == "enemy_hit") res_.play(e.value > 18 ? "hit_heavy" : "hit", 1, pitch);
+        else if (t == "blocked") res_.play("block", 1, pitch);
+        else if (t == "staggered") res_.play("stagger");
+        else if (t == "enemy_windup") res_.play(e.value > 0 ? "warning_big" : "warning", near(), e.value > 0 ? 1 : pitch);
+        else if (t == "enemy_swing") res_.play(g.content().attacks.at(e.id).anim == "attack_slam" || g.content().attacks.at(e.id).shape == sm::AttackDef::Circle ? "slam" : "swing", near(), pitch * .85f);
+        else if (t == "emerged") res_.play("splash", near(), 1.4f);
+        else if (t == "fired") res_.play(g.content().attacks.at(e.id).projectileSprite == "water" ? "splash" : "throw", near(), pitch);
+        else if (t == "player_hit") res_.play("hurt", 1, pitch);
+        else if (t == "phase_changed") { res_.play("splash", 1, .6f); res_.play("warning_big", 1, .8f); }
+        else if (t == "vault") res_.play("staff");
+        else if (t == "no_stamina" || t == "denied") res_.play("denied", .7f);
+        else if (t == "pearls_gained") res_.play("coin", 1, pitch);
+        else {
+            static const std::map<std::string, const char*> same{{"dodge", "dodge"}, {"eat", "eat"}, {"healed", "heal"}, {"enemy_killed", "enemy_die"}, {"item_gained", "pickup"}, {"level_up", "level_up"}, {"quest_stage", "quest"},
+                {"rested", "shrine"}, {"ambush", "ambush"}, {"fight_started", "ambush"}, {"scroll_opened", "travel"}, {"power_gained", "staff"}, {"player_died", "death"}, {"landed", "slam"}, {"chest_opened", "select"},
+                {"place_found", "quest"}, {"moved", "splash"}, {"tide_turned", "tide"}, {"travelled", "splash"}, {"bought", "coin"}, {"upgraded", "block"}, {"equipped", "select"}};
+            auto it = same.find(t);
+            if (it != same.end()) res_.play(it->second);
+        }
+    }
+    void update(const sm::Game& g) {
+        if (g.has(sm::Mode::Exploring) && g.inCombat()) calm_ = 5; else calm_ -= GetFrameTime();
+        if (!g.has(sm::Mode::Exploring) && !g.has(sm::Mode::Scroll)) res_.music("mountain");
+        else if (g.has(sm::Mode::Scroll)) { res_.music("travel"); calm_ = 0; }
+        else if (g.boss()) res_.music("boss");
+        else if (calm_ > 0 && calm_ < 5.1f) res_.music("battle");
+        else res_.music(g.map().music == "battle" ? "travel" : g.map().music);
+    }
+private:
+    Resources& res_;
+    float calm_ = 0;
+};

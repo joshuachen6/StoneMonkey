@@ -1,0 +1,130 @@
+[
+  {
+    "id": "sailor_shen",
+    "starts": [
+      {"if": [{"stage": ["word_to_shore", "carry_answer"]}], "node": "answer"},
+      {"if": [{"stage": ["word_to_shore", "carry_tag"]}], "node": "waiting"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.hello", "next": "story"},
+      "story": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.story", "next": "ask"},
+      "ask": {
+        "speaker": "speaker.sailor_shen",
+        "text": "dialogue.sailor_shen.ask",
+        "choices": [
+          {
+            "text": "dialogue.sailor_shen.ask.choice1",
+            "effects": [{"item": ["name_tag", 1]}, {"stage": ["word_to_shore", "carry_tag"]}],
+            "next": "thanks"
+          },
+          {"text": "dialogue.sailor_shen.ask.choice2"}
+        ]
+      },
+      "thanks": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.thanks"},
+      "waiting": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.waiting"},
+      "answer": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.answer", "next": "rest"},
+      "rest": {
+        "speaker": "speaker.sailor_shen",
+        "text": "dialogue.sailor_shen.rest",
+        "effects": [{"item": ["bronze_whistle", 1]}, {"essence": 200}, {"flag": ["sea.shen.rest", 1]}, {"stage": ["word_to_shore", "complete"]}],
+        "next": "gone"
+      },
+      "gone": {"text": "dialogue.sailor_shen.gone"}
+    }
+  },
+  {
+    "id": "ghost_admiral",
+    "starts": [{"if": [{"flag": "sea.fleet.roll_read"}], "node": "alone"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.ghost_admiral", "text": "dialogue.ghost_admiral.hello", "next": "orders"},
+      "orders": {
+        "speaker": "speaker.ghost_admiral",
+        "text": "dialogue.ghost_admiral.orders",
+        "choices": [
+          {
+            "text": "dialogue.ghost_admiral.orders.choice1",
+            "if": [{"item": "muster_roll"}],
+            "effects": [{"flag": ["sea.fleet.roll_read", 1]}],
+            "next": "roll"
+          },
+          {"text": "dialogue.ghost_admiral.orders.choice2", "effects": [{"fight": "deck_crew"}, {"fight": "ghost_admiral"}]}
+        ]
+      },
+      "roll": {"text": "dialogue.ghost_admiral.roll", "next": "alone"},
+      "alone": {
+        "speaker": "speaker.ghost_admiral",
+        "text": "dialogue.ghost_admiral.alone",
+        "choices": [
+          {
+            "text": "dialogue.ghost_admiral.alone.choice1",
+            "if": [{"flag": "sea.fleet.knows_name"}],
+            "locked": "dialogue.ghost_admiral.alone.locked1",
+            "next": "order"
+          },
+          {"text": "dialogue.ghost_admiral.alone.choice2", "effects": [{"fight": "ghost_admiral"}]}
+        ]
+      },
+      "order": {
+        "speaker": "speaker.ghost_admiral",
+        "text": "dialogue.ghost_admiral.order",
+        "effects": [{"flag": ["sea.fleet.outcome", 3]}, {"essence": 700}, {"pearls": 100}, {"item": ["admirals_coat", 1]}],
+        "next": "salute"
+      },
+      "salute": {"text": "dialogue.ghost_admiral.salute"}
+    }
+  },
+  {
+    "id": "muster_roll",
+    "starts": [{"if": [{"item": "muster_roll"}], "node": "bare"}, {"if": [{"flag": "sea.fleet.roll_read"}], "node": "bare"}, {"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.muster_roll.look",
+        "choices": [{"text": "dialogue.muster_roll.look.choice1", "effects": [{"item": ["muster_roll", 1]}]}, {"text": "dialogue.muster_roll.look.choice2"}]
+      },
+      "bare": {"text": "dialogue.muster_roll.bare"}
+    }
+  },
+  {
+    "id": "tax_boat",
+    "starts": [{"if": [{"flag": "sea.tax.zhu_word"}], "node": "plain"}, {"if": [{"item": "zhu_knife"}], "node": "plain"}, {"node": "knife"}],
+    "nodes": {
+      "knife": {
+        "text": "dialogue.tax_boat.knife",
+        "choices": [{"text": "dialogue.tax_boat.knife.choice1", "effects": [{"item": ["zhu_knife", 1]}]}, {"text": "dialogue.tax_boat.knife.choice2"}]
+      },
+      "plain": {"text": "dialogue.tax_boat.plain"}
+    }
+  },
+  {
+    "id": "pillar_fleet",
+    "starts": [
+      {"if": [{"flag": "sea.pillar.fleet"}], "node": "done"},
+      {"if": [{"flag": "sea.fleet.outcome", "op": "==", "value": 0}], "node": "held"},
+      {"node": "still"}
+    ],
+    "nodes": {
+      "held": {"text": "dialogue.pillar_fleet.held"},
+      "still": {
+        "text": "dialogue.pillar_fleet.still",
+        "choices": [
+          {
+            "text": "dialogue.pillar_fleet.still.choice1",
+            "if": [{"power": "growing_staff"}],
+            "locked": "dialogue.pillar_fleet.still.locked1",
+            "effects": [{"flag": ["sea.pillar.fleet", 1]}],
+            "next": "turn"
+          },
+          {"text": "dialogue.pillar_fleet.still.choice2"}
+        ]
+      },
+      "turn": {"text": "dialogue.pillar_fleet.turn"},
+      "done": {"text": "dialogue.pillar_fleet.done"}
+    }
+  },
+  {
+    "id": "to_deep_sea",
+    "starts": [{"node": "edge"}],
+    "nodes": {"edge": {"text": "dialogue.to_deep_sea.edge", "next": "soon"}, "soon": {"text": "dialogue.to_deep_sea.soon"}}
+  }
+]

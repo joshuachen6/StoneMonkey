@@ -1,0 +1,95 @@
+[
+  {
+    "id": "prologue",
+    "starts": [{"node": "egg"}],
+    "nodes": {
+      "egg": {"text": "dialogue.prologue.egg", "next": "born"},
+      "born": {"text": "dialogue.prologue.born", "next": "quiet"},
+      "quiet": {"text": "dialogue.prologue.quiet", "next": ""}
+    }
+  },
+  {
+    "id": "old_ape",
+    "starts": [
+      {"if": [{"stage": ["stolen_river", "complete"]}, {"stage": ["pearl_tax", "tide_pearl"], "op": "<"}], "node": "cave"},
+      {"if": [{"stage": ["stolen_river", "complete"]}], "node": "after"},
+      {"if": [{"stage": ["stolen_river", "mountain_safe"]}], "node": "safe"},
+      {"if": [{"stage": ["stolen_river", "raid"]}], "node": "raid"},
+      {"if": [{"stage": ["stolen_river", "river_freed"]}], "node": "freed"},
+      {"if": [{"flag": "mountain.met_old_ape"}], "node": "again"},
+      {"if": [{"flag": "river.met_elder"}], "node": "late"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.hello", "next": "falls"},
+      "falls": {
+        "speaker": "speaker.old_ape",
+        "text": "dialogue.old_ape.falls",
+        "choices": [{"text": "dialogue.old_ape.falls.choice1", "next": "why"}, {"text": "dialogue.old_ape.falls.choice2", "next": "stick"}]
+      },
+      "why": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.why", "next": "ask"},
+      "stick": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.stick", "next": "ask"},
+      "ask": {
+        "speaker": "speaker.old_ape",
+        "text": "dialogue.old_ape.ask",
+        "effects": [{"flag": ["mountain.met_old_ape", 1]}, {"stage": ["stolen_river", "dry_falls"]}, {"flag": ["place.stone_ferry", 1]}],
+        "next": ""
+      },
+      "again": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.again", "next": ""},
+      "freed": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.freed", "effects": [{"stage": ["stolen_river", "raid"]}], "next": ""},
+      "raid": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.raid", "next": ""},
+      "safe": {
+        "speaker": "speaker.old_ape",
+        "text": "dialogue.old_ape.safe",
+        "choices": [
+          {"text": "dialogue.old_ape.safe.choice1", "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 1}], "next": "end_fight"},
+          {"text": "dialogue.old_ape.safe.choice2", "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 2}], "next": "end_talk"},
+          {"text": "dialogue.old_ape.safe.choice3", "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}], "next": "end_trick"},
+          {"text": "dialogue.old_ape.safe.choice4", "next": "end_plain"}
+        ]
+      },
+      "end_fight": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.end_fight", "next": "pillar"},
+      "end_talk": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.end_talk", "next": "pillar"},
+      "end_trick": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.end_trick", "next": "pillar"},
+      "end_plain": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.end_plain", "next": "pillar"},
+      "late": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.late", "effects": [{"flag": ["mountain.met_old_ape", 1]}], "next": ""},
+      "pillar": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.pillar", "next": "sister"},
+      "sister": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.sister", "next": "close"},
+      "close": {
+        "text": "dialogue.old_ape.close",
+        "effects": [{"stage": ["stolen_river", "complete"]}, {"essence": 200}, {"stage": ["pearl_tax", "salt_water"]}],
+        "next": "end"
+      },
+      "end": {"text": "dialogue.old_ape.end", "next": ""},
+      "after": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.after", "next": ""},
+      "cave": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.cave", "effects": [{"stage": ["pearl_tax", "salt_water"]}], "next": ""}
+    }
+  },
+  {
+    "id": "scout_monkey",
+    "starts": [{"if": [{"flag": "river.catfish.outcome"}], "node": "happy"}, {"node": "tips"}],
+    "nodes": {
+      "tips": {"speaker": "speaker.scout", "text": "dialogue.scout_monkey.tips", "next": "more"},
+      "more": {"speaker": "speaker.scout", "text": "dialogue.scout_monkey.more", "next": ""},
+      "happy": {"speaker": "speaker.scout", "text": "dialogue.scout_monkey.happy", "next": ""}
+    }
+  },
+  {
+    "id": "young_monkey",
+    "starts": [{"if": [{"flag": "river.catfish.outcome"}], "node": "wet"}, {"node": "thirsty"}],
+    "nodes": {
+      "thirsty": {"speaker": "speaker.young_monkey", "text": "dialogue.young_monkey.thirsty", "next": ""},
+      "wet": {"speaker": "speaker.young_monkey", "text": "dialogue.young_monkey.wet", "next": ""}
+    }
+  },
+  {"id": "stone_egg", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.stone_egg.look", "next": ""}}},
+  {"id": "south_path_sign", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.south_path_sign.read", "next": ""}}},
+  {
+    "id": "catfish_ally",
+    "starts": [{"if": [{"stage": ["stolen_river", "raid"]}], "node": "guard"}, {"node": "calm"}],
+    "nodes": {
+      "guard": {"speaker": "speaker.old_whisker", "text": "dialogue.catfish_ally.guard", "next": ""},
+      "calm": {"speaker": "speaker.old_whisker", "text": "dialogue.catfish_ally.calm", "next": ""}
+    }
+  }
+]

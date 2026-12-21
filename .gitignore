@@ -1,0 +1,6 @@
+build*/
+assets/
+Jianghu_*.zip
+docs/locations/maps/
+__pycache__/
+docs/locations/new_locations.zip

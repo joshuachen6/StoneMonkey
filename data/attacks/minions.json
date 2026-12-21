@@ -1,0 +1,8 @@
+[
+  { "id": "tiger_lunge", "shape": { "type": "arc", "reach": 18, "degrees": 110 }, "windup": 30, "active": 10, "recovery": 42,
+    "damage": 14, "knockback": 3, "cooldown": 80, "range": [0, 54], "lunge": 3 },
+  { "id": "spear_throw", "shape": { "type": "projectile", "reach": 220, "speed": 3.4, "sprite": "arrow" }, "windup": 40, "active": 4, "recovery": 40,
+    "damage": 12, "knockback": 2, "cooldown": 110, "range": [30, 190] },
+  { "id": "shield_shove", "shape": { "type": "arc", "reach": 27, "degrees": 70 }, "windup": 34, "active": 6, "recovery": 46,
+    "damage": 16, "knockback": 5, "cooldown": 90, "range": [0, 32], "lunge": 1.4 }
+]

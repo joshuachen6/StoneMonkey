@@ -1,0 +1,25 @@
+[
+  {
+    "id": "pearl_merchant",
+    "name": "shop.pearl_merchant.name",
+    "faction": "towns",
+    "max_upgrade": 3,
+    "stock": [
+      {"item": "peach"},
+      {"item": "offering_basket", "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 0}, {"item": "offering_basket", "op": "<"}]},
+      {"item": "iron_staff"},
+      {"item": "travel_cloak"},
+      {"item": "prayer_beads"},
+      {"item": "scale_armor", "if": [{"level": 4}]},
+      {"item": "red_beads", "if": [{"level": 3}]}
+    ]
+  },
+  {
+    "id": "reef_shop",
+    "name": "shop.reef_shop.name",
+    "max_upgrade": 3,
+    "discount": 0.1,
+    "discount_if": [{"flag": "sea.tax.outcome"}],
+    "stock": [{"item": "peach", "price": 14}, {"item": "coral_cloak"}, {"item": "reef_staff"}, {"item": "turtle_armor"}]
+  }
+]

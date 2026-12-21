@@ -1,0 +1,210 @@
+[
+  {
+    "id": "tax_gate",
+    "starts": [{"node": "toll"}],
+    "nodes": {
+      "toll": {
+        "speaker": "speaker.crab_soldier",
+        "text": "dialogue.tax_gate.toll",
+        "choices": [
+          {
+            "text": "dialogue.tax_gate.toll.choice1",
+            "if": [{"pearls": 20}],
+            "locked": "dialogue.tax_gate.toll.locked1",
+            "effects": [{"pearls": -20}, {"flag": ["sea.tax.toll", 1]}],
+            "next": "paid"
+          },
+          {"text": "dialogue.tax_gate.toll.choice2", "effects": [{"fight": "tax_guards"}]},
+          {"text": "dialogue.tax_gate.toll.choice3"}
+        ]
+      },
+      "paid": {"speaker": "speaker.crab_soldier", "text": "dialogue.tax_gate.paid"}
+    }
+  },
+  {
+    "id": "auntie_gui",
+    "starts": [
+      {"if": [{"stage": ["pearl_tax", "complete"]}, {"flag": "sea.tax.outcome", "op": "==", "value": 1}], "node": "later_fight"},
+      {"if": [{"stage": ["pearl_tax", "complete"]}, {"flag": "sea.tax.outcome", "op": "==", "value": 2}], "node": "later_talk"},
+      {"if": [{"stage": ["pearl_tax", "complete"]}], "node": "later_trick"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 1}], "node": "thanks_fight"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}], "node": "thanks_talk"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 3}], "node": "thanks_trick"},
+      {"if": [{"flag": "sea.gui.met"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.auntie_gui", "text": "dialogue.auntie_gui.hello", "effects": [{"flag": ["sea.gui.met", 1]}], "next": "tax"},
+      "tax": {
+        "speaker": "speaker.auntie_gui",
+        "text": "dialogue.auntie_gui.tax",
+        "effects": [{"stage": ["pearl_tax", "heard_tax"]}],
+        "choices": [
+          {"text": "dialogue.auntie_gui.tax.choice1", "next": "double"},
+          {"text": "dialogue.auntie_gui.tax.choice2", "next": "firm"},
+          {"text": "dialogue.auntie_gui.tax.choice3"}
+        ]
+      },
+      "double": {"speaker": "speaker.auntie_gui", "text": "dialogue.auntie_gui.double"},
+      "firm": {"speaker": "speaker.auntie_gui", "text": "dialogue.auntie_gui.firm"},
+      "again": {"speaker": "speaker.auntie_gui", "text": "dialogue.auntie_gui.again"},
+      "thanks_fight": {
+        "speaker": "speaker.auntie_gui",
+        "text": "dialogue.auntie_gui.thanks_fight",
+        "effects": [{"essence": 400}, {"item": ["pearl_necklace", 1]}, {"stage": ["pearl_tax", "complete"]}]
+      },
+      "thanks_talk": {
+        "speaker": "speaker.auntie_gui",
+        "text": "dialogue.auntie_gui.thanks_talk",
+        "effects": [{"essence": 400}, {"item": ["pearl_necklace", 1]}, {"stage": ["pearl_tax", "complete"]}]
+      },
+      "thanks_trick": {
+        "speaker": "speaker.auntie_gui",
+        "text": "dialogue.auntie_gui.thanks_trick",
+        "effects": [{"essence": 400}, {"item": ["pearl_necklace", 1]}, {"stage": ["pearl_tax", "complete"]}]
+      },
+      "later_fight": {"speaker": "speaker.auntie_gui", "text": "dialogue.auntie_gui.later_fight"},
+      "later_talk": {"speaker": "speaker.auntie_gui", "text": "dialogue.auntie_gui.later_talk"},
+      "later_trick": {"speaker": "speaker.auntie_gui", "text": "dialogue.auntie_gui.later_trick"}
+    }
+  },
+  {
+    "id": "collector_xie",
+    "starts": [{"if": [{"flag": "sea.tax.met_xie"}], "node": "again"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.collector_xie", "text": "dialogue.collector_xie.hello", "effects": [{"flag": ["sea.tax.met_xie", 1]}], "next": "again"},
+      "again": {
+        "speaker": "speaker.collector_xie",
+        "text": "dialogue.collector_xie.again",
+        "choices": [
+          {"text": "dialogue.collector_xie.again.choice1", "if": [{"item": "tax_ledger"}], "next": "ledger"},
+          {"text": "dialogue.collector_xie.again.choice2", "next": "sent"},
+          {"text": "dialogue.collector_xie.again.choice3", "next": "threat"},
+          {"text": "dialogue.collector_xie.again.choice4"}
+        ]
+      },
+      "sent": {"speaker": "speaker.collector_xie", "text": "dialogue.collector_xie.sent", "next": "again"},
+      "threat": {
+        "speaker": "speaker.collector_xie",
+        "text": "dialogue.collector_xie.threat",
+        "choices": [
+          {"text": "dialogue.collector_xie.threat.choice1", "effects": [{"fight": "collector"}]},
+          {"text": "dialogue.collector_xie.threat.choice2", "next": "again"}
+        ]
+      },
+      "ledger": {
+        "speaker": "speaker.collector_xie",
+        "text": "dialogue.collector_xie.ledger",
+        "choices": [
+          {
+            "text": "dialogue.collector_xie.ledger.choice1",
+            "if": [{"stat": "spirit", "value": 4}],
+            "locked": "dialogue.collector_xie.ledger.locked1",
+            "next": "brave"
+          },
+          {
+            "text": "dialogue.collector_xie.ledger.choice2",
+            "if": [{"reputation": "dragon", "value": 0}],
+            "locked": "dialogue.collector_xie.ledger.locked2",
+            "next": "brave"
+          },
+          {
+            "text": "dialogue.collector_xie.ledger.choice3",
+            "if": [{"flag": "sea.tax.zhu_word"}],
+            "locked": "dialogue.collector_xie.ledger.locked3",
+            "next": "brave"
+          },
+          {"text": "dialogue.collector_xie.ledger.choice4", "effects": [{"item": ["tax_ledger", -1]}], "next": "burnt"},
+          {"text": "dialogue.collector_xie.ledger.choice5", "next": "again"}
+        ]
+      },
+      "brave": {
+        "speaker": "speaker.collector_xie",
+        "text": "dialogue.collector_xie.brave",
+        "effects": [{"item": ["tax_ledger", -1]}, {"flag": ["sea.tax.outcome", 2]}, {"reputation": ["dragon", 10]}, {"stage": ["pearl_tax", "settled"]}]
+      },
+      "burnt": {"speaker": "speaker.collector_xie", "text": "dialogue.collector_xie.burnt"}
+    }
+  },
+  {
+    "id": "tax_chest",
+    "starts": [{"if": [{"flag": "sea.tax.outcome"}], "node": "empty"}, {"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.tax_chest.look",
+        "choices": [
+          {
+            "text": "dialogue.tax_chest.look.choice1",
+            "if": [{"item": "false_pearls"}],
+            "effects": [{"item": ["false_pearls", -1]}, {"flag": ["sea.tax.outcome", 3]}, {"stage": ["pearl_tax", "settled"]}],
+            "next": "trick"
+          },
+          {"text": "dialogue.tax_chest.look.choice2"}
+        ]
+      },
+      "trick": {"text": "dialogue.tax_chest.trick"},
+      "empty": {"text": "dialogue.tax_chest.empty"}
+    }
+  },
+  {
+    "id": "diver_zhu",
+    "starts": [
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 1}], "node": "after_fight"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 2}], "node": "after_talk"},
+      {"if": [{"flag": "sea.tax.outcome", "op": "==", "value": 3}], "node": "after_trick"},
+      {"if": [{"item": "zhu_knife"}], "node": "knife"},
+      {"if": [{"flag": "sea.tax.zhu_word"}], "node": "word"},
+      {"if": [{"flag": "sea.zhu.met"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.diver_zhu", "text": "dialogue.diver_zhu.hello", "effects": [{"flag": ["sea.zhu.met", 1]}], "next": "ask"},
+      "ask": {
+        "speaker": "speaker.diver_zhu",
+        "text": "dialogue.diver_zhu.ask",
+        "choices": [{"text": "dialogue.diver_zhu.ask.choice1", "next": "tunnel"}, {"text": "dialogue.diver_zhu.ask.choice2"}]
+      },
+      "again": {
+        "speaker": "speaker.diver_zhu",
+        "text": "dialogue.diver_zhu.again",
+        "choices": [{"text": "dialogue.diver_zhu.again.choice1", "next": "tunnel"}, {"text": "dialogue.diver_zhu.again.choice2"}]
+      },
+      "tunnel": {"speaker": "speaker.diver_zhu", "text": "dialogue.diver_zhu.tunnel", "effects": [{"flag": ["sea.keel_tunnel", 1]}]},
+      "knife": {
+        "speaker": "speaker.diver_zhu",
+        "text": "dialogue.diver_zhu.knife",
+        "effects": [{"item": ["zhu_knife", -1]}, {"flag": ["sea.tax.zhu_word", 1]}, {"essence": 100}]
+      },
+      "word": {"speaker": "speaker.diver_zhu", "text": "dialogue.diver_zhu.word"},
+      "after_fight": {"speaker": "speaker.diver_zhu", "text": "dialogue.diver_zhu.after_fight"},
+      "after_talk": {"speaker": "speaker.diver_zhu", "text": "dialogue.diver_zhu.after_talk"},
+      "after_trick": {"speaker": "speaker.diver_zhu", "text": "dialogue.diver_zhu.after_trick"}
+    }
+  },
+  {
+    "id": "merchant_ke",
+    "starts": [{"if": [{"flag": "sea.tax.outcome"}], "node": "after"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.ke",
+        "text": "dialogue.merchant_ke.hello",
+        "choices": [{"text": "dialogue.merchant_ke.hello.choice1", "effects": [{"shop": "reef_shop"}]}, {"text": "dialogue.merchant_ke.hello.choice2"}]
+      },
+      "after": {
+        "speaker": "speaker.ke",
+        "text": "dialogue.merchant_ke.after",
+        "choices": [{"text": "dialogue.merchant_ke.after.choice1", "effects": [{"shop": "reef_shop"}]}, {"text": "dialogue.merchant_ke.after.choice2"}]
+      }
+    }
+  },
+  {"id": "keel_door", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.keel_door.look"}}},
+  {"id": "xie_soldier", "starts": [{"node": "talk"}], "nodes": {"talk": {"speaker": "speaker.crab_soldier", "text": "dialogue.xie_soldier.talk"}}},
+  {
+    "id": "village_turtle",
+    "starts": [{"if": [{"flag": "sea.tax.outcome"}], "node": "after"}, {"node": "before"}],
+    "nodes": {
+      "before": {"speaker": "speaker.pearl_diver", "text": "dialogue.village_turtle.before"},
+      "after": {"speaker": "speaker.pearl_diver", "text": "dialogue.village_turtle.after"}
+    }
+  }
+]

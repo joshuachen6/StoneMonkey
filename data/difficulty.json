@@ -1,0 +1,5 @@
+[
+ {"id": "easy", "name": "difficulty.easy.name", "text": "difficulty.easy.text", "damage_taken": 0.5, "enemy_rest": 1.4, "attackers": 1},
+ {"id": "normal", "name": "difficulty.normal.name", "text": "difficulty.normal.text", "damage_taken": 1, "enemy_rest": 1, "attackers": 2},
+ {"id": "hard", "name": "difficulty.hard.name", "text": "difficulty.hard.text", "damage_taken": 1.5, "enemy_rest": 0.7, "attackers": 3}
+]

@@ -1,0 +1,714 @@
+#include "ui.h"
+#include <cmath>
+#include <sstream>
+
+using namespace sm;
+
+static std::string replaceAll(std::string s, const std::string& a, const std::string& b) { for (size_t p = 0; (p = s.find(a, p)) != std::string::npos; p += b.size()) s.replace(p, a.size(), b); return s; }
+static std::string num(float v) { return std::to_string((int)std::lround(v)); }
+
+// ---------------------------------------------------------------- parts
+
+void Ui::panel(Rectangle r, Skin skin) {
+    const char* names[] = {"ui/window_parchment_9s", "ui/window_dark_9s", "ui/dialog_box", "ui/dialog_box_dark"};
+    int m = skin < Box ? 20 : 7;
+    auto& t = res_.tex(names[skin]);
+    NPatchInfo n{{0, 0, (float)t.width, (float)t.height}, m, m, m, m, NPATCH_NINE_PATCH};
+    DrawTextureNPatch(t, n, r, {0, 0}, 0, WHITE);
+}
+
+float Ui::width(const std::string& s, bool sm) const { return MeasureTextEx(sm ? res_.small : res_.body, s.c_str(), sm ? SMALL_SIZE : BODY_SIZE, 0).x; }
+
+void Ui::text(const std::string& s, float x, float y, Color c, bool sm, int align) {
+    if (align) x -= width(s, sm) * (align == 1 ? .5f : 1);
+    DrawTextEx(sm ? res_.small : res_.body, s.c_str(), {std::round(x), std::round(y) - 2}, sm ? SMALL_SIZE : BODY_SIZE, 0, c);
+}
+void Ui::outlined(const std::string& s, float x, float y, Color c, bool sm, int align) {
+    Color k = Fade(pal::ink, c.a / 255.f);
+    for (auto [dx, dy] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}}) text(s, x + dx, y + dy, k, sm, align);
+    text(s, x, y, c, sm, align);
+}
+
+std::vector<std::string> Ui::wrap(const std::string& s, float w, bool sm) const {
+    std::vector<std::string> out;
+    std::istringstream in(s);
+    std::string word, line;
+    while (in >> word) {
+        std::string next = line.empty() ? word : line + " " + word;
+        if (width(next, sm) > w && !line.empty()) { out.push_back(line); line = word; } else line = next;
+    }
+    if (!line.empty()) out.push_back(line);
+    return out;
+}
+
+float Ui::paragraph(const std::string& s, float x, float y, float w, Color c, bool sm, int maxChars) {
+    float step = sm ? 12 : 15;
+    for (auto& l : wrap(s, w, sm)) {
+        if (maxChars == 0) break;
+        std::string part = maxChars < 0 ? l : l.substr(0, maxChars);
+        text(part, x, y, c, sm);
+        if (maxChars > 0) maxChars = std::max(0, maxChars - (int)l.size() - 1);
+        y += step;
+    }
+    return y;
+}
+
+void Ui::bar(float x, float y, float w, float h, float v, float max, Color c, Color shade) {
+    DrawRectangleRounded({x - 2, y - 2, w + 4, h + 4}, .5f, 4, pal::ink);
+    DrawRectangleLinesEx({x - 1, y - 1, w + 2, h + 2}, 1, pal::brown);
+    DrawRectangleRec({x, y, w, h}, pal::ink2);
+    float k = max > 0 ? std::clamp(v / max, 0.f, 1.f) : 0;
+    DrawRectangleRec({x, y, std::round(w * k), h}, shade);
+    DrawRectangleRec({x, y, std::round(w * k), std::max(1.f, h - 2)}, c);
+}
+
+void Ui::icon(const std::string& name, float x, float y, float scale) { DrawTextureEx(res_.tex("icons/" + name), {std::round(x), std::round(y)}, 0, scale, WHITE); }
+
+int Ui::list(const std::string& id, Rectangle r, const std::vector<Row>& rows, bool light, float rh) {
+    int& at = cursors_[id];
+    int n = (int)rows.size(), chosen = -1;
+    if (!n) return -1;
+    at = std::clamp(at, 0, n - 1);
+    auto& nav = controls_.nav;
+    int before = at;
+    if (nav.down) at = (at + 1) % n;
+    if (nav.up) at = (at + n - 1) % n;
+    int fit = std::max(1, (int)(r.height / rh)), first = std::clamp(at - fit / 2, 0, std::max(0, n - fit));
+    for (int i = first; i < std::min(n, first + fit); i++) {
+        Rectangle row{r.x, r.y + (i - first) * rh, r.width, rh};
+        bool over = CheckCollisionPointRec(nav.mouse, row);
+        if (over && nav.moved) at = i;
+        if (over && nav.click) { at = i; chosen = i; }
+        if (i == at) {
+            DrawRectangleRec({row.x, row.y, row.width, row.height - 1}, Fade(pal::red, light ? .55f : .2f));
+            DrawTexture(res_.tex("ui/select_arrow"), (int)row.x + 3 + (clock_ / 20 % 2), (int)(row.y + rh / 2 - 3), WHITE);
+        }
+        Color c = !rows[i].enabled ? (light ? pal::grey : Fade(pal::brown, .55f)) : light ? pal::paper : pal::ink;
+        float x = row.x + 12, ty = row.y + (rh - 13) / 2;
+        if (!rows[i].icon.empty()) { icon(rows[i].icon, x, row.y + (rh - 17) / 2); x += 20; }
+        text(rows[i].text, x, ty, c);
+        if (!rows[i].right.empty()) text(rows[i].right, row.x + row.width - 6, ty, rows[i].enabled ? rows[i].rightColour : c, false, 2);
+    }
+    if (n > fit) {
+        float h = r.height * fit / n;
+        DrawRectangleRec({r.x + r.width + 2, r.y, 2, r.height}, Fade(pal::brown, .3f));
+        DrawRectangleRec({r.x + r.width + 2, r.y + (r.height - h) * first / std::max(1, n - fit), 2, h}, pal::red);
+    }
+    if (at != before) click("move");
+    if (nav.confirm) chosen = at;
+    if (chosen >= 0 && !rows[chosen].enabled) { click("denied"); return -1; }
+    if (chosen >= 0) click("select");
+    return chosen;
+}
+
+int Ui::tabs(float x, float y, const std::vector<std::string>& names, int current) {
+    auto& nav = controls_.nav;
+    int n = (int)names.size(), before = current;
+    if (nav.tabLeft) current = (current + n - 1) % n;
+    if (nav.tabRight) current = (current + 1) % n;
+    for (int i = 0; i < n; i++) {
+        float w = width(names[i]) + 22;
+        Rectangle r{x, y, w, 19};
+        if (CheckCollisionPointRec(nav.mouse, r) && nav.click) current = i;
+        DrawRectangleRec({r.x, r.y, r.width, r.height}, pal::ink);
+        DrawRectangleRec({r.x + 1, r.y + 1, r.width - 2, r.height - 1}, i == current ? pal::red : pal::brown);
+        DrawRectangleRec({r.x + 2, r.y + 2, r.width - 4, 1}, i == current ? pal::gold : pal::grey);
+        text(names[i], x + w / 2, y + 3, i == current ? pal::cream : pal::paper2, false, 1);
+        x += w + 2;
+    }
+    if (current != before) { click("move"); nav.tabLeft = nav.tabRight = nav.confirm = nav.click = false; }   // E also means "choose" elsewhere
+    return current;
+}
+
+void Ui::hints(const std::string& s) { outlined(s, VIEW_W / 2.f, VIEW_H - 13, pal::paper, true, 1); }
+
+bool Ui::cancelled() {
+    if (!controls_.nav.cancel) return false;
+    controls_.nav.cancel = false;
+    click("cancel");
+    return true;
+}
+
+// ---------------------------------------------------------------- events
+
+void Ui::onEvent(const Game& g, const Event& e) {
+    content_ = &g.content();
+    auto toast = [&](const std::string& t, Color c = pal::paper, const std::string& ic = "") {
+        if (!toasts_.empty() && toasts_.back().text == t) { toasts_.back().life = 200; return; }
+        toasts_.push_back({t, 220, c, ic});
+        if (toasts_.size() > 5) toasts_.pop_front();
+    };
+    if (e.type == "message" || e.type == "denied") toast(T(e.id));
+    else if (e.type == "error") toast(e.id, pal::coral);
+    else if (e.type == "log") TraceLog(LOG_WARNING, "%s", e.id.c_str());
+    else if (e.type == "item_gained") { auto& i = g.content().items.at(e.id); toast(T(i.name) + (e.value > 1 ? " ×" + num(e.value) : ""), pal::gold, i.icon); }
+    else if (e.type == "level_up") toast(replaceAll(T("ui.level_up"), "{n}", num(e.value)), pal::gold, "status_focus");
+    else if (e.type == "power_gained") toast(replaceAll(T("ui.power_gained"), "{name}", T(g.content().powers.at(e.id).name)), pal::gold, g.content().powers.at(e.id).icon);
+    else if (e.type == "reputation_changed") toast(T(g.content().factions.at(e.id)) + (e.value >= 0 ? " +" : " ") + num(e.value), e.value >= 0 ? pal::jade : pal::coral);
+    else if (e.type == "place_found") { if (auto* p = g.content().scroll.place(e.id)) toast(replaceAll(T("ui.place_found"), "{name}", T(p->name)), pal::jade, "manuals_map"); }
+    else if (e.type == "pearls_gained" && e.value >= 10) toast(replaceAll(T("ui.pearls"), "{n}", num(e.value)), pal::white);
+    else if (e.type == "location_entered") { for (auto& o : g.map().objects) if (o.id == e.id) { banner_ = T(o.text); bannerLife_ = 170; } }
+    else if (e.type == "map_entered") { banner_ = T(g.map().name); bannerLife_ = 190; }
+    else if (e.type == "quest_stage") { questFlash_ = 240; lastQuest_ = e.id.substr(0, e.id.find('.')); }
+    else if (e.type == "rested") toast(T("ui.rested"), pal::jade);
+    else if (e.type == "saved") savedLife_ = 90;
+    else if (e.type == "dialogue_opened") {
+        portrait_.clear(); shown_ = nullptr;   // the same line may be opened twice in a row
+        for (size_t i = 0; i < g.map().objects.size(); i++) { auto& o = g.map().objects[i]; if (o.dialogue == e.id && !o.sprite.empty() && g.objectActive(i)) portrait_ = o.sprite; }
+    }
+}
+
+void Ui::tick(const Game& g) {
+    clock_++;
+    for (auto& t : toasts_) t.life--;
+    while (!toasts_.empty() && toasts_.front().life <= 0) toasts_.pop_front();
+    if (bannerLife_ > 0 && g.mode() == Mode::Exploring) bannerLife_--;
+    if (savedLife_ > 0) savedLife_--;
+    if (questFlash_ > 0 && g.mode() == Mode::Exploring) questFlash_--;
+    hpShown_ += (g.player().hp - hpShown_) * .08f;
+    if (auto* b = g.boss()) bossShown_ += (b->hp - bossShown_) * .06f;
+    static const float speed[] = {.5f, 1, 2, 999};
+    typed_ += speed[settings_.textSpeed];
+}
+
+void Ui::draw(Game& g) {
+    content_ = &g.content();
+    Mode m = g.mode();
+    if (m != lastMode_) { if (m == Mode::Pause) cursors_["pause"] = 0; if (m == Mode::Title) cursors_["title"] = 0; sub_ = None; error_.clear(); lastMode_ = m; }
+    if (m != Mode::Title && g.has(Mode::Exploring) && m != Mode::Menu && m != Mode::Shop) hud(g);
+    switch (m) {
+        case Mode::Title: title(g); break;
+        case Mode::Dialogue: dialogue(g); break;
+        case Mode::Menu: menu(g); break;
+        case Mode::Shop: shop(g); break;
+        case Mode::Pause: if (g.has(Mode::Scroll)) scroll(g); pause(g); break;
+        case Mode::Scroll: scroll(g); break;
+        default: break;
+    }
+    if (m == Mode::Exploring || m == Mode::Scroll || m == Mode::Dialogue) toasts();
+}
+
+// ---------------------------------------------------------------- playing
+
+void Ui::hud(const Game& g) {
+    auto& p = g.player();
+    auto& c = g.character();
+    // vitals
+    float hw = std::min(190.f, 60 + g.maxHealth() * .5f), sw = std::min(170.f, 40 + g.maxStamina() * .5f), qw = std::min(150.f, 20 + g.maxSpirit() * .8f);
+    bar(12, 10, hw, 8, hpShown_, g.maxHealth(), pal::coral, pal::coral);
+    float hk = std::clamp(p.hp / g.maxHealth(), 0.f, 1.f);
+    DrawRectangleRec({12, 10, std::round(hw * hk), 8}, pal::darkRed); DrawRectangleRec({12, 10, std::round(hw * hk), 6}, pal::red);
+    bar(12, 23, sw, 5, p.stamina, g.maxStamina(), pal::gold, pal::ochre);
+    bar(12, 33, qw, 4, p.spiritPoints, g.maxSpirit(), pal::water, pal::water2);
+    icon("food_immortal_peach", 10, 42); outlined(std::to_string(c.count("peach")), 28, 46, pal::paper);
+    DrawCircle(49, 51, 5, pal::ink); DrawCircle(49, 51, 4, pal::white); DrawRectangle(47, 48, 2, 2, WHITE); outlined(std::to_string(c.pearls), 57, 46, pal::paper);
+    outlined(replaceAll(T("ui.level"), "{n}", std::to_string(c.level)), 12, 61, c.points ? pal::gold : pal::paper2, true);
+    float lw = width(replaceAll(T("ui.level"), "{n}", std::to_string(c.level)), true);
+    DrawRectangleRec({17 + lw, 65, 42, 4}, pal::ink); DrawRectangleRec({18 + lw, 66, 40.f * c.essence / std::max(1, g.essenceForNext()), 2}, pal::jade);
+    if (c.points) outlined(replaceAll(T("ui.points_waiting"), "{key}", controls_.label(settings_, ActMenu)), 12, 73, pal::gold, true);
+
+    // quest reminder
+    std::string reminder = questFlash_ > 0 ? lastQuest_ : "";
+    if (reminder.empty()) { auto open = openQuests(g); if (!open.empty()) reminder = open[0]; }
+    if (g.world().stages.count(reminder)) {
+        auto& id = reminder;
+        auto* q = g.content().quests.at(id).stage(g.world().stage(id));
+        float x = VIEW_W - 192;
+        float fade = questFlash_ > 0 ? 1 : g.inCombat() ? .25f : .85f;
+        auto lines = wrap(T(q->text), 180, true);
+        DrawRectangleRec({x - 6, 6, 192, 18.f + lines.size() * 11}, Fade(pal::ink, .55f * fade));
+        DrawRectangleRec({x - 6, 6, 2, 18.f + lines.size() * 11}, Fade(questFlash_ > 0 && clock_ / 10 % 2 ? pal::gold : pal::red, fade));
+        text(T(g.content().quests.at(id).name), x, 8, Fade(pal::gold, fade));
+        for (size_t i = 0; i < lines.size(); i++) text(lines[i], x, 21 + i * 11.f, Fade(pal::paper, fade), true);
+    }
+
+    // boss
+    if (auto* b = g.boss()) {
+        if (bossShown_ < b->hp || bossShown_ > b->def->hp) bossShown_ = b->hp;
+        float w = 300, x = (VIEW_W - w) / 2, y = VIEW_H - 24;
+        outlined(T(b->def->name), VIEW_W / 2.f, y - 17, pal::paper, false, 1);
+        bar(x, y, w, 7, bossShown_, b->def->hp, pal::coral, pal::coral);
+        float k = std::max(0.f, b->hp / b->def->hp);
+        DrawRectangleRec({x, y, std::round(w * k), 7}, pal::darkRed); DrawRectangleRec({x, y, std::round(w * k), 5}, pal::red);
+        for (float ph : b->def->phases) DrawRectangleRec({x + w * ph, y - 1, 1, 9}, pal::gold);
+    }
+
+    // what the interact button would do
+    int t = g.interactTarget();
+    if (g.mode() == Mode::Exploring && t >= 0) {
+        auto& o = g.map().objects[t];
+        const char* verb = o.type == "npc" ? "ui.talk" : o.type == "shrine" ? "ui.rest" : o.type == "chest" ? "ui.open" : o.type == "gap" ? "ui.cross" : "ui.look";
+        std::string s = "[" + controls_.label(settings_, ActInteract) + "] " + T(verb);
+        float w = width(s) + 16, y = g.boss() ? VIEW_H - 66.f : VIEW_H - 34.f;
+        DrawRectangleRounded({VIEW_W / 2.f - w / 2, y, w, 18}, .4f, 4, Fade(pal::ink, .8f));
+        text(s, VIEW_W / 2.f, y + 3, pal::cream, false, 1);
+    }
+    if (g.world().powers.count("growing_staff")) {
+        bool ready = p.spiritPoints >= 25;
+        icon("status_rage", 12, VIEW_H - 28); if (!ready) DrawRectangle(12, VIEW_H - 28, 16, 16, Fade(pal::ink, .65f));
+        outlined(controls_.label(settings_, ActPower), 32, VIEW_H - 25, ready ? pal::cream : pal::grey, true);
+    }
+
+    if (bannerLife_ > 0 && g.mode() == Mode::Exploring) {
+        float a = std::min({1.f, bannerLife_ / 40.f, (190 - bannerLife_) / 25.f + .1f});
+        float w = MeasureTextEx(res_.body, banner_.c_str(), BODY_SIZE * 2, 0).x;
+        Vector2 pos{std::round((VIEW_W - w) / 2), 80};
+        DrawRectangleGradientH((int)(VIEW_W / 2 - w / 2 - 50), 80, (int)(w / 2 + 50), 32, Fade(pal::ink, 0), Fade(pal::ink, .6f * a));
+        DrawRectangleGradientH(VIEW_W / 2, 80, (int)(w / 2 + 50), 32, Fade(pal::ink, .6f * a), Fade(pal::ink, 0));
+        DrawTextEx(res_.body, banner_.c_str(), {pos.x + 1, pos.y + 1}, BODY_SIZE * 2, 0, Fade(pal::ink, a)); DrawTextEx(res_.body, banner_.c_str(), pos, BODY_SIZE * 2, 0, Fade(pal::gold, a));
+    }
+    if (savedLife_ > 0) outlined(T("ui.saved"), VIEW_W - 10, VIEW_H - 16, Fade(pal::paper, std::min(1.f, savedLife_ / 30.f)), true, 2);
+    if (p.state == Player::Dead) {
+        float a = std::min(1.f, p.t / 70.f);
+        DrawRectangle(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .75f * a));
+        std::string s = T("ui.you_fell");
+        float w = MeasureTextEx(res_.body, s.c_str(), BODY_SIZE * 2, 0).x;
+        DrawTextEx(res_.body, s.c_str(), {std::round((VIEW_W - w) / 2), 150}, BODY_SIZE * 2, 0, Fade(pal::coral, a));
+        text(T("ui.you_fell_note"), VIEW_W / 2.f, 184, Fade(pal::paper, a), false, 1);
+    }
+}
+
+void Ui::toasts() {
+    float y = 92;
+    for (auto& t : toasts_) {
+        float a = std::min(1.f, t.life / 40.f), w = width(t.text) + 14 + (t.icon.empty() ? 0 : 18);
+        DrawRectangleRec({8, y, w, 17}, Fade(pal::ink, .72f * a)); DrawRectangleRec({8, y, 2, 17}, Fade(t.colour, a));
+        float x = 15;
+        if (!t.icon.empty()) { DrawTextureV(res_.tex("icons/" + t.icon), {x - 2, y}, Fade(WHITE, a)); x += 18; }
+        text(t.text, x, y + 3, Fade(t.colour, a));
+        y += 19;
+    }
+}
+
+void Ui::dialogue(Game& g) {
+    auto* n = g.dialogueNode();
+    if (!n) return;
+    if (n != shown_) { shown_ = n; typed_ = 0; cursors_["dialogue"] = 0; }
+    bool narrator = n->speaker.empty();
+    const std::string& body = T(n->text);
+    bool done = typed_ >= (float)body.size();
+    if (!done && clock_ % 5 == 0 && settings_.textSpeed < 3) res_.play("talk", .6f, narrator ? .8f : .9f + (float)(n->speaker.size() % 5) * .08f);
+
+    auto cs = g.choices();
+    float bw = 452, bx = (VIEW_W - bw) / 2;
+    std::vector<std::vector<std::string>> options;
+    float ch = 0;
+    for (auto& c : cs) { options.push_back(wrap(T(c.choice->text) + (c.enabled || c.choice->locked.empty() ? "" : "  (" + T(c.choice->locked) + ")"), bw - 62)); ch += 15 * options.back().size() + 3; }
+    float tw = narrator || portrait_.empty() ? bw - 32 : bw - 92;
+    float th = 15.f * wrap(body, tw).size();
+    float h = std::max(portrait_.empty() || narrator ? 0.f : 58.f, th) + 26 + (cs.empty() || !done ? 0 : ch + 6);
+    float by = VIEW_H - h - 12;
+    panel({bx, by, bw, h}, Box);
+    float tx = bx + 16;
+    if (!narrator) {
+        std::string name = T(n->speaker);
+        float w = width(name) + 24;
+        panel({bx + 12, by - 13, w, 20}, DarkBox);
+        text(name, bx + 12 + w / 2, by - 9, pal::gold, false, 1);
+        if (!portrait_.empty()) {
+            DrawRectangleRec({bx + 14, by + 12, 54, 54}, pal::ink); DrawRectangleRec({bx + 15, by + 13, 52, 52}, pal::slate);
+            auto& s = res_.sheet(portrait_, "idle");
+            float size = 17, x0 = s.foot.x - 8.5f, y0 = std::max(0.f, s.foot.y - (s.cell > 30 ? 28 : 19));
+            DrawTexturePro(s.tex, {(clock_ / 14 % 4) * (float)s.cell + x0, y0, size, size}, {bx + 15, by + 13, 52, 52}, {0, 0}, 0, WHITE);
+            tx = bx + 78;
+        }
+    }
+    paragraph(body, tx, by + 14, tw, pal::ink, false, std::max(1, (int)typed_));
+
+    auto& nav = controls_.nav;
+    if (!done) { if (nav.confirm || nav.click || nav.cancel) typed_ = 1e6f; return; }
+    if (cs.empty()) {
+        if (clock_ / 18 % 2) DrawTriangle({bx + bw - 22, by + h - 14}, {bx + bw - 18, by + h - 9}, {bx + bw - 14, by + h - 14}, pal::red);
+        if (nav.confirm || nav.click || nav.cancel) { click("select"); g.choose(0); }
+        return;
+    }
+    int& at = cursors_["dialogue"];
+    int count = (int)cs.size(), before = at, chosen = -1;
+    at = std::clamp(at, 0, count - 1);
+    if (nav.down) at = (at + 1) % count;
+    if (nav.up) at = (at + count - 1) % count;
+    float y = by + h - ch - 8;
+    for (int i = 0; i < count; i++) {
+        float rh = 15.f * options[i].size() + 2;
+        Rectangle r{bx + 12, y, bw - 24, rh};
+        bool over = CheckCollisionPointRec(nav.mouse, r);
+        if (over && nav.moved) at = i;
+        if (over && nav.click) chosen = at = i;
+        if (i == at) { DrawRectangleRec(r, Fade(pal::red, .18f)); DrawTexture(res_.tex("ui/select_arrow"), (int)r.x + 4 + clock_ / 20 % 2, (int)r.y + 6, WHITE); }
+        for (size_t l = 0; l < options[i].size(); l++) text(options[i][l], r.x + 16, y + 2 + l * 15.f, cs[i].enabled ? (i == at ? pal::darkRed : pal::ink) : pal::grey);
+        y += rh + 1;
+    }
+    if (at != before) click("move");
+    if (nav.confirm) chosen = at;
+    if (chosen >= 0) { if (cs[chosen].enabled) { click("select"); g.choose(chosen); } else click("denied"); }
+}
+
+// ---------------------------------------------------------------- menu
+
+std::string Ui::itemStats(const ItemDef& d, int up) const {
+    auto two = [](float v) { char b[16]; std::snprintf(b, sizeof b, "%.2f", v); return std::string(b); };
+    if (d.kind == "weapon") return replaceAll(T("ui.stat_weapon"), "{n}", two(d.multiplier + .08f * up));
+    if (d.kind == "armor") return replaceAll(T("ui.stat_armor"), "{n}", num(d.defense + 3.f * up));
+    return "";
+}
+
+void Ui::itemCard(const Game& g, const std::string& id, Rectangle r) {
+    auto it = g.content().items.find(id);
+    if (it == g.content().items.end()) return;
+    auto& d = it->second;
+    auto* s = g.character().find(id);
+    DrawRectangleRec({r.x, r.y, 40, 40}, pal::brown); DrawRectangleRec({r.x + 2, r.y + 2, 36, 36}, pal::paper2);
+    icon(d.icon, r.x + 4, r.y + 4, 2);
+    text(T(d.name) + (s && s->upgrade ? " +" + std::to_string(s->upgrade) : ""), r.x + 48, r.y + 3, pal::darkRed);
+    std::string stats = itemStats(d, s ? s->upgrade : 0);
+    text(stats.empty() ? T("ui.kind_" + d.kind) : stats, r.x + 48, r.y + 20, pal::brown);
+    paragraph(T(d.text), r.x, r.y + 50, r.width);
+}
+
+void Ui::menu(Game& g) {
+    DrawRectangle(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .55f));
+    Rectangle w{70, 36, 500, 288};
+    menuTab_ = tabs(w.x + 24, w.y - 18, {T("ui.tab_character"), T("ui.tab_items"), T("ui.tab_quest"), T("ui.tab_map")}, menuTab_);
+    panel(w);
+    Rectangle in{w.x + 24, w.y + 22, w.width - 48, w.height - 44};
+    if (menuTab_ == 0) characterTab(g, in);
+    if (menuTab_ == 1) itemsTab(g, in);
+    if (menuTab_ == 2) questTab(g, in);
+    if (menuTab_ == 3) mapTab(g, in);
+    hints(controls_.usingPad ? T("ui.hint_menu_pad") : T("ui.hint_menu"));
+    if (cancelled()) g.closeTop();
+}
+
+void Ui::characterTab(Game& g, Rectangle r) {
+    auto& c = g.character();
+    DrawRectangleRec({r.x, r.y, 84, 96}, pal::brown); DrawRectangleRec({r.x + 2, r.y + 2, 80, 92}, pal::paper2);
+    view_.drawCharacter("stone_monkey", "idle", clock_ / 12 % 4, 0, {r.x + 42, r.y + 86}, WHITE, 4);
+    text(replaceAll(T("ui.level"), "{n}", std::to_string(c.level)), r.x, r.y + 104, pal::darkRed);
+    text(T("ui.essence"), r.x, r.y + 122, pal::brown, true);
+    bar(r.x + 2, r.y + 136, 80, 4, (float)c.essence, (float)g.essenceForNext(), pal::jade, pal::deepJade);
+    text(std::to_string(c.essence) + " / " + std::to_string(g.essenceForNext()), r.x, r.y + 145, pal::brown, true);
+
+    float x = r.x + 104;
+    text(c.points ? replaceAll(T("ui.points"), "{n}", std::to_string(c.points)) : T("ui.no_points"), x, r.y, c.points ? pal::darkRed : pal::brown);
+    static const char* ids[] = {"vitality", "endurance", "strength", "spirit"};
+    std::vector<Row> rows;
+    for (auto id : ids) rows.push_back({T(std::string("ui.stat_") + id), std::to_string(c.statValue(id)) + (c.points ? "  +" : ""), c.points > 0, "", pal::darkRed});
+    int pick = list("stats", {x - 8, r.y + 20, 180, 72}, rows, false, 18);
+    if (pick >= 0 && g.spendPoint(ids[pick])) click("level_up");
+    paragraph(T(std::string("ui.about_") + ids[std::clamp(cursors_["stats"], 0, 3)]), x + 184, r.y + 24, 160, pal::brown, true);
+
+    float y = r.y + 104;
+    auto line = [&](const char* key, const std::string& v) { text(T(key), x, y, pal::brown); text(v, x + 164, y, pal::ink, false, 2); y += 16; };
+    line("ui.health", num(g.player().hp) + " / " + num(g.maxHealth()));
+    line("ui.stamina", num(g.maxStamina()));
+    line("ui.spirit", num(g.player().spiritPoints) + " / " + num(g.maxSpirit()));
+    line("ui.light_damage", num(Game::damage(g.content().attacks.at("player_light").damage, g.weaponMultiplier(), c.strength, 0)));
+    line("ui.defense", num(g.defense()));
+    y = r.y + 104; x += 184;
+    text(T("ui.reputation"), x, y, pal::darkRed); y += 16;
+    for (auto& [id, name] : g.content().factions) {
+        int v = g.world().rep(id);
+        text(T(name), x, y, pal::brown, true);
+        DrawRectangleRec({x + 78, y + 4, 62, 3}, pal::paper2); DrawRectangleRec({x + 109, y + 2, 1, 7}, pal::brown);
+        float w = 31.f * std::abs(v) / 100; DrawRectangleRec({v < 0 ? x + 109 - w : x + 109, y + 4, w, 3}, v < 0 ? pal::red : pal::deepJade);
+        text(std::to_string(v), x + 164, y, pal::ink, true, 2);
+        y += 13;
+    }
+}
+
+void Ui::itemsTab(Game& g, Rectangle r) {
+    auto& c = g.character();
+    std::vector<std::string> ids;
+    std::vector<Row> rows;
+    for (const char* kind : {"weapon", "armor", "charm", "consumable", "ore", "key"})
+        for (auto& s : c.items) {
+            auto& d = g.content().items.at(s.id);
+            if (d.kind != kind) continue;
+            bool on = c.weapon == s.id || c.armor == s.id || c.charm[0] == s.id || c.charm[1] == s.id;
+            ids.push_back(s.id);
+            rows.push_back({T(d.name) + (s.upgrade ? " +" + std::to_string(s.upgrade) : ""), on ? T("ui.equipped") : s.count > 1 ? "×" + std::to_string(s.count) : "", true, d.icon});
+        }
+    int pick = list("items", {r.x - 6, r.y, 230, r.height - 16}, rows, false, 19);
+    if (pick >= 0) {
+        auto& d = g.content().items.at(ids[pick]);
+        if (c.charm[0] == d.id || c.charm[1] == d.id) g.unequip(d.id);
+        else if (d.equippable()) g.equip(d.id, 0);
+        else click("denied");
+    }
+    if (!ids.empty()) itemCard(g, ids[std::clamp(cursors_["items"], 0, (int)ids.size() - 1)], {r.x + 248, r.y, r.width - 248, r.height});
+    text(T("ui.charm_note"), r.x + 248, r.y + r.height - 12, pal::brown, true);
+}
+
+// Unfinished quests, the main story first.
+std::vector<std::string> Ui::openQuests(const Game& g) const {
+    std::vector<std::string> out;
+    for (bool wanted : {true, false}) for (auto& [id, stage] : g.world().stages) {
+        bool main = id == "stolen_river" || id == "pearl_tax";
+        auto* s = g.content().quests.at(id).stage(stage);
+        if (main == wanted && s && !s->end) out.push_back(id);
+    }
+    return out;
+}
+
+void Ui::questTab(Game& g, Rectangle r) {
+    if (g.world().stages.empty()) { text(T("ui.no_quests"), r.x, r.y, pal::brown); }
+    float y = r.y;
+    auto open = openQuests(g);
+    for (size_t i = 0; i < open.size(); i++) {   // the first in full, the others smaller
+        auto& q = g.content().quests.at(open[i]);
+        text(T(q.name), r.x, y, pal::darkRed); y += i ? 15 : 18;
+        y = paragraph(T(q.stage(g.world().stage(open[i]))->text), r.x, y, r.width, pal::ink, i > 0) + 8;
+    }
+    for (auto& [id, stage] : g.world().stages) {
+        auto& q = g.content().quests.at(id);
+        if (!q.stage(stage)->end) continue;
+        if (open.empty() && g.world().stages.size() == 1) { text(T(q.name), r.x, y, pal::darkRed); y = paragraph(T(q.stage(stage)->text), r.x, y + 18, r.width) + 8; continue; }
+        text(T(q.name), r.x, y, pal::brown, true); text(T("ui.done"), r.x + r.width, y, pal::deepJade, true, 2); y += 14;
+    }
+    // what the player has learned so far
+    static const std::pair<const char*, const char*> clues[] = {{"river.heard_of_promise", "ui.clue_promise"}, {"river.heard_of_seal", "ui.clue_seal"}, {"river.fisher.favor", "ui.clue_fisher"}};
+    if (!g.world().flag("river.catfish.outcome"))
+        for (auto& [flag, key] : clues) if (g.world().flag(flag)) { DrawRectangleRec({r.x + 2, y + 5, 3, 3}, pal::red); y = paragraph(T(key), r.x + 12, y, r.width - 12, pal::brown) + 3; }
+    y = std::max(y + 8, r.y + 150);
+    for (auto& id : g.world().powers) {
+        auto& p = g.content().powers.at(id);
+        icon(p.icon, r.x, y); text(T(p.name) + "  [" + controls_.label(settings_, ActPower) + "]", r.x + 22, y + 2, pal::darkRed);
+        y = paragraph(T(p.text), r.x + 22, y + 18, r.width - 22, pal::brown) + 6;
+    }
+}
+
+void Ui::mapTab(Game& g, Rectangle r) {
+    if (g.has(Mode::Scroll)) { text(T("ui.map_on_road"), r.x, r.y, pal::brown); return; }
+    auto& m = g.map();
+    auto& t = view_.minimap(g);
+    float k = std::min({2.f, r.width / m.width, (r.height - 16) / m.height});   // pixels per tile
+    float w = std::floor(m.width * k), h = std::floor(m.height * k);
+    float x = std::round(r.x + (r.width - w) / 2), y = std::round(r.y + 14 + (r.height - 14 - h) / 2);
+    text(T(m.name), r.x + r.width / 2, r.y - 6, pal::darkRed, false, 1);
+    DrawRectangleRec({x - 2, y - 2, w + 4, h + 4}, pal::brown);
+    DrawTexturePro(t, {0, 0, m.width * 2.f, m.height * 2.f}, {x, y, w, h}, {0, 0}, 0, WHITE);
+    for (size_t i = 0; i < m.objects.size(); i++) {
+        auto& o = m.objects[i];
+        Vec2 p = o.rect.centre() * (k / TILE);
+        if (o.type == "location" && g.world().flag("seen." + o.id)) outlined(T(o.text), x + p.x, y + p.y - 5, pal::cream, true, 1);
+        if (o.type == "shrine") { DrawRectangle((int)(x + p.x) - 2, (int)(y + p.y) - 2, 4, 4, pal::ink); DrawRectangle((int)(x + p.x) - 1, (int)(y + p.y) - 1, 2, 2, pal::gold); }
+    }
+    Vec2 p = g.player().pos * (k / TILE);
+    DrawCircleV({x + p.x, y + p.y}, 3.5f + (clock_ / 15 % 2), pal::ink); DrawCircleV({x + p.x, y + p.y}, 2.5f, pal::red);
+    outlined(T("ui.map_legend"), r.x + r.width, r.y + r.height + 2, pal::cream, true, 2);
+}
+
+// ---------------------------------------------------------------- shop
+
+void Ui::shop(Game& g) {
+    auto* s = g.shop();
+    if (!s) return;
+    auto& c = g.character();
+    DrawRectangle(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .55f));
+    Rectangle w{70, 36, 500, 288};
+    shopTab_ = tabs(w.x + 24, w.y - 18, {T("ui.buy"), T("ui.upgrade")}, shopTab_);
+    panel(w);
+    Rectangle r{w.x + 24, w.y + 22, w.width - 48, w.height - 44};
+    text(T(s->name), r.x, r.y, pal::darkRed);
+    text(replaceAll(T("ui.pearls_owned"), "{n}", std::to_string(c.pearls)), r.x + r.width, r.y, pal::ink, false, 2);
+    std::vector<std::string> ids;
+    std::vector<Row> rows;
+    if (shopTab_ == 0) {
+        for (auto& e : s->stock) {
+            if (!g.test(e.conditions)) continue;
+            auto& d = g.content().items.at(e.item);
+            bool have = d.equippable() && c.count(d.id);
+            ids.push_back(d.id);
+            rows.push_back({T(d.name), have ? T("ui.owned") : std::to_string(g.price(d)), !have && c.pearls >= g.price(d) && c.count(d.id) < d.maxCount, d.icon});
+        }
+    } else for (auto& i : c.items) {
+        auto& d = g.content().items.at(i.id);
+        if (d.kind != "weapon" && d.kind != "armor") continue;
+        int cost = g.upgradePrice(i.id);
+        ids.push_back(i.id);
+        rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), cost && g.ore() ? T(g.content().items.at(g.ore()->id).name) : cost ? std::to_string(cost) : T(i.upgrade < Game::MAX_UPGRADE ? "ui.shop_limit" : "ui.best"), cost && (g.ore() || c.pearls >= cost), d.icon});
+    }
+    int pick = list(shopTab_ ? "upgrade" : "buy", {r.x - 6, r.y + 22, 230, r.height - 30}, rows, false, 19);
+    if (pick >= 0) { bool ok = shopTab_ ? g.upgrade(ids[pick]) : g.buy(ids[pick]); click(ok ? "coin" : "denied"); }
+    if (!ids.empty()) {
+        auto& id = ids[std::clamp(cursors_[shopTab_ ? "upgrade" : "buy"], 0, (int)ids.size() - 1)];
+        itemCard(g, id, {r.x + 248, r.y + 24, r.width - 248, r.height});
+        if (shopTab_) text(T(g.content().items.at(id).kind == "weapon" ? "ui.upgrade_weapon" : "ui.upgrade_armor"), r.x + 248, r.y + r.height - 12, pal::brown, true);
+    }
+    hints(controls_.usingPad ? T("ui.hint_menu_pad") : T("ui.hint_menu"));
+    if (cancelled()) g.closeTop();
+}
+
+// ---------------------------------------------------------------- scroll map
+
+void Ui::scroll(Game& g) {
+    DrawTexture(res_.tex("ui/scroll_map"), 0, 0, WHITE);
+    auto* near = g.nearPlace();
+    for (auto& p : g.content().scroll.places) {
+        if (!g.placeKnown(p)) continue;
+        bool here = near == &p;
+        float y = p.pos.y + 8;
+        DrawCircleV({p.pos.x, p.pos.y}, here ? 5 + clock_ / 15 % 2 : 4, pal::ink); DrawCircleV({p.pos.x, p.pos.y}, here ? 4 : 3, here ? pal::gold : pal::red);
+        float w = width(T(p.name)) + 10;
+        DrawRectangleRounded({std::round(p.pos.x - w / 2), y - 1, w, 16}, .4f, 4, Fade(pal::ink, .78f));
+        text(T(p.name), p.pos.x, y, here ? pal::gold : pal::paper, false, 1);
+    }
+    Vector2 m{std::round(g.marker().x), std::round(g.marker().y)};
+    bool moving = controls_.pending.move.len() > .1f && g.mode() == Mode::Scroll;
+    int dir = moving ? direction8(controls_.pending.move) : 0;
+    DrawEllipse((int)m.x, (int)m.y, 6, 2.5f, Fade(pal::ink, .4f));
+    const char* anim = moving ? "walk" : "idle";
+    view_.drawCharacter("stone_monkey", anim, clock_ / (moving ? 7 : 12) % res_.sheet("stone_monkey", anim).frames, dir, m);
+    if (g.mode() != Mode::Scroll) return;
+    std::string s = near ? "[" + controls_.label(settings_, ActInteract) + "] " + replaceAll(T("ui.enter"), "{name}", T(near->name)) : T("ui.scroll_hint");
+    float w = width(s) + 18;
+    DrawRectangleRounded({VIEW_W / 2.f - w / 2, 330, w, 18}, .4f, 4, Fade(pal::ink, .82f));
+    text(s, VIEW_W / 2.f, 333, pal::cream, false, 1);
+}
+
+// ---------------------------------------------------------------- title, pause, settings, saves
+
+void Ui::title(Game& g) {
+    DrawTexture(res_.tex("ui/scroll_map"), 0, 0, Color{120, 112, 130, 255});
+    DrawRectangleGradientV(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .25f), Fade(pal::ink, .85f));
+    if (sub_ == SettingsSub || sub_ == KeysSub) { settingsScreen(); return; }
+    if (sub_ == LoadSub) { slotScreen(g, false); return; }
+    const char* big = "Stone Monkey";
+    float w = MeasureTextEx(res_.body, big, BODY_SIZE * 4, 0).x;
+    float x = std::round((VIEW_W - w) / 2);
+    for (auto [dx, dy] : {std::pair{-4, 0}, {4, 0}, {0, -4}, {0, 4}, {4, 4}, {-4, -4}, {4, -4}, {-4, 4}, {4, 8}, {0, 8}}) DrawTextEx(res_.body, big, {x + dx, 50.f + dy}, BODY_SIZE * 4, 0, pal::ink);
+    DrawTextEx(res_.body, big, {x, 50}, BODY_SIZE * 4, 0, pal::gold);
+    float cw = MeasureTextEx(res_.body, "石猴", BODY_SIZE * 2, 0).x;
+    DrawRectangleRec({std::round((VIEW_W - cw) / 2) - 8, 118, cw + 16, 30}, pal::darkRed);
+    DrawTextEx(res_.body, "石猴", {std::round((VIEW_W - cw) / 2), 117}, BODY_SIZE * 2, 0, pal::cream);
+    view_.drawCharacter("stone_monkey", "special", clock_ / 6 % 48 < 16 ? clock_ / 6 % 48 : 0, 0, {VIEW_W / 2.f - 160, 268}, WHITE, 4);
+    view_.drawCharacter("catfish", "idle", clock_ / 13 % 4, 7, {VIEW_W / 2.f + 164, 272}, WHITE, 3);
+
+    std::string latest;
+    double newest = -1;
+    if (g.saves()) for (auto& s : SaveStore::slots()) if (g.saves()->exists(s)) {
+        double t = (double)GetFileModTime((g.saves()->dir() + "/" + s + ".json").c_str());
+        if (t > newest) { newest = t; latest = s; }
+    }
+    std::vector<Row> rows;
+    if (!latest.empty()) rows.push_back({T("ui.continue"), ""});
+    size_t off = rows.size();
+    rows.push_back({T("ui.new_game"), ""}); rows.push_back({T("ui.load"), "", !latest.empty()}); rows.push_back({T("ui.settings"), ""}); rows.push_back({T("ui.quit"), ""});
+    int pick = list("title", {VIEW_W / 2.f - 66, 178, 132, 100}, rows, true, 19);
+    if (!error_.empty()) text(error_, VIEW_W / 2.f, 290, pal::coral, false, 1);
+    outlined(T("ui.credits"), VIEW_W / 2.f, VIEW_H - 14, pal::grey, true, 1);
+    if (pick < 0) return;
+    error_.clear();
+    if (pick < (int)off) { g.loadFrom(latest, error_); return; }
+    switch (pick - (int)off) {
+        case 0: g.newGame(); shown_ = nullptr; break;
+        case 1: sub_ = LoadSub; break;
+        case 2: sub_ = SettingsSub; break;
+        case 3: quitRequested = true; break;
+    }
+}
+
+void Ui::pause(Game& g) {
+    DrawRectangle(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .6f));
+    if (sub_ == SettingsSub || sub_ == KeysSub) { settingsScreen(); return; }
+    if (sub_ == SaveSub || sub_ == LoadSub) { slotScreen(g, sub_ == SaveSub); return; }
+    Rectangle w{230, 92, 180, 172};
+    panel(w);
+    text(T("ui.paused"), w.x + w.width / 2, w.y + 20, pal::darkRed, false, 1);
+    int pick = list("pause", {w.x + 18, w.y + 42, w.width - 36, 108}, {{T("ui.resume"), ""}, {T("ui.save"), "", g.canSave()}, {T("ui.load"), ""}, {T("ui.settings"), ""}, {T("ui.to_title"), ""}}, false, 20);
+    if (!g.canSave()) hints(T("ui.cannot_save"));
+    switch (pick) {
+        case 0: g.closeTop(); break;
+        case 1: sub_ = SaveSub; break;
+        case 2: sub_ = LoadSub; break;
+        case 3: sub_ = SettingsSub; break;
+        case 4: g.quitToTitle(); break;
+        default: if (cancelled()) g.closeTop();
+    }
+}
+
+bool Ui::slotScreen(Game& g, bool saving) {
+    Rectangle w{140, 70, 360, 210};
+    panel(w);
+    text(T(saving ? "ui.save" : "ui.load"), w.x + w.width / 2, w.y + 20, pal::darkRed, false, 1);
+    std::vector<Row> rows;
+    std::vector<std::string> ids;
+    for (auto& s : SaveStore::slots()) {
+        if (saving && s == "autosave") continue;
+        ids.push_back(s);
+        Row r{T("ui." + s), T("ui.empty"), saving};
+        json j; std::string err;
+        if (g.saves() && g.saves()->exists(s)) {
+            if (g.saves()->read(s, j, err) && j.is_object() && j.contains("player")) {
+                int min = (int)(j.value("play_ticks", (uint64_t)0) / 3600);
+                std::string where = j.contains("place") ? j["place"].value("map", "") : "scroll";
+                r.right = replaceAll(T("ui.level"), "{n}", std::to_string(j["player"].value("level", 1))) + "  " + (where == "scroll" ? T("ui.on_the_road") : T("map." + where)) + "  " + std::to_string(min / 60) + ":" + (min % 60 < 10 ? "0" : "") + std::to_string(min % 60);
+                r.enabled = true;
+            } else r.right = T("ui.damaged");
+        }
+        rows.push_back(r);
+    }
+    int pick = list(saving ? "save" : "load", {w.x + 20, w.y + 48, w.width - 40, 100}, rows, false, 24);
+    if (!error_.empty()) paragraph(error_, w.x + 24, w.y + 160, w.width - 48, pal::red);
+    if (pick >= 0) {
+        error_.clear();
+        if (saving) { if (g.saveTo(ids[pick])) { sub_ = None; g.closeTop(); } else error_ = T("ui.save_failed"); }
+        else if (g.loadFrom(ids[pick], error_)) { sub_ = None; shown_ = nullptr; }
+    }
+    if (cancelled()) { sub_ = None; error_.clear(); }
+    return sub_ != None;
+}
+
+bool Ui::settingsScreen() {
+    auto percent = [](float v) { return std::to_string((int)std::lround(v * 100)) + "%"; };
+    auto onOff = [&](bool b) { return T(b ? "ui.on" : "ui.off"); };
+    if (sub_ == KeysSub) {
+        Rectangle w{150, 24, 340, 306};
+        panel(w);
+        text(T("ui.controls"), w.x + w.width / 2, w.y + 18, pal::darkRed, false, 1);
+        std::vector<Row> rows;
+        for (int i = 0; i < ActCount; i++) {
+            std::string v = capturing_ == i ? T("ui.press_key") : controls_.label(settings_, i);
+            if (capturing_ != i && !controls_.usingPad && settings_.bind[i].mouse >= 0) v += " / " + T("ui.mouse") + " " + std::to_string(settings_.bind[i].mouse + 1);
+            rows.push_back({T(std::string("ui.act_") + ACTION_IDS[i]), v});
+        }
+        rows.push_back({T("ui.reset_controls"), ""});
+        if (capturing_ >= 0) {
+            controls_.nav = {};
+            list("keys", {w.x + 18, w.y + 38, w.width - 36, 250}, rows, false, 17);
+            if (controls_.capture(settings_, capturing_)) { capturing_ = -1; settings_.save(settingsFile_); controls_.nav = {}; }
+            return true;
+        }
+        int pick = list("keys", {w.x + 18, w.y + 38, w.width - 36, 250}, rows, false, 17);
+        if (pick == ActCount) { settings_.bind = Settings().bind; settings_.save(settingsFile_); }
+        else if (pick >= 0) capturing_ = pick;
+        if (cancelled()) sub_ = SettingsSub;
+        return true;
+    }
+    Rectangle w{160, 34, 320, 286};
+    panel(w);
+    text(T("ui.settings"), w.x + w.width / 2, w.y + 20, pal::darkRed, false, 1);
+    static const char* speeds[] = {"ui.slow", "ui.normal", "ui.fast", "ui.instant"};
+    auto& levels = content_->difficulties;
+    int level = 0, count = (int)levels.size();
+    for (int i = 0; i < count; i++) if (levels[i].id == settings_.difficulty) level = i;
+    std::vector<Row> rows{{T("ui.difficulty"), T(levels[level].name)}, {T("ui.music"), percent(settings_.music)}, {T("ui.sound"), percent(settings_.sound)}, {T("ui.text_speed"), T(speeds[settings_.textSpeed])},
+                          {T("ui.shake"), onOff(settings_.shake)}, {T("ui.fullscreen"), onOff(settings_.fullscreen)}, {T("ui.controls"), "..."}, {T("ui.back"), ""}};
+    int pick = list("settings", {w.x + 20, w.y + 46, w.width - 40, 162}, rows, false, 20);
+    int at = cursors_["settings"], step = controls_.nav.right ? 1 : controls_.nav.left ? -1 : 0;
+    if (pick >= 0 && pick < 6) step = 1;
+    if (step) {
+        auto cycle = [&](float& v) { v = std::round((v + step * .1f) * 10) / 10; if (v > 1.01f) v = pick >= 0 ? 0 : 1; if (v < 0) v = 0; };
+        if (at == 0) settings_.difficulty = levels[pick >= 0 ? (level + 1) % count : std::clamp(level + step, 0, count - 1)].id;
+        if (at == 1) cycle(settings_.music);
+        if (at == 2) cycle(settings_.sound);
+        if (at == 3) settings_.textSpeed = (settings_.textSpeed + step + 4) % 4;
+        if (at == 4) settings_.shake = !settings_.shake;
+        if (at == 5) settings_.fullscreen = !settings_.fullscreen;
+        settings_.save(settingsFile_);
+    }
+    if (at == 0) paragraph(T(levels[level].text), w.x + 32, w.y + 218, w.width - 64, pal::brown, true);
+    if (pick == 6) sub_ = KeysSub;
+    if (pick == 7 || cancelled()) sub_ = None;
+    return true;
+}

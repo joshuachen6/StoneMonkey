@@ -1,0 +1,8 @@
+[
+  {"id": "mountain", "name": "faction.mountain.name"},
+  {"id": "heaven", "name": "faction.heaven.name"},
+  {"id": "dragon", "name": "faction.dragon.name"},
+  {"id": "demons", "name": "faction.demons.name"},
+  {"id": "towns", "name": "faction.towns.name"},
+  {"id": "underworld", "name": "faction.underworld.name"}
+]

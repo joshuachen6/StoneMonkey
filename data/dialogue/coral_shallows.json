@@ -1,0 +1,115 @@
+[
+  {
+    "id": "giant_clam",
+    "starts": [{"if": [{"flag": "sea.clam.owes"}], "node": "offer"}, {"if": [{"flag": "sea.clam.met"}], "node": "trade"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.hello", "effects": [{"flag": ["sea.clam.met", 1]}], "next": "rule"},
+      "rule": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.rule", "effects": [{"stage": ["one_secret", "hungry"]}], "next": "trade"},
+      "trade": {
+        "speaker": "speaker.the_old_clam",
+        "text": "dialogue.giant_clam.trade",
+        "choices": [
+          {
+            "text": "dialogue.giant_clam.trade.choice1",
+            "if": [{"flag": "river.promise_taken"}, {"flag": "sea.clam.told_promise", "op": "==", "value": 0}],
+            "effects": [{"flag": ["sea.clam.told_promise", 1]}, {"flag": ["sea.clam.owes", 1]}],
+            "next": "promise"
+          },
+          {
+            "text": "dialogue.giant_clam.trade.choice2",
+            "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}, {"flag": "sea.clam.told_summons", "op": "==", "value": 0}],
+            "effects": [{"flag": ["sea.clam.told_summons", 1]}, {"flag": ["sea.clam.owes", 1]}, {"reputation": ["dragon", -5]}],
+            "next": "summons"
+          },
+          {
+            "text": "dialogue.giant_clam.trade.choice3",
+            "if": [{"flag": "travel.met_hermit"}, {"flag": "sea.clam.told_hermit", "op": "==", "value": 0}],
+            "effects": [{"flag": ["sea.clam.told_hermit", 1]}, {"flag": ["sea.clam.owes", 1]}],
+            "next": "hermit"
+          },
+          {
+            "text": "dialogue.giant_clam.trade.choice4",
+            "if": [{"flag": "sea.tax.doubled"}, {"flag": "sea.clam.told_tax", "op": "==", "value": 0}],
+            "effects": [{"flag": ["sea.clam.told_tax", 1]}, {"flag": ["sea.clam.owes", 1]}],
+            "next": "tax"
+          },
+          {"text": "dialogue.giant_clam.trade.choice5"}
+        ]
+      },
+      "promise": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.promise", "effects": [{"stage": ["one_secret", "complete"]}], "next": "offer"},
+      "summons": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.summons", "effects": [{"stage": ["one_secret", "complete"]}], "next": "offer"},
+      "hermit": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.hermit", "effects": [{"stage": ["one_secret", "complete"]}], "next": "offer"},
+      "tax": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.tax", "effects": [{"stage": ["one_secret", "complete"]}], "next": "offer"},
+      "offer": {
+        "speaker": "speaker.the_old_clam",
+        "text": "dialogue.giant_clam.offer",
+        "choices": [
+          {
+            "text": "dialogue.giant_clam.offer.choice1",
+            "if": [{"flag": "sea.clam.sold_pearls", "op": "==", "value": 0}],
+            "effects": [{"flag": ["sea.clam.sold_pearls", 1]}, {"flag": ["sea.clam.owes", 0]}, {"item": ["false_pearls", 1]}],
+            "next": "pearls"
+          },
+          {
+            "text": "dialogue.giant_clam.offer.choice2",
+            "if": [{"flag": "sea.keel_tunnel", "op": "==", "value": 0}],
+            "effects": [{"flag": ["sea.keel_tunnel", 1]}, {"flag": ["sea.clam.owes", 0]}],
+            "next": "tunnel"
+          },
+          {
+            "text": "dialogue.giant_clam.offer.choice3",
+            "if": [{"flag": "sea.fleet.knows_name", "op": "==", "value": 0}, {"flag": "sea.fleet.outcome", "op": "==", "value": 0}],
+            "effects": [{"flag": ["sea.fleet.knows_name", 1]}, {"flag": ["sea.clam.owes", 0]}],
+            "next": "name"
+          },
+          {"text": "dialogue.giant_clam.offer.choice4"}
+        ]
+      },
+      "pearls": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.pearls"},
+      "tunnel": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.tunnel"},
+      "name": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.name"}
+    }
+  },
+  {
+    "id": "pillar_east",
+    "starts": [{"if": [{"flag": "sea.pillar.east"}], "node": "done"}, {"node": "still"}],
+    "nodes": {
+      "still": {
+        "text": "dialogue.pillar_east.still",
+        "choices": [
+          {
+            "text": "dialogue.pillar_east.still.choice1",
+            "if": [{"power": "growing_staff"}],
+            "locked": "dialogue.pillar_east.still.locked1",
+            "effects": [{"flag": ["sea.pillar.east", 1]}, {"move": ["shallows_crab_1", "crab_post"]}],
+            "next": "turn"
+          },
+          {"text": "dialogue.pillar_east.still.choice2"}
+        ]
+      },
+      "turn": {"text": "dialogue.pillar_east.turn"},
+      "done": {"text": "dialogue.pillar_east.done"}
+    }
+  },
+  {
+    "id": "pillar_west",
+    "starts": [{"if": [{"flag": "sea.pillar.west"}], "node": "done"}, {"node": "still"}],
+    "nodes": {
+      "still": {
+        "text": "dialogue.pillar_west.still",
+        "choices": [
+          {
+            "text": "dialogue.pillar_west.still.choice1",
+            "if": [{"power": "growing_staff"}],
+            "locked": "dialogue.pillar_west.still.locked1",
+            "effects": [{"flag": ["sea.pillar.west", 1]}, {"move": ["shallows_eel_1", "eel_post"]}],
+            "next": "turn"
+          },
+          {"text": "dialogue.pillar_west.still.choice2"}
+        ]
+      },
+      "turn": {"text": "dialogue.pillar_west.turn"},
+      "done": {"text": "dialogue.pillar_west.done"}
+    }
+  }
+]

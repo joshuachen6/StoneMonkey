@@ -1,0 +1,124 @@
+[
+  {
+    "id": "wooden_staff",
+    "kind": "weapon",
+    "icon": "weapons_staff_wooden",
+    "multiplier": 1.0,
+    "name": "item.wooden_staff.name",
+    "text": "item.wooden_staff.text"
+  },
+  {
+    "id": "iron_staff",
+    "kind": "weapon",
+    "icon": "weapons_staff_iron",
+    "multiplier": 1.2,
+    "price": 90,
+    "name": "item.iron_staff.name",
+    "text": "item.iron_staff.text"
+  },
+  {
+    "id": "jawbone_staff",
+    "kind": "weapon",
+    "icon": "weapons_ji_halberd",
+    "multiplier": 1.4,
+    "name": "item.jawbone_staff.name",
+    "text": "item.jawbone_staff.text"
+  },
+  {"id": "monk_robe", "kind": "armor", "icon": "armour_robe_red", "defense": 0, "name": "item.monk_robe.name", "text": "item.monk_robe.text"},
+  {
+    "id": "travel_cloak",
+    "kind": "armor",
+    "icon": "armour_travel_cloak",
+    "defense": 12,
+    "price": 60,
+    "name": "item.travel_cloak.name",
+    "text": "item.travel_cloak.text"
+  },
+  {
+    "id": "scale_armor",
+    "kind": "armor",
+    "icon": "armour_lamellar_armour",
+    "defense": 28,
+    "price": 150,
+    "name": "item.scale_armor.name",
+    "text": "item.scale_armor.text"
+  },
+  {
+    "id": "prayer_beads",
+    "kind": "charm",
+    "icon": "armour_prayer_beads",
+    "stamina_regen": 0.25,
+    "price": 70,
+    "name": "item.prayer_beads.name",
+    "text": "item.prayer_beads.text"
+  },
+  {
+    "id": "red_beads",
+    "kind": "charm",
+    "icon": "talismans_red_beads",
+    "damage_bonus": 0.12,
+    "price": 90,
+    "name": "item.red_beads.name",
+    "text": "item.red_beads.text"
+  },
+  {
+    "id": "lotus_badge",
+    "kind": "charm",
+    "icon": "talismans_lotus_badge",
+    "health": 30,
+    "name": "item.lotus_badge.name",
+    "text": "item.lotus_badge.text"
+  },
+  {
+    "id": "jade_pendant",
+    "kind": "charm",
+    "icon": "talismans_jade_pendant",
+    "spirit": 25,
+    "name": "item.jade_pendant.name",
+    "text": "item.jade_pendant.text"
+  },
+  {
+    "id": "old_coin",
+    "kind": "charm",
+    "icon": "materials_copper_coin",
+    "essence_bonus": 0.15,
+    "name": "item.old_coin.name",
+    "text": "item.old_coin.text"
+  },
+  {
+    "id": "peach",
+    "kind": "consumable",
+    "icon": "food_immortal_peach",
+    "heal": 50,
+    "max": 9,
+    "price": 12,
+    "name": "item.peach.name",
+    "text": "item.peach.text"
+  },
+  {
+    "id": "offering_basket",
+    "kind": "key",
+    "icon": "food_rice_cake",
+    "max": 1,
+    "price": 25,
+    "name": "item.offering_basket.name",
+    "text": "item.offering_basket.text"
+  },
+  {
+    "id": "carved_promise",
+    "kind": "key",
+    "icon": "talismans_jade_tablet",
+    "max": 1,
+    "name": "item.carved_promise.name",
+    "text": "item.carved_promise.text"
+  },
+  {"id": "dragon_seal", "kind": "key", "icon": "talismans_seal_stamp", "max": 1, "name": "item.dragon_seal.name", "text": "item.dragon_seal.text"},
+  {
+    "id": "forged_summons",
+    "kind": "key",
+    "icon": "manuals_scroll_sealed",
+    "max": 1,
+    "name": "item.forged_summons.name",
+    "text": "item.forged_summons.text"
+  }
+]

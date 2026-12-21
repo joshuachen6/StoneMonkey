@@ -1,0 +1,50 @@
+// A loaded Tiled map: tile layers for drawing, a collision grid, and the objects that live on it.
+#pragma once
+#include <string>
+#include <vector>
+#include "content.h"
+#include "types.h"
+
+namespace sm {
+
+enum class Cell : uint8_t { Open = 0, Solid = 1, Water = 2 };
+
+struct TileLayer { std::string name; std::vector<int> tiles; Conditions conditions; };  // tile id in terrain.png, -1 = empty
+struct Prop { std::string kind, name; Vec2 pos; bool flat = false, overhead = false; Conditions conditions; };  // pos = bottom centre
+struct MapObject {
+    std::string id, type;            // enemy, npc, entry, exit, shrine, chest, sign, gap, barrier, location, area, point, current, shade
+    Rect rect;
+    std::string enemy, sprite, dialogue, group, target, entry, text, prop;
+    int dir = 0;
+    bool solid = false, waits = false, once = false;
+    Vec2 point;                      // where a gap lands
+    Vec2 flow;                       // current: push in pixels per tick
+    std::string boss;                // current: runs only in the second phase of this boss
+    float ambient = 1;               // shade: the light inside it
+    Conditions conditions;
+    Effects effects;
+};
+
+struct MapData {
+    std::string id, name, kind = "region", music = "river";
+    float ambient = 1;               // below 1 the map is dark and lanterns glow
+    bool sea = false;                // under water
+    int width = 0, height = 0;
+    std::vector<TileLayer> layers;
+    std::vector<Cell> collision;     // the "collision" layer
+    std::vector<Cell> flood;         // the "flood_collision" layer, used while the flood layer is shown
+    std::vector<Prop> props;
+    std::vector<MapObject> objects;
+    std::vector<uint8_t> shallow;    // wading tiles, for splashes
+
+    Cell at(int x, int y) const { return x < 0 || y < 0 || x >= width || y >= height ? Cell::Solid : collision[y * width + x]; }
+    bool solidAt(Vec2 p) const { return at((int)std::floor(p.x / TILE), (int)std::floor(p.y / TILE)) != Cell::Open; }
+    const MapObject* object(const std::string& id) const {
+        for (auto& o : objects) if (o.id == id) return &o;
+        return nullptr;
+    }
+};
+
+bool loadMap(const std::string& root, const std::string& id, MapData& out, std::string& error);
+
+}  // namespace sm

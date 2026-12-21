@@ -1,0 +1,8 @@
+[
+  { "id": "eel_slash", "shape": { "type": "arc", "reach": 27, "degrees": 110 }, "windup": 26, "active": 6, "recovery": 34,
+    "damage": 16, "cooldown": 50, "weight": 3, "range": [0, 32], "lunge": 1.5 },
+  { "id": "eel_dash", "mark": true, "shape": { "type": "lane", "reach": 24, "width": 18 }, "windup": 42, "active": 14, "recovery": 48,
+    "damage": 22, "knockback": 4, "cooldown": 200, "weight": 2, "range": [40, 120], "lunge": 6 },
+  { "id": "eel_whirl", "mark": true, "shape": { "type": "circle", "reach": 38 }, "windup": 48, "active": 10, "recovery": 60,
+    "damage": 24, "knockback": 5, "cooldown": 260, "weight": 2, "range": [0, 34] }
+]

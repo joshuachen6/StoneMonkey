@@ -1,0 +1,41 @@
+{
+  "id": "stolen_river",
+  "name": "quest.stolen_river.name",
+  "stages": [
+    {"id": "dry_falls", "text": "quest.stolen_river.dry_falls", "next": ["heard_elder", "river_freed", "elder_convinced", "summons_forged"]},
+    {"id": "heard_elder", "text": "quest.stolen_river.heard_elder", "next": ["elder_convinced", "summons_forged", "river_freed"]},
+    {"id": "elder_convinced", "text": "quest.stolen_river.elder_convinced", "next": ["river_freed", "summons_forged"]},
+    {"id": "summons_forged", "text": "quest.stolen_river.summons_forged", "next": ["river_freed", "elder_convinced"]},
+    {"id": "river_freed", "text": "quest.stolen_river.river_freed", "next": ["raid"]},
+    {"id": "raid", "text": "quest.stolen_river.raid", "next": ["mountain_safe"]},
+    {"id": "mountain_safe", "text": "quest.stolen_river.mountain_safe", "next": ["complete"]},
+    {"id": "complete", "text": "quest.stolen_river.complete", "end": true}
+  ],
+  "on": [
+    {
+      "event": "enemy_killed",
+      "id": "catfish_demon",
+      "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 0}],
+      "effects": [
+        {"flag": ["river.catfish.outcome", 1]},
+        {"stage": ["stolen_river", "river_freed"]},
+        {"reputation": ["demons", -20]},
+        {"reputation": ["towns", 10]},
+        {"item": ["jawbone_staff", 1]},
+        {"power": "growing_staff"}
+      ]
+    },
+    {
+      "event": "group_cleared",
+      "id": "landing_tigers",
+      "if": [{"flag": "river.fisher.favor", "op": "==", "value": 0}],
+      "effects": [{"flag": ["river.fisher.favor", 1]}, {"reputation": ["towns", 10]}, {"message": "quest.stolen_river.on2.message"}]
+    },
+    {
+      "event": "group_cleared",
+      "id": "mountain_raid",
+      "if": [{"stage": ["stolen_river", "raid"]}],
+      "effects": [{"stage": ["stolen_river", "mountain_safe"]}, {"reputation": ["mountain", 20]}]
+    }
+  ]
+}

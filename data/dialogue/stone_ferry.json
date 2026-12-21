@@ -1,0 +1,332 @@
+[
+  {
+    "id": "elder_qiao",
+    "starts": [
+      {"if": [{"flag": "river.catfish.outcome", "op": "==", "value": 2}], "node": "after_talk"},
+      {"if": [{"flag": "river.catfish.outcome"}], "node": "after"},
+      {"if": [{"flag": "river.elder.convinced"}], "node": "waiting"},
+      {"if": [{"flag": "river.met_elder"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.hello", "next": "demon"},
+      "demon": {
+        "speaker": "speaker.elder_qiao",
+        "text": "dialogue.elder_qiao.demon",
+        "effects": [{"flag": ["river.met_elder", 1]}, {"stage": ["stolen_river", "heard_elder"]}],
+        "choices": [{"text": "dialogue.elder_qiao.demon.choice1", "next": "lie"}, {"text": "dialogue.elder_qiao.demon.choice2", "next": "thanks"}]
+      },
+      "lie": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.lie", "next": ""},
+      "thanks": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.thanks", "next": ""},
+      "again": {
+        "speaker": "speaker.elder_qiao",
+        "text": "dialogue.elder_qiao.again",
+        "choices": [
+          {"text": "dialogue.elder_qiao.again.choice1", "if": [{"item": "carved_promise"}], "next": "elder_ashamed"},
+          {"text": "dialogue.elder_qiao.again.choice2", "next": "where"},
+          {"text": "dialogue.elder_qiao.again.choice3", "next": ""}
+        ]
+      },
+      "where": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.where", "next": ""},
+      "elder_ashamed": {
+        "speaker": "speaker.elder_qiao",
+        "text": "dialogue.elder_qiao.elder_ashamed",
+        "choices": [
+          {
+            "text": "dialogue.elder_qiao.elder_ashamed.choice1",
+            "if": [{"stat": "spirit", "value": 2}],
+            "locked": "dialogue.elder_qiao.elder_ashamed.locked1",
+            "next": "agree"
+          },
+          {
+            "text": "dialogue.elder_qiao.elder_ashamed.choice2",
+            "if": [{"item": "offering_basket"}],
+            "locked": "dialogue.elder_qiao.elder_ashamed.locked2",
+            "effects": [{"item": ["offering_basket", -1]}],
+            "next": "agree"
+          },
+          {
+            "text": "dialogue.elder_qiao.elder_ashamed.choice3",
+            "if": [{"reputation": "towns", "value": 10}],
+            "locked": "dialogue.elder_qiao.elder_ashamed.locked3",
+            "next": "agree"
+          },
+          {"text": "dialogue.elder_qiao.elder_ashamed.choice4", "next": "think"}
+        ]
+      },
+      "think": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.think", "next": ""},
+      "agree": {
+        "speaker": "speaker.elder_qiao",
+        "text": "dialogue.elder_qiao.agree",
+        "effects": [{"flag": ["river.elder.convinced", 1]}, {"stage": ["stolen_river", "elder_convinced"]}],
+        "next": ""
+      },
+      "waiting": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.waiting", "next": ""},
+      "after_talk": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.after_talk", "next": ""},
+      "after": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.after", "next": ""}
+    }
+  },
+  {
+    "id": "widow_lan",
+    "starts": [{"if": [{"flag": "river.catfish.outcome"}], "node": "after"}, {"if": [{"item": "carved_promise"}], "node": "found"}, {"node": "story"}],
+    "nodes": {
+      "story": {
+        "speaker": "speaker.widow_lan",
+        "text": "dialogue.widow_lan.story",
+        "choices": [{"text": "dialogue.widow_lan.story.choice1", "next": "stopped"}, {"text": "dialogue.widow_lan.story.choice2", "next": "stolen"}]
+      },
+      "stopped": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.stopped", "effects": [{"flag": ["river.heard_of_promise", 1]}], "next": "bring"},
+      "stolen": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.stolen", "effects": [{"flag": ["river.heard_of_promise", 1]}], "next": "bring"},
+      "bring": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.bring", "next": ""},
+      "found": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.found", "next": ""},
+      "after": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.after", "next": ""}
+    }
+  },
+  {
+    "id": "scribe_wen",
+    "starts": [
+      {"if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}], "node": "after_trick"},
+      {"if": [{"flag": "river.catfish.outcome"}], "node": "after"},
+      {"if": [{"item": "forged_summons"}], "node": "done"},
+      {"if": [{"flag": "river.met_scribe"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.scribe_wen",
+        "text": "dialogue.scribe_wen.hello",
+        "effects": [{"flag": ["river.met_scribe", 1]}],
+        "choices": [{"text": "dialogue.scribe_wen.hello.choice1", "next": "king"}, {"text": "dialogue.scribe_wen.hello.choice2", "next": ""}]
+      },
+      "king": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.king", "next": "seal"},
+      "seal": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.seal", "effects": [{"flag": ["river.heard_of_seal", 1]}], "next": ""},
+      "again": {
+        "speaker": "speaker.scribe_wen",
+        "text": "dialogue.scribe_wen.again",
+        "choices": [
+          {"text": "dialogue.scribe_wen.again.choice1", "if": [{"item": "dragon_seal"}], "next": "write"},
+          {"text": "dialogue.scribe_wen.again.choice2", "next": "king"},
+          {"text": "dialogue.scribe_wen.again.choice3", "next": ""}
+        ]
+      },
+      "write": {
+        "speaker": "speaker.scribe_wen",
+        "text": "dialogue.scribe_wen.write",
+        "choices": [
+          {
+            "text": "dialogue.scribe_wen.write.choice1",
+            "effects": [{"item": ["dragon_seal", -1]}, {"item": ["forged_summons", 1]}, {"stage": ["stolen_river", "summons_forged"]}],
+            "next": "sealed"
+          },
+          {"text": "dialogue.scribe_wen.write.choice2", "next": ""}
+        ]
+      },
+      "sealed": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.sealed", "next": ""},
+      "done": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.done", "next": ""},
+      "after_trick": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.after_trick", "next": ""},
+      "after": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.after", "next": ""}
+    }
+  },
+  {
+    "id": "merchant_bixi",
+    "starts": [{"if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}], "node": "suspicious"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.bixi",
+        "text": "dialogue.merchant_bixi.hello",
+        "choices": [
+          {"text": "dialogue.merchant_bixi.hello.choice1", "effects": [{"shop": "pearl_merchant"}], "next": ""},
+          {"text": "dialogue.merchant_bixi.hello.choice2", "next": ""}
+        ]
+      },
+      "suspicious": {
+        "speaker": "speaker.bixi",
+        "text": "dialogue.merchant_bixi.suspicious",
+        "choices": [
+          {"text": "dialogue.merchant_bixi.suspicious.choice1", "effects": [{"shop": "pearl_merchant"}], "next": ""},
+          {"text": "dialogue.merchant_bixi.suspicious.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "fisher_gao",
+    "starts": [
+      {"if": [{"item": "name_tag"}], "node": "shen"},
+      {"if": [{"flag": "river.catfish.outcome"}], "node": "after"},
+      {"if": [{"flag": "river.fisher.favor"}], "node": "favor"},
+      {"node": "trouble"}
+    ],
+    "nodes": {
+      "trouble": {"speaker": "speaker.fisher_gao", "text": "dialogue.fisher_gao.trouble", "next": ""},
+      "favor": {
+        "speaker": "speaker.fisher_gao",
+        "text": "dialogue.fisher_gao.favor",
+        "choices": [
+          {"text": "dialogue.fisher_gao.favor.choice1", "effects": [{"move": ["player", "ferry_landing"]}], "next": ""},
+          {"text": "dialogue.fisher_gao.favor.choice2", "next": ""}
+        ]
+      },
+      "after": {
+        "speaker": "speaker.fisher_gao",
+        "text": "dialogue.fisher_gao.after",
+        "choices": [
+          {"text": "dialogue.fisher_gao.after.choice1", "effects": [{"move": ["player", "ferry_landing"]}], "next": ""},
+          {"text": "dialogue.fisher_gao.after.choice2", "next": ""}
+        ]
+      },
+      "shen": {"speaker": "speaker.fisher_gao", "text": "dialogue.fisher_gao.shen", "next": "shen2"},
+      "shen2": {
+        "speaker": "speaker.fisher_gao",
+        "text": "dialogue.fisher_gao.shen2",
+        "effects": [{"item": ["name_tag", -1]}, {"stage": ["word_to_shore", "carry_answer"]}, {"reputation": ["towns", 5]}],
+        "next": ""
+      }
+    }
+  },
+  {
+    "id": "ferry_back",
+    "starts": [{"node": "ask"}],
+    "nodes": {
+      "ask": {
+        "text": "dialogue.ferry_back.ask",
+        "choices": [
+          {"text": "dialogue.ferry_back.ask.choice1", "effects": [{"move": ["player", "fisher_landing"]}], "next": ""},
+          {"text": "dialogue.ferry_back.ask.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "town_guard",
+    "starts": [{"if": [{"flag": "river.catfish.outcome"}], "node": "after"}, {"node": "warn"}],
+    "nodes": {
+      "warn": {"speaker": "speaker.town_guard", "text": "dialogue.town_guard.warn", "next": ""},
+      "after": {"speaker": "speaker.town_guard", "text": "dialogue.town_guard.after", "next": ""}
+    }
+  },
+  {
+    "id": "old_stele",
+    "starts": [{"if": [{"flag": "river.catfish.outcome"}], "node": "plain"}, {"if": [{"flag": "river.promise_taken"}], "node": "plain"}, {"node": "read"}],
+    "nodes": {
+      "read": {
+        "text": "dialogue.old_stele.read",
+        "choices": [
+          {"text": "dialogue.old_stele.read.choice1", "effects": [{"flag": ["river.promise_taken", 1]}, {"item": ["carved_promise", 1]}], "next": ""},
+          {"text": "dialogue.old_stele.read.choice2", "next": ""}
+        ]
+      },
+      "plain": {"text": "dialogue.old_stele.plain", "next": ""}
+    }
+  },
+  {
+    "id": "catfish",
+    "starts": [
+      {"if": [{"flag": "river.catfish.outcome", "op": "==", "value": 2}], "node": "friend"},
+      {"if": [{"flag": "river.met_catfish"}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.catfish_demon", "text": "dialogue.catfish.hello", "effects": [{"flag": ["river.met_catfish", 1]}], "next": "again"},
+      "again": {
+        "speaker": "speaker.catfish_demon",
+        "text": "dialogue.catfish.again",
+        "choices": [
+          {"text": "dialogue.catfish.again.choice1", "if": [{"flag": "river.elder.convinced"}], "next": "peace"},
+          {"text": "dialogue.catfish.again.choice2", "if": [{"item": "forged_summons"}], "next": "summons"},
+          {"text": "dialogue.catfish.again.choice3", "next": "grudge"},
+          {"text": "dialogue.catfish.again.choice4", "next": "threat"},
+          {"text": "dialogue.catfish.again.choice5", "next": ""}
+        ]
+      },
+      "grudge": {"speaker": "speaker.catfish_demon", "text": "dialogue.catfish.grudge", "next": "again"},
+      "threat": {
+        "speaker": "speaker.catfish_demon",
+        "text": "dialogue.catfish.threat",
+        "choices": [
+          {"text": "dialogue.catfish.threat.choice1", "effects": [{"fight": "catfish_boss"}], "next": ""},
+          {"text": "dialogue.catfish.threat.choice2", "next": "again"}
+        ]
+      },
+      "peace": {"speaker": "speaker.catfish_demon", "text": "dialogue.catfish.peace", "next": "peace2"},
+      "peace2": {
+        "speaker": "speaker.catfish_demon",
+        "text": "dialogue.catfish.peace2",
+        "effects": [
+          {"flag": ["river.catfish.outcome", 2]},
+          {"stage": ["stolen_river", "river_freed"]},
+          {"reputation": ["demons", 15]},
+          {"reputation": ["towns", 10]},
+          {"item": ["lotus_badge", 1]},
+          {"power": "growing_staff"},
+          {"essence": 500},
+          {"pearls": 40}
+        ],
+        "next": "peace3"
+      },
+      "peace3": {"speaker": "speaker.catfish_demon", "text": "dialogue.catfish.peace3", "next": ""},
+      "summons": {
+        "speaker": "speaker.catfish_demon",
+        "text": "dialogue.catfish.summons",
+        "choices": [
+          {
+            "text": "dialogue.catfish.summons.choice1",
+            "effects": [
+              {"item": ["forged_summons", -1]},
+              {"flag": ["river.catfish.outcome", 3]},
+              {"stage": ["stolen_river", "river_freed"]},
+              {"reputation": ["dragon", -15]},
+              {"reputation": ["towns", 10]},
+              {"power": "growing_staff"},
+              {"essence": 500},
+              {"pearls": 60}
+            ],
+            "next": "gone"
+          },
+          {"text": "dialogue.catfish.summons.choice2", "next": "again"}
+        ]
+      },
+      "gone": {"text": "dialogue.catfish.gone", "next": ""},
+      "friend": {"speaker": "speaker.old_whisker", "text": "dialogue.catfish.friend", "next": ""}
+    }
+  },
+  {
+    "id": "boulder",
+    "starts": [{"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.boulder.look",
+        "choices": [
+          {
+            "text": "dialogue.boulder.look.choice1",
+            "if": [{"stat": "strength", "value": 3}],
+            "locked": "dialogue.boulder.look.locked1",
+            "effects": [{"flag": ["river.boulder_moved", 1]}],
+            "next": "moved"
+          },
+          {
+            "text": "dialogue.boulder.look.choice2",
+            "if": [{"power": "growing_staff"}],
+            "effects": [{"flag": ["river.boulder_moved", 1]}],
+            "next": "moved"
+          },
+          {"text": "dialogue.boulder.look.choice3", "next": ""}
+        ]
+      },
+      "moved": {"text": "dialogue.boulder.moved", "next": ""}
+    }
+  },
+  {"id": "gate_sign", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.gate_sign.read", "next": ""}}},
+  {"id": "crossroads_sign", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.crossroads_sign.read", "next": ""}}},
+  {"id": "shrine_altar", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.shrine_altar.read", "next": ""}}},
+  {
+    "id": "hermit",
+    "starts": [{"if": [{"flag": "sea.clam.told_hermit"}], "node": "annoyed"}, {"if": [{"flag": "travel.met_hermit"}], "node": "again"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.hermit", "text": "dialogue.hermit.hello", "effects": [{"flag": ["travel.met_hermit", 1]}], "next": "lesson"},
+      "lesson": {"speaker": "speaker.hermit", "text": "dialogue.hermit.lesson", "next": ""},
+      "again": {"speaker": "speaker.hermit", "text": "dialogue.hermit.again", "next": ""},
+      "annoyed": {"speaker": "speaker.hermit", "text": "dialogue.hermit.annoyed", "next": ""}
+    }
+  }
+]

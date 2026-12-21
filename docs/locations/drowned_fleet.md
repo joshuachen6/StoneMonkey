@@ -1,0 +1,114 @@
+# Drowned Fleet
+
+**Kind:** lair, boss · **Region:** sea, Upper Sea · **Map files:** `upper_sea`, 128 × 128, the south, and `flagship_hold`, 24 × 16 interior · **Music:** sea (new), then boss · **Status:** designed
+
+![Layout sketch](maps/drowned_fleet.png)
+
+Forty warships on the seabed, still in formation. Their crews never got the order to stop.
+
+## Purpose
+
+- **Story:** what Wukong's theft cost. The fleet sank the day he took the staff, in the first wave of the unsteady sea.
+- **Testing:** the Ghost Admiral, the first of the sea's two bosses. He asks the player to fight on ground that moves.
+- **Progress:** he guards `pillar_fleet`, the only way to calm the stream that closes the Deep Sea.
+
+## Design
+
+### Ways in and out
+
+| Way | Kind | Leads to |
+| --- | --- | --- |
+| Hull gate, north | Guarded front: three of the crew | The sand road from Coral Shallows |
+| Keel tunnel, north-east | Hidden, or shown as a favor | Pearl Village |
+| `stream_south`, north-west | Power: `pillar_west` in the Shallows | Coral Shallows |
+| Door on the flagship, `to_hold` | Open | `flagship_hold` |
+| `to_deep_sea`, south | Closed until `pillar_fleet` is turned | The Trench |
+
+### People
+
+| Who | Wants | Role |
+| --- | --- | --- |
+| Sailor Shen, `sailor_shen` | His family told that he is not coming home | Drowned, polite, and the only one who knows he is dead. Start of the side quest *Word to the Shore*. |
+| The Ghost Admiral, `admiral_npc` | A final order, or a monkey to blame | Boss |
+
+**Word to the Shore:** Shen gives the player his `name_tag` to carry to a ground town. This design sends it to Fisher Gao at Gao's Landing, as his document suggests. Returning with Gao's answer lets Shen rest. He leaves behind the bronze whistle, a charm that makes dodging cost less stamina.
+
+### Enemies
+
+| Group | Who | Notes |
+| --- | --- | --- |
+| `hull_gate` | Two drowned sailors and a crab soldier | The sailors throw over the crab's shield |
+| `wreck_row` | Two drowned sailors and a reef eel | Between the western wrecks, across a weak current |
+| `deck_crew` | Four drowned sailors | Join the boss fight, unless the roll has been read |
+| `ghost_admiral` | The Ghost Admiral | 520 health, six attacks. The last two begin at half health. |
+
+New type: the **drowned sailor** throws a harpoon on a chain. A hit pulls the player closer, so distance is not safety.
+
+**The Admiral's attacks, starting values in ticks:**
+
+| Attack | Windup | Active | Recovery | Damage | What it asks |
+| --- | --- | --- | --- | --- | --- |
+| Saber cut | 28 | 6 | 40 | 24 | Dodge through |
+| Double cut | 28 | 6, twice | 54 | 18 each | Do not strike back too early |
+| Anchor swing | 48 | 10 | 72 | 38 | Move out of the marked circle, or dodge through |
+| Boarding charge | 42 | 26 | 60 | 32 | Step aside. It is too long to dodge through. |
+| Broadside, phase two | 60 | 12 | 60 | 30 | Stand between the marked lanes |
+| Turn of the tide, phase two | 50 | 8 | 90 | 20 | The deck current reverses. Use it. |
+
+In phase two the deck current pushes everyone by 1 pixel per tick. The Admiral is not pushed.
+
+### Ways to settle him
+
+He attacks monkeys on sight, but only aboard the flagship. The fight can be made easier or avoided:
+
+| Way | What it needs | Result |
+| --- | --- | --- |
+| Fight | Nothing | He falls with his crew. They fade without rest. |
+| Read the roll | `muster_roll`, from the hold | The crew answer to their names and stand down. The Admiral fights alone. |
+| Give the order | The roll, and his real name from the Old Clam | He gives up his saber, salutes, and the whole fleet goes dark |
+
+The result is stored in `sea.fleet.outcome` as 1, 2 or 3.
+
+### Rewards
+
+| Where | What | How to get it |
+| --- | --- | --- |
+| Settling the Admiral, any way | 700 essence, 100 pearls, the Admiral's coat (armor) | |
+| `hold_chest` | `tax_ledger`, 40 pearls | In the hold, beside the sunken tax boat's cargo |
+| `muster_roll` | The names of the crew | On the desk in the hold |
+| `captain_chest` | 60 pearls, 2 peaches | Eastern wreck |
+| `mast_chest` | Upgrade material | Western wreck, with the growing staff laid across the broken hull |
+
+No legendary weapon is found here. The plan keeps those in the Treasury.
+
+### How it changes
+
+| When | What is different |
+| --- | --- |
+| Admiral defeated in the fight | The lanterns stay lit, and a few sailors still wander |
+| Roll read, or order given | The crew are gone. After the order, every lantern is out but Shen's. |
+| `pillar_fleet` turned | The southern stream calms, and the way to the Trench opens |
+| Shen at rest | His lantern goes out too |
+
+## Plan checklist
+
+| Requirement | Planned? | How |
+| --- | --- | --- |
+| Landmark | Yes | The flagship's mast, upright, with a green lantern |
+| Three ways in: guarded, hidden, power or favor | Yes | Hull gate, keel tunnel, `stream_south` |
+| Conflict with a character on each side | Yes | The Admiral holds the crew to their duty, and Shen wants to be let go |
+| Open fighting space, 20 × 12 | Yes | The flagship's deck, 26 × 14 from (60, 98) |
+| Safe spot | Yes | `lantern_shrine`, under a lantern the crew will not approach |
+| Secret | Yes | The keel tunnel and `mast_chest` |
+| Lead to another place | Yes | The ledger leads back to Pearl Village, the pillar to the Trench |
+
+## Proposals
+
+- **The transformation power.** The plan gives it to an artifact without a place. The Admiral's mask could be that artifact, and a borrowed face would suit a chapter about the court.
+- **Forty lanterns.** Each wreck has one. If the crew is laid to rest, they go out one at a time while the player walks home.
+
+## Open questions
+
+- The order lets the player skip a boss entirely. Is that acceptable for one of only seven? If not, the Admiral could ask for a formal duel first.
+- Does the player's own staff anger him? It is the little sister of the one that sank his fleet, and he might recognize it.
+- Is `upper_sea` too full? Three locations share one 128 × 128 map. If it feels cramped, the fleet is the one to move out.

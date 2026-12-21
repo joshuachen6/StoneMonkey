@@ -1,0 +1,65 @@
+[
+  {
+    "id": "grandmother_mo",
+    "starts": [
+      {"if": [{"flag": "sea.tax.outcome"}], "node": "proud"},
+      {"if": [{"item": "tide_pearl"}], "node": "again"},
+      {"if": [{"stage": ["stolen_river", "mountain_safe"], "op": ">="}], "node": "tale"},
+      {"node": "wait"}
+    ],
+    "nodes": {
+      "wait": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.wait"},
+      "tale": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.tale", "next": "tale2"},
+      "tale2": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.tale2", "next": "tale3"},
+      "tale3": {
+        "speaker": "speaker.grandmother_mo",
+        "text": "dialogue.grandmother_mo.tale3",
+        "choices": [
+          {"text": "dialogue.grandmother_mo.tale3.choice1", "next": "pearl"},
+          {"text": "dialogue.grandmother_mo.tale3.choice2", "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 3}], "next": "warn"}
+        ]
+      },
+      "warn": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.warn", "next": "pearl"},
+      "pearl": {
+        "speaker": "speaker.grandmother_mo",
+        "text": "dialogue.grandmother_mo.pearl",
+        "effects": [{"item": ["tide_pearl", 1]}, {"stage": ["pearl_tax", "tide_pearl"]}]
+      },
+      "again": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.again"},
+      "proud": {"speaker": "speaker.grandmother_mo", "text": "dialogue.grandmother_mo.proud"}
+    }
+  },
+  {
+    "id": "cave_young_monkey",
+    "starts": [{"if": [{"flag": "sea.entered"}], "node": "jealous"}, {"node": "look"}],
+    "nodes": {
+      "look": {"speaker": "speaker.young_monkey", "text": "dialogue.cave_young_monkey.look"},
+      "jealous": {"speaker": "speaker.young_monkey", "text": "dialogue.cave_young_monkey.jealous"}
+    }
+  },
+  {"id": "cave_tribe", "starts": [{"node": "talk"}], "nodes": {"talk": {"speaker": "speaker.tribe_monkey", "text": "dialogue.cave_tribe.talk"}}},
+  {
+    "id": "whisker_pool",
+    "starts": [{"node": "talk"}],
+    "nodes": {
+      "talk": {"speaker": "speaker.old_whisker", "text": "dialogue.whisker_pool.talk", "next": "tip"},
+      "tip": {"speaker": "speaker.old_whisker", "text": "dialogue.whisker_pool.tip"}
+    }
+  },
+  {"id": "cave_mural", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.cave_mural.look"}}},
+  {"id": "stone_chair", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.stone_chair.look"}}},
+  {
+    "id": "salt_pool",
+    "starts": [{"if": [{"item": "tide_pearl"}], "node": "step"}, {"node": "salt"}],
+    "nodes": {
+      "salt": {"text": "dialogue.salt_pool.salt"},
+      "step": {
+        "text": "dialogue.salt_pool.step",
+        "choices": [
+          {"text": "dialogue.salt_pool.step.choice1", "effects": [{"flag": ["sea.entered", 1]}, {"travel": ["upper_sea", "tide_stairs"]}]},
+          {"text": "dialogue.salt_pool.step.choice2"}
+        ]
+      }
+    }
+  }
+]
