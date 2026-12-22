@@ -58,6 +58,27 @@ TEST_CASE("The Empty Granary: trick, also for someone who starts at the quarry")
     use(g, "auntie_sui"); finish(g); CHECK(g.world().stage("empty_granary") == "complete");
 }
 
+TEST_CASE("White Bone Hall seals its exit during the boss fight and the third door convinces Abbot Jing") {
+    Game g = onRidge();
+    hall(g);
+    use(g, "third_door_3"); finish(g);
+    CHECK(g.world().flag("ridge.saw_third_door") == 1);
+    use(g, "face_npc_1"); say(g, "Let them go"); say(g, "Fight."); step(g, 2);
+    REQUIRE(g.boss());
+    // Walking onto to_ridge while boss is active must keep the player inside bone_hall
+    D::place(g, g.map().object("to_ridge")->rect.centre());
+    step(g, 5);
+    CHECK(g.map().id == "bone_hall");
+
+    // Inspecting the third door + bringing the comb persuades Abbot Jing without needing Spirit/Towns/all three faces
+    Game h = onRidge();
+    hall(h); use(h, "third_door_3"); finish(h);
+    ridge(h); use(h, "abbot_jing"); finish(h);
+    use(h, "graves_chest");
+    use(h, "abbot_jing"); say(h, "Bai Lian"); say(h, "third door"); finish(h);
+    CHECK(h.world().stage("three_faces") == "abbot_convinced");
+}
+
 TEST_CASE("the bell: Mi hears it, and Old Iron then fights alone") {
     for (bool first : {true, false}) {   // to Mi first, or straight to the horse
         CAPTURE(first);

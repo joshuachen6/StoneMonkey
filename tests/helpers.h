@@ -19,6 +19,8 @@ struct sm::Game::Debug {
     static Vec2& marker(Game& g) { return g.marker_; }
     static void refresh(Game& g) { g.refreshObjects(); }
     static void place(Game& g, Vec2 p) { g.placePlayer(p); }
+    static void hit(Game& g, const std::string& attack, Vec2 from) { g.hitPlayer(g.content().attacks.at(attack), from); }
+    static MapData& map(Game& g) { return g.map_; }
     static void dialogue(Game& g) { while (g.mode() == Mode::Dialogue) { g.node_ = nullptr; g.modes_.pop_back(); } }
 };
 using D = Game::Debug;

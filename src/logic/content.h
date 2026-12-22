@@ -10,14 +10,17 @@ namespace sm {
 using json = nlohmann::json;
 
 struct Condition {
-    enum Kind { Flag, Reputation, Item, Power, Stat, Stage, Level, Pearls } kind = Flag;
+    enum Kind { Flag, Reputation, Item, Power, Stat, Stage, Level, Pearls, Wearing } kind = Flag;
     std::string id, op = ">=", stage;
     int value = 1;
+    std::string other;          // flag: compare with this flag (plus value) instead of with value alone
 };
 struct Effect {
-    enum Kind { Flag, Reputation, Item, Stage, Fight, Shop, Move, Power, Essence, Pearls, Message, Heal, Travel } kind = Flag;
+    enum Kind { Flag, Reputation, Item, Stage, Fight, Shop, Move, Power, Essence, Pearls, Message, Heal, Travel, Add, Crime, Confiscate, Restore, Signal, Spawn } kind = Flag;
     std::string id, text;
     int value = 0;
+    int lo = 0, hi = 1 << 30;   // add: the flag stays within these
+    std::string group;          // spawn: the fight the newcomers belong to
 };
 using Conditions = std::vector<Condition>;
 using Effects = std::vector<Effect>;
@@ -43,6 +46,11 @@ struct AttackDef {
     bool sideways = false;     // knocks the player aside instead of back; a negative knockback pulls
     bool turnsTide = false;    // reverses the current that belongs to this boss
     std::string weaponSprite;  // a prop swung round the attacker
+    std::string fx;            // optional visual theme: water, jade, bone, snow
+    std::string element;       // water makes the target wet; lightning cannot be used while wet, and may stun
+    int stun = 0;              // lightning: the player is held this many ticks instead of the usual flinch
+    std::string power;         // a mirror uses this only against a player who has the power
+    std::string style;         // light or heavy: a mirror favours the kind of blow the player favours
     bool dodgeable() const { return shape == Projectile || active <= 15; }
     int strike() const { return hits * active + (hits - 1) * gap; }        // from the first dangerous tick to the last
     int total() const { return windup + strike() + recovery; }
@@ -64,17 +72,25 @@ struct EnemyDef {
     std::vector<std::string> attacks;
     std::vector<float> phases;  // health fractions at which the next phase begins
     std::string faction;
+    int teleport = 0;          // blinks away from a player who comes close, at most this often (ticks); not while wet
+    bool flies = false;        // crosses the cloud sea and never falls
+    bool mirror = false;       // fights like the player: their blows, their distance, the side they dodge to, their weapon's weight
     bool minion() const { return role == "minion"; }
     bool boss() const { return role == "boss"; }
 };
 
 struct ItemDef {
-    std::string id, name, text, icon, kind;  // weapon, armor, charm, consumable, key
+    std::string id, name, text, icon, kind;  // weapon, armor, charm, consumable, key, blessing (works while carried)
     int price = 0;
     float multiplier = 1, defense = 0, health = 0, stamina = 0, spirit = 0, damageBonus = 0, staminaRegen = 0, essenceBonus = 0;
     float heal = 0;
     float currentResist = 0, killSpirit = 0, dodgeSaving = 0;   // shares of 1, except killSpirit
     bool upgradeOre = false;   // pays for one upgrade
+    std::string faction;       // blessing: stops working while the flag <faction>.blessings_suspended is set
+    bool regalia = false;      // one of the Regalia of the Four Seas: remembers how it was gained (sea.treasury.<id>)
+    float lightningGuard = 0, lightningResist = 0;   // 1: lightning never stuns the wearer; share of lightning damage ignored
+    float wave = 0;            // heavy attacks send a wave this many pixels long that makes enemies wet
+    float airTicks = 0, fallSaving = 0;              // ticks the wearer may stand on air; share of the cost of a fall saved
     int maxCount = 99;
     bool equippable() const { return kind == "weapon" || kind == "armor" || kind == "charm"; }
 };
@@ -84,21 +100,22 @@ struct QuestHook { std::string event, id; Conditions conditions; Effects effects
 struct QuestDef {
     std::string id, name;
     bool main = false;                // listed first in the menu
+    int act = 0;                      // the part of the story it belongs to: the latest act's quests come first
     std::vector<QuestStage> stages;   // the first stage is where the quest starts
     std::vector<QuestHook> hooks;
     const QuestStage* stage(const std::string& s) const;
     bool leadsTo(const std::string& from, const std::string& to) const;   // directly or through other stages
 };
 
-struct Choice { std::string text, next, locked; Conditions conditions; Effects effects; };
-struct DialogueNode { std::string id, speaker, text, next; Effects effects; std::vector<Choice> choices; };
+struct Choice { std::string text, next, locked; Conditions conditions; Effects effects; Conditions shown; };   // shown: when false the choice is hidden, even a locked one
+struct DialogueNode { std::string id, speaker, text, next; Effects effects; std::vector<Choice> choices; Conditions conditions; };   // conditions: when false the node is passed over, on to next
 struct DialogueStart { Conditions conditions; std::string node; };
 struct DialogueDef { std::string id; std::vector<DialogueStart> starts; std::map<std::string, DialogueNode> nodes; };
 
 struct ShopEntry { std::string item; Conditions conditions; int price = 0; };   // price 0: the item's own
 struct ShopDef { std::string id, name, faction; int maxUpgrade = 5; std::vector<ShopEntry> stock; float discount = 0; Conditions discountIf; };   // faction may be empty: fixed prices
 
-struct Place { std::string id, name, map, entry, icon; Vec2 pos; float revealRadius = 60; };   // passing this close puts the place on the map, rumor or not
+struct Place { std::string id, name, map, entry, icon, power; Vec2 pos; float revealRadius = 60; };   // reveal_radius: passing this close puts the place on the map; power: only someone who has it can find or enter it
 struct EncounterChoice { std::string map; int weight = 1; };
 struct TravelArea { std::string id, name; Rect rect; float chance = 0.05f; std::vector<EncounterChoice> encounters; };
 struct ForcedEncounter { std::string map, flag; Conditions conditions; int afterTicks = 0; };
@@ -111,7 +128,7 @@ struct ScrollMapDef {
     const Place* place(const std::string& id) const;
 };
 
-struct PowerDef { std::string id, name, text, attack, icon; };
+struct PowerDef { std::string id, name, text, attack, icon; std::vector<std::string> keys; };   // keys: the actions pressed together to use it, as the menu shows them
 
 // What a difficulty changes. Warning times and attack shapes are the same on all of them, so what the player learns stays true.
 struct DifficultyDef {

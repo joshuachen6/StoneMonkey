@@ -2,6 +2,7 @@
   {
     "id": "pearl_tax",
     "name": "quest.pearl_tax.name",
+    "act": 2,
     "main": true,
     "stages": [
       {"id": "salt_water", "text": "quest.pearl_tax.salt_water", "next": ["tide_pearl"]},
@@ -31,12 +32,31 @@
         "id": "ghost_admiral",
         "if": [{"flag": "sea.fleet.outcome", "op": "==", "value": 0}, {"flag": "sea.fleet.roll_read"}],
         "effects": [{"flag": ["sea.fleet.outcome", 2]}, {"item": ["admirals_coat", 1]}, {"message": "quest.pearl_tax.on5.message"}]
+      },
+      {
+        "event": "location_entered",
+        "id": "drowned_fleet",
+        "if": [{"flag": "know.fleet", "op": "==", "value": 0}],
+        "effects": [{"flag": ["know.fleet", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "upper_sea",
+        "if": [{"flag": "know.fleet", "op": "==", "value": 0}, {"flag": "sea.gui.met", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.fleet", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "upper_sea",
+        "if": [{"flag": "know.admiral", "op": "==", "value": 0}, {"stage": ["word_to_shore", "carry_tag"], "op": ">="}],
+        "effects": [{"flag": ["know.admiral", 1]}]
       }
     ]
   },
   {
     "id": "word_to_shore",
     "name": "quest.word_to_shore.name",
+    "act": 2,
     "stages": [
       {"id": "carry_tag", "text": "quest.word_to_shore.carry_tag", "next": ["carry_answer"]},
       {"id": "carry_answer", "text": "quest.word_to_shore.carry_answer", "next": ["complete"]},
@@ -46,6 +66,7 @@
   {
     "id": "one_secret",
     "name": "quest.one_secret.name",
+    "act": 2,
     "stages": [{"id": "hungry", "text": "quest.one_secret.hungry", "next": ["complete"]}, {"id": "complete", "text": "quest.one_secret.complete", "end": true}]
   }
 ]

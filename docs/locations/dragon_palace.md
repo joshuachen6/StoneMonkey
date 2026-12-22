@@ -1,6 +1,6 @@
 # Dragon Palace city
 
-**Kind:** town · **Region:** sea, Deep Sea · **Map file:** `deep_sea`, 128 × 128, the east · **Music:** deep_sea, then boss/battle · **Status:** in the game
+**Kind:** town · **Region:** sea, Deep Sea · **Map file:** `deep_sea`, 128 × 128, the east (interiors: `palace_throne`, `jade_inn`, `imperial_archive`, `garrison_hall`) · **Music:** deep_sea outdoors, palace indoors, then boss/battle · **Status:** in the game
 
 ![Labelled map](maps/dragon_palace.png)
 
@@ -90,7 +90,8 @@ Private Bao wants to desert General Yin's barracks. Three solutions (`sea.desert
 
 | Group | Who | Notes |
 | --- | --- | --- |
-| `gate_guards` | Two crab soldiers and a palace halberdier | Only fight if the outer gate is barred and the player forces it |
+| `gate_guards` | Two crab soldiers and a palace halberdier | At the barred outer gate. They fight if the player forces it, or at once if the Dragon King is angry |
+| City guards: `avenue_guards`, `court_sentries`, `market_watch`, `barracks_recruit`, `vault_sentry` | Halberdiers, honor guards and crab soldiers | The same soldiers who talk to the player. All of them attack on sight while `dragon` ≤ −50 |
 | `general_duel` | General Yin (`sea_general`) | Fights in the Royal Courtyard when backing the King or Prince without enough leverage |
 | `royal_guards` | Two palace halberdiers and two crab soldiers | Fight in the Royal Courtyard when backing General Yin's coup |
 | `xie_revenge` | Collector Xie (`crab_collector`) | Only if `sea.tax.outcome == 3` and the player refuses to pay him off or talk him down |
@@ -115,6 +116,7 @@ Private Bao wants to desert General Yin's barracks. Three solutions (`sea.desert
 | When | What is different |
 | --- | --- |
 | `sea.tax.outcome == 1` or `dragon <= -50` | Outer gate starts barred; guards challenge at the threshold |
+| `dragon` ≤ −50 | Every soldier in the city and on the sea roads attacks on sight, and a message says so. Officials, townspeople, Sergeant Qiao and the court still talk. In the Jade Dragon Hall no blade is drawn, so the chapter can always be finished. Above −50 the soldiers lower their weapons again. |
 | `sea.tax.outcome == 2` | Xie stands in court, vouches at the gate, and undercuts General Yin |
 | `sea.tax.outcome == 3` | Disgraced Xie waits in the Night Market |
 | `sea.steadied == 1` | Heart Pillar glows, the chosen ruler holds court, defeated rivals step down, and the Upper Sea and Water Curtain Cave calm |

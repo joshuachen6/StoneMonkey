@@ -13,7 +13,7 @@
       "demon": {
         "speaker": "speaker.elder_qiao",
         "text": "dialogue.elder_qiao.demon",
-        "effects": [{"flag": ["river.met_elder", 1]}, {"stage": ["stolen_river", "heard_elder"]}],
+        "effects": [{"flag": ["river.met_elder", 1]}, {"stage": ["stolen_river", "heard_elder"]}, {"flag": ["know.catfish", 1]}],
         "choices": [{"text": "dialogue.elder_qiao.demon.choice1", "next": "lie"}, {"text": "dialogue.elder_qiao.demon.choice2", "next": "thanks"}]
       },
       "lie": {"speaker": "speaker.elder_qiao", "text": "dialogue.elder_qiao.lie", "next": ""},
@@ -73,13 +73,18 @@
       "story": {
         "speaker": "speaker.widow_lan",
         "text": "dialogue.widow_lan.story",
-        "choices": [{"text": "dialogue.widow_lan.story.choice1", "next": "stopped"}, {"text": "dialogue.widow_lan.story.choice2", "next": "stolen"}]
+        "choices": [
+          {"text": "dialogue.widow_lan.story.choice1", "next": "stopped"},
+          {"text": "dialogue.widow_lan.story.choice_who", "if": [{"flag": "know.catfish", "op": "==", "value": 0}], "next": "who"},
+          {"text": "dialogue.widow_lan.story.choice2", "next": "stolen", "if": [{"flag": "know.catfish", "op": ">=", "value": 1}]}
+        ]
       },
       "stopped": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.stopped", "effects": [{"flag": ["river.heard_of_promise", 1]}], "next": "bring"},
       "stolen": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.stolen", "effects": [{"flag": ["river.heard_of_promise", 1]}], "next": "bring"},
       "bring": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.bring", "next": ""},
       "found": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.found", "next": ""},
-      "after": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.after", "next": ""}
+      "after": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.after", "next": ""},
+      "who": {"speaker": "speaker.widow_lan", "text": "dialogue.widow_lan.who", "effects": [{"flag": ["know.catfish", 1]}], "next": "stolen"}
     }
   },
   {
@@ -96,7 +101,11 @@
         "speaker": "speaker.scribe_wen",
         "text": "dialogue.scribe_wen.hello",
         "effects": [{"flag": ["river.met_scribe", 1]}],
-        "choices": [{"text": "dialogue.scribe_wen.hello.choice1", "next": "king"}, {"text": "dialogue.scribe_wen.hello.choice2", "next": ""}]
+        "choices": [
+          {"text": "dialogue.scribe_wen.hello.choice1", "next": "king", "if": [{"flag": "know.catfish", "op": ">=", "value": 1}]},
+          {"text": "dialogue.scribe_wen.hello.choice_why", "if": [{"flag": "know.catfish", "op": "==", "value": 0}], "next": "why"},
+          {"text": "dialogue.scribe_wen.hello.choice2", "next": ""}
+        ]
       },
       "king": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.king", "next": "seal"},
       "seal": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.seal", "effects": [{"flag": ["river.heard_of_seal", 1]}], "next": ""},
@@ -105,7 +114,13 @@
         "text": "dialogue.scribe_wen.again",
         "choices": [
           {"text": "dialogue.scribe_wen.again.choice1", "if": [{"item": "dragon_seal"}], "next": "write"},
-          {"text": "dialogue.scribe_wen.again.choice2", "next": "king"},
+          {"text": "dialogue.scribe_wen.again.choice2", "next": "king", "if": [{"flag": "river.heard_of_seal", "op": ">=", "value": 1}]},
+          {
+            "text": "dialogue.scribe_wen.hello.choice1",
+            "if": [{"flag": "river.heard_of_seal", "op": "==", "value": 0}, {"flag": "know.catfish", "op": ">=", "value": 1}],
+            "next": "king"
+          },
+          {"text": "dialogue.scribe_wen.hello.choice_why", "if": [{"flag": "know.catfish", "op": "==", "value": 0}], "next": "why"},
           {"text": "dialogue.scribe_wen.again.choice3", "next": ""}
         ]
       },
@@ -124,7 +139,13 @@
       "sealed": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.sealed", "next": ""},
       "done": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.done", "next": ""},
       "after_trick": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.after_trick", "next": ""},
-      "after": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.after", "next": ""}
+      "after": {"speaker": "speaker.scribe_wen", "text": "dialogue.scribe_wen.after", "next": ""},
+      "why": {
+        "speaker": "speaker.scribe_wen",
+        "text": "dialogue.scribe_wen.why",
+        "effects": [{"flag": ["know.catfish", 1]}],
+        "choices": [{"text": "dialogue.scribe_wen.hello.choice1", "next": "king"}, {"text": "dialogue.scribe_wen.hello.choice2", "next": ""}]
+      }
     }
   },
   {
@@ -236,7 +257,12 @@
       {"node": "hello"}
     ],
     "nodes": {
-      "hello": {"speaker": "speaker.catfish_demon", "text": "dialogue.catfish.hello", "effects": [{"flag": ["river.met_catfish", 1]}], "next": "again"},
+      "hello": {
+        "speaker": "speaker.catfish_demon",
+        "text": "dialogue.catfish.hello",
+        "effects": [{"flag": ["river.met_catfish", 1]}, {"flag": ["know.catfish", 1]}],
+        "next": "again"
+      },
       "again": {
         "speaker": "speaker.catfish_demon",
         "text": "dialogue.catfish.again",
@@ -338,6 +364,14 @@
       "annoyed": {"speaker": "speaker.hermit", "text": "dialogue.hermit.annoyed", "next": ""}
     }
   },
-  {"id": "river_folk", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.river_folk", "text": "dialogue.river_folk.hello", "next": ""}}},
-  {"id": "river_captain", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.eel_captain", "text": "dialogue.river_captain.hello", "next": ""}}}
+  {
+    "id": "river_folk",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.river_folk", "text": "dialogue.river_folk.hello", "next": ""}}
+  },
+  {
+    "id": "river_captain",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.eel_captain", "text": "dialogue.river_captain.hello", "next": ""}}
+  }
 ]

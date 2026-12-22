@@ -1,0 +1,1306 @@
+[
+  {
+    "id": "captain_lei",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.captain_lei",
+        "text": "dialogue.captain_lei.hello",
+        "choices": [
+          {"text": "dialogue.captain_lei.hello.choice1", "next": "quiet"},
+          {"text": "dialogue.captain_lei.hello.choice2", "next": "fight"},
+          {"text": "dialogue.captain_lei.hello.choice3", "next": "refuse"}
+        ]
+      },
+      "quiet": {
+        "speaker": "speaker.captain_lei",
+        "text": "dialogue.captain_lei.quiet",
+        "effects": [
+          {"flag": ["sky.arrival", 1]},
+          {"flag": ["sky.confiscated", 1]},
+          {"confiscate": true},
+          {"add": ["heaven.debt", 1, 0, 10]},
+          {"add": ["demons.infamy", 5, 0, 100]},
+          {"signal": "after_confiscation"},
+          {"stage": ["the_arrest", "complete"]},
+          {"travel": ["outer_heaven", "prison"]}
+        ]
+      },
+      "fight": {
+        "speaker": "speaker.captain_lei",
+        "text": "dialogue.captain_lei.fight",
+        "effects": [{"flag": ["sky.arrest_fight", 1]}, {"fight": "lei_arrest"}]
+      },
+      "refuse": {"speaker": "speaker.captain_lei", "text": "dialogue.captain_lei.refuse", "effects": [{"stage": ["the_arrest", "refused"]}]}
+    }
+  },
+  {
+    "id": "arrest_guard",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.celestial_guard", "text": "dialogue.arrest_guard.hello"}}
+  },
+  {"id": "cliff_path", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.cliff_path.read"}}},
+  {"id": "cliff_foot", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.cliff_foot.read"}}},
+  {
+    "id": "cliff_hermit",
+    "starts": [{"if": [{"power": "cloud"}], "node": "after"}, {"node": "teach"}],
+    "nodes": {
+      "teach": {
+        "speaker": "speaker.cliff_hermit",
+        "text": "dialogue.cliff_hermit.teach",
+        "effects": [{"power": "cloud"}, {"flag": ["place.southern_gate", 1]}, {"message": "message.cloud_learned"}],
+        "choices": [
+          {
+            "text": "dialogue.cliff_hermit.teach.choice1",
+            "if": [{"stage": ["sea_throne", "complete"], "op": "=="}, {"flag": "sky.arrival", "op": "==", "value": 0}],
+            "next": "up"
+          },
+          {"text": "dialogue.cliff_hermit.teach.choice2", "next": "thanks"}
+        ]
+      },
+      "up": {
+        "speaker": "speaker.cliff_hermit",
+        "text": "dialogue.cliff_hermit.up",
+        "effects": [{"flag": ["sky.arrival", 3]}, {"stage": ["the_arrest", "complete"]}, {"travel": ["outer_heaven", "rogue_camp"]}]
+      },
+      "thanks": {"speaker": "speaker.cliff_hermit", "text": "dialogue.cliff_hermit.thanks"},
+      "after": {"speaker": "speaker.cliff_hermit", "text": "dialogue.cliff_hermit.after"}
+    }
+  },
+  {
+    "id": "gate_guard",
+    "starts": [{"if": [{"flag": "sky.warrant", "op": ">=", "value": 1}], "node": "wary"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.celestial_guard", "text": "dialogue.gate_guard.hello"},
+      "wary": {"speaker": "speaker.celestial_guard", "text": "dialogue.gate_guard.wary"}
+    }
+  },
+  {
+    "id": "market_guard",
+    "starts": [{"if": [{"flag": "sky.warrant", "op": ">=", "value": 1}], "node": "wary"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.celestial_guard", "text": "dialogue.market_guard.hello"},
+      "wary": {"speaker": "speaker.celestial_guard", "text": "dialogue.market_guard.wary"}
+    }
+  },
+  {
+    "id": "ministry_guard",
+    "starts": [{"if": [{"flag": "sky.warrant", "op": ">=", "value": 1}], "node": "wary"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.celestial_guard", "text": "dialogue.ministry_guard.hello"},
+      "wary": {"speaker": "speaker.celestial_guard", "text": "dialogue.ministry_guard.wary"}
+    }
+  },
+  {
+    "id": "court_guard",
+    "starts": [{"if": [{"flag": "sky.warrant", "op": ">=", "value": 1}], "node": "wary"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.celestial_guard", "text": "dialogue.court_guard.hello"},
+      "wary": {"speaker": "speaker.celestial_guard", "text": "dialogue.court_guard.wary"}
+    }
+  },
+  {
+    "id": "garden_guard",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.celestial_guard", "text": "dialogue.garden_guard.hello"}}
+  },
+  {
+    "id": "inner_gate_guard",
+    "starts": [
+      {"if": [{"flag": "sky.inner_gate.forced", "op": ">=", "value": 1}], "node": "forced"},
+      {"if": [{"flag": "sky.envoy.recognized", "op": ">=", "value": 1}], "node": "envoy"},
+      {"if": [{"item": "trial_summons"}], "node": "summons"},
+      {"if": [{"item": "celestial_pass"}], "node": "pass"},
+      {"node": "stop"}
+    ],
+    "nodes": {
+      "stop": {
+        "speaker": "speaker.celestial_guard",
+        "text": "dialogue.inner_gate_guard.stop",
+        "choices": [
+          {"text": "dialogue.inner_gate_guard.stop.choice1", "next": "where"},
+          {
+            "text": "dialogue.inner_gate_guard.stop.choice2",
+            "effects": [{"crime": "major"}, {"add": ["sky.warrant", 0, 2, 3]}, {"fight": "inner_gate"}],
+            "next": "force"
+          },
+          {"text": "dialogue.inner_gate_guard.stop.choice3"}
+        ]
+      },
+      "where": {"speaker": "speaker.celestial_guard", "text": "dialogue.inner_gate_guard.where"},
+      "force": {"speaker": "speaker.celestial_guard", "text": "dialogue.inner_gate_guard.force"},
+      "summons": {"speaker": "speaker.celestial_guard", "text": "dialogue.inner_gate_guard.summons"},
+      "pass": {"speaker": "speaker.celestial_guard", "text": "dialogue.inner_gate_guard.pass"},
+      "envoy": {"speaker": "speaker.celestial_guard", "text": "dialogue.inner_gate_guard.envoy"},
+      "forced": {"speaker": "speaker.celestial_guard", "text": "dialogue.inner_gate_guard.forced"}
+    }
+  },
+  {
+    "id": "jailer",
+    "starts": [{"if": [{"flag": "sky.arrival", "op": "==", "value": 1}, {"flag": "sky.paroled", "op": "==", "value": 0}], "node": "parole"}, {"node": "hello"}],
+    "nodes": {
+      "parole": {
+        "speaker": "speaker.jailer",
+        "text": "dialogue.jailer.parole",
+        "effects": [{"flag": ["sky.paroled", 1]}, {"item": ["trial_summons", 1]}, {"stage": ["withheld_rain", "arrived"]}],
+        "choices": [{"text": "dialogue.jailer.parole.choice1", "next": "regalia"}, {"text": "dialogue.jailer.parole.choice2"}]
+      },
+      "regalia": {"speaker": "speaker.jailer", "text": "dialogue.jailer.regalia"},
+      "hello": {"speaker": "speaker.jailer", "text": "dialogue.jailer.hello"}
+    }
+  },
+  {
+    "id": "lei_at_gate",
+    "starts": [{"if": [{"flag": "sky.arrival", "op": "==", "value": 3}], "node": "slipped"}, {"node": "quiet"}],
+    "nodes": {
+      "quiet": {"speaker": "speaker.captain_lei", "text": "dialogue.lei_at_gate.quiet"},
+      "slipped": {"speaker": "speaker.captain_lei", "text": "dialogue.lei_at_gate.slipped"}
+    }
+  },
+  {
+    "id": "cloud_edge",
+    "starts": [{"if": [{"power": "cloud"}], "node": "ride"}, {"node": "walk"}],
+    "nodes": {
+      "ride": {
+        "text": "dialogue.cloud_edge.ride",
+        "choices": [
+          {"text": "dialogue.cloud_edge.ride.choice1", "effects": [{"add": ["sky.warrant", -1, 0, 3]}, {"travel": ["scroll", "southern_gate"]}]},
+          {"text": "dialogue.cloud_edge.ride.choice2"}
+        ]
+      },
+      "walk": {"text": "dialogue.cloud_edge.walk"}
+    }
+  },
+  {
+    "id": "groom_ma",
+    "starts": [
+      {"if": [{"stage": ["groom_remembers", "complete"], "op": "=="}], "node": "after"},
+      {"if": [{"flag": "sky.isles.cleared", "op": ">=", "value": 1}, {"stage": ["groom_remembers", "asked"], "op": "=="}], "node": "done"},
+      {"if": [{"stage": ["groom_remembers", "asked"], "op": "=="}], "node": "waiting"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.groom_ma",
+        "text": "dialogue.groom_ma.hello",
+        "choices": [{"text": "dialogue.groom_ma.hello.choice1", "next": "ask"}, {"text": "dialogue.groom_ma.hello.choice2"}]
+      },
+      "ask": {"speaker": "speaker.groom_ma", "text": "dialogue.groom_ma.ask", "effects": [{"stage": ["groom_remembers", "asked"]}]},
+      "waiting": {"speaker": "speaker.groom_ma", "text": "dialogue.groom_ma.waiting"},
+      "done": {
+        "speaker": "speaker.groom_ma",
+        "text": "dialogue.groom_ma.done",
+        "effects": [
+          {"flag": ["sky.stable.open", 1]},
+          {"flag": ["sky.ma.testify", 1]},
+          {"power": "cloud"},
+          {"flag": ["place.southern_gate", 1]},
+          {"stage": ["groom_remembers", "complete"]},
+          {"message": "message.stable_open"}
+        ]
+      },
+      "after": {"speaker": "speaker.groom_ma", "text": "dialogue.groom_ma.after"}
+    }
+  },
+  {
+    "id": "cloud_merchant",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.cloud_merchant",
+        "text": "dialogue.cloud_merchant.hello",
+        "choices": [{"text": "dialogue.cloud_merchant.hello.choice1", "effects": [{"shop": "cloud_market"}]}, {"text": "dialogue.cloud_merchant.hello.choice2"}]
+      }
+    }
+  },
+  {
+    "id": "heaven_treasurer",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.treasurer_qian",
+        "text": "dialogue.heaven_treasurer.hello",
+        "choices": [
+          {"text": "dialogue.heaven_treasurer.hello.choice1", "next": "owe"},
+          {
+            "text": "dialogue.heaven_treasurer.hello.choice2",
+            "if": [{"flag": "heaven.debt", "op": ">=", "value": 2}, {"pearls": 300}],
+            "effects": [{"pearls": -300}, {"add": ["heaven.debt", -1, 0, 10]}],
+            "next": "paid"
+          },
+          {
+            "text": "dialogue.heaven_treasurer.hello.choice3",
+            "if": [{"flag": "heaven.debt", "op": "==", "value": 1}, {"pearls": 300}],
+            "effects": [{"pearls": -300}, {"flag": ["heaven.debt", 0]}, {"flag": ["heaven.blessings_suspended", 0]}, {"message": "message.blessings_restored"}],
+            "next": "cleared"
+          },
+          {"text": "dialogue.heaven_treasurer.hello.choice4"}
+        ]
+      },
+      "owe": {"speaker": "speaker.treasurer_qian", "text": "dialogue.heaven_treasurer.owe"},
+      "paid": {"speaker": "speaker.treasurer_qian", "text": "dialogue.heaven_treasurer.paid"},
+      "cleared": {"speaker": "speaker.treasurer_qian", "text": "dialogue.heaven_treasurer.cleared"}
+    }
+  },
+  {
+    "id": "pass_scribe",
+    "starts": [{"if": [{"item": "celestial_pass"}], "node": "has"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.pass_scribe",
+        "text": "dialogue.pass_scribe.hello",
+        "choices": [
+          {
+            "text": "dialogue.pass_scribe.hello.choice1",
+            "if": [{"pearls": 400}, {"flag": "sky.warrant", "op": "<", "value": 1}],
+            "locked": "dialogue.pass_scribe.hello.locked1",
+            "effects": [{"pearls": -400}, {"item": ["celestial_pass", 1]}],
+            "next": "sold"
+          },
+          {"text": "dialogue.pass_scribe.hello.choice2"}
+        ]
+      },
+      "sold": {"speaker": "speaker.pass_scribe", "text": "dialogue.pass_scribe.sold"},
+      "has": {"speaker": "speaker.pass_scribe", "text": "dialogue.pass_scribe.has"}
+    }
+  },
+  {
+    "id": "ministry_scribe",
+    "starts": [{"if": [{"item": "archive_key"}], "node": "has"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.ministry_scribe",
+        "text": "dialogue.ministry_scribe.hello",
+        "choices": [
+          {
+            "text": "dialogue.ministry_scribe.hello.choice1",
+            "if": [{"pearls": 150}],
+            "locked": "dialogue.ministry_scribe.hello.locked1",
+            "effects": [{"pearls": -150}, {"item": ["archive_key", 1]}],
+            "next": "sold"
+          },
+          {"text": "dialogue.ministry_scribe.hello.choice2", "next": "what"},
+          {"text": "dialogue.ministry_scribe.hello.choice3"}
+        ]
+      },
+      "what": {"speaker": "speaker.ministry_scribe", "text": "dialogue.ministry_scribe.what"},
+      "sold": {"speaker": "speaker.ministry_scribe", "text": "dialogue.ministry_scribe.sold"},
+      "has": {"speaker": "speaker.ministry_scribe", "text": "dialogue.ministry_scribe.has"}
+    }
+  },
+  {
+    "id": "earth_petitioner",
+    "starts": [{"if": [{"flag": "world.rain", "op": ">=", "value": 1}], "node": "rain"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.earth_petitioner", "text": "dialogue.earth_petitioner.hello", "effects": [{"flag": ["know.rain", 1]}]},
+      "rain": {"speaker": "speaker.earth_petitioner", "text": "dialogue.earth_petitioner.rain"}
+    }
+  },
+  {
+    "id": "crane_keeper",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.crane_keeper", "text": "dialogue.crane_keeper.hello"}}
+  },
+  {
+    "id": "elder_xu",
+    "starts": [
+      {"if": [{"flag": "sky.rogues.allied", "op": ">=", "value": 1}], "node": "allied"},
+      {"if": [{"item": "herding_orders"}], "node": "orders"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.elder_xu",
+        "text": "dialogue.elder_xu.hello",
+        "choices": [{"text": "dialogue.elder_xu.hello.choice1", "next": "who"}, {"text": "dialogue.elder_xu.hello.choice2"}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      "who": {"speaker": "speaker.elder_xu", "text": "dialogue.elder_xu.who"},
+      "orders": {
+        "speaker": "speaker.elder_xu",
+        "text": "dialogue.elder_xu.orders",
+        "effects": [{"flag": ["sky.rogues.allied", 1]}, {"message": "message.allied"}]
+      },
+      "allied": {"speaker": "speaker.elder_xu", "text": "dialogue.elder_xu.allied"}
+    }
+  },
+  {"id": "rogue_lookout", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.rogue", "text": "dialogue.rogue_lookout.hello"}}},
+  {"id": "rogue_cook", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.rogue", "text": "dialogue.rogue_cook.hello"}}},
+  {
+    "id": "camp_raided",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.celestial_guard", "text": "dialogue.camp_raided.hello"}}
+  },
+  {
+    "id": "archive_ledger",
+    "starts": [
+      {"if": [{"stage": ["misfiled_village", "heard"], "op": "=="}, {"item": "millet_petition", "op": "==", "value": 0}], "node": "petition"},
+      {"node": "read"}
+    ],
+    "nodes": {
+      "read": {"text": "dialogue.archive_ledger.read", "effects": [{"flag": ["know.rain", 1]}]},
+      "petition": {
+        "text": "dialogue.archive_ledger.petition",
+        "choices": [
+          {
+            "text": "dialogue.archive_ledger.petition.choice1",
+            "effects": [{"item": ["millet_petition", 1]}, {"stage": ["misfiled_village", "found"]}]
+          },
+          {"text": "dialogue.archive_ledger.petition.choice2"}
+        ]
+      }
+    }
+  },
+  {"id": "spark_gate", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.spark_gate.read"}}},
+  {"id": "spark_gate_out", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.spark_gate_out.read"}}},
+  {
+    "id": "curtain_switch",
+    "starts": [{"if": [{"flag": "sky.ministry.curtain_off", "op": ">=", "value": 1}], "node": "off"}, {"node": "on"}],
+    "nodes": {
+      "on": {
+        "text": "dialogue.curtain_switch.on",
+        "choices": [
+          {"text": "dialogue.curtain_switch.on.choice1", "effects": [{"flag": ["sky.ministry.curtain_off", 1]}]},
+          {"text": "dialogue.curtain_switch.on.choice2"}
+        ]
+      },
+      "off": {"text": "dialogue.curtain_switch.off"}
+    }
+  },
+  {
+    "id": "thunder_general",
+    "starts": [
+      {"if": [{"flag": "sky.rogues.allied", "op": ">=", "value": 1}, {"flag": "sky.rain.outcome", "op": "==", "value": 0}], "node": "rebel"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.thunder_general", "text": "dialogue.thunder_general.hello"},
+      "rebel": {
+        "speaker": "speaker.thunder_general",
+        "text": "dialogue.thunder_general.rebel",
+        "choices": [
+          {
+            "text": "dialogue.thunder_general.rebel.choice1",
+            "effects": [{"crime": "major"}, {"reputation": ["heaven", -10]}, {"fight": "thunder_general"}],
+            "next": "fight"
+          },
+          {"text": "dialogue.thunder_general.rebel.choice2"}
+        ]
+      },
+      "fight": {"speaker": "speaker.thunder_general", "text": "dialogue.thunder_general.fight"}
+    }
+  },
+  {
+    "id": "granary_lever",
+    "starts": [{"if": [{"flag": "sky.general.beaten", "op": ">=", "value": 1}], "node": "pull"}, {"node": "held"}],
+    "nodes": {
+      "held": {"text": "dialogue.granary_lever.held"},
+      "pull": {
+        "text": "dialogue.granary_lever.pull",
+        "choices": [
+          {
+            "text": "dialogue.granary_lever.pull.choice1",
+            "effects": [
+              {"flag": ["sky.granary.open", 1]},
+              {"reputation": ["heaven", -40]},
+              {"flag": ["sky.warrant", 3]},
+              {"flag": ["sky.rogues.rebelled", 1]},
+              {"flag": ["sky.rain.outcome", 3]},
+              {"flag": ["world.rain", 1]},
+              {"stage": ["withheld_rain", "settled"]},
+              {"stage": ["withheld_rain", "complete"]},
+              {"message": "message.rain_returns"},
+              {"flag": ["reck.called", 1]},
+              {"stage": ["hundred_nights", "called"]}
+            ],
+            "next": "opened"
+          },
+          {"text": "dialogue.granary_lever.pull.choice2"}
+        ]
+      },
+      "opened": {"text": "dialogue.granary_lever.opened"}
+    }
+  },
+  {"id": "granary_open", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.granary_open.read"}}},
+  {"id": "granary_door", "starts": [{"node": "read"}], "nodes": {"read": {"text": "dialogue.granary_door.read"}}},
+  {
+    "id": "taibai",
+    "starts": [
+      {"if": [{"flag": "sky.taibai.disgraced", "op": ">=", "value": 1}], "node": "disgraced"},
+      {"if": [{"flag": "sky.rain.outcome", "op": ">=", "value": 1}], "node": "after"},
+      {"if": [{"flag": "know.rain", "op": "==", "value": 0}, {"flag": "sky.rain.outcome", "op": "==", "value": 0}], "node": "early"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.taibai",
+        "text": "dialogue.taibai.hello",
+        "choices": [
+          {"text": "dialogue.taibai.hello.choice1", "next": "offer"},
+          {"text": "dialogue.taibai.hello.choice2", "next": "trust"},
+          {"text": "dialogue.taibai.hello.choice3"}
+        ]
+      },
+      "offer": {
+        "speaker": "speaker.taibai",
+        "text": "dialogue.taibai.offer",
+        "choices": [
+          {
+            "text": "dialogue.taibai.offer.choice1",
+            "if": [{"flag": "sky.rain.outcome", "op": "==", "value": 0}],
+            "effects": [
+              {"item": ["celestial_title", 1]},
+              {"add": ["heaven.debt", 2, 0, 10]},
+              {"add": ["demons.infamy", 10, 0, 100]},
+              {"add": ["heaven.debt", 2, 0, 10]},
+              {"add": ["demons.infamy", 10, 0, 100]},
+              {"flag": ["sky.titled", 1]},
+              {"flag": ["sky.warrant", 0]},
+              {"flag": ["sky.rain.outcome", 2]},
+              {"flag": ["world.rain", 1]},
+              {"stage": ["withheld_rain", "settled"]},
+              {"stage": ["withheld_rain", "complete"]},
+              {"message": "message.rain_returns"},
+              {"flag": ["reck.called", 1]},
+              {"stage": ["hundred_nights", "called"]}
+            ],
+            "next": "accepted"
+          },
+          {"text": "dialogue.taibai.offer.choice2"}
+        ]
+      },
+      "trust": {"speaker": "speaker.taibai", "text": "dialogue.taibai.trust"},
+      "accepted": {"speaker": "speaker.taibai", "text": "dialogue.taibai.accepted"},
+      "after": {"speaker": "speaker.taibai", "text": "dialogue.taibai.after"},
+      "disgraced": {"speaker": "speaker.taibai", "text": "dialogue.taibai.disgraced"},
+      "early": {
+        "speaker": "speaker.taibai",
+        "text": "dialogue.taibai.early",
+        "choices": [{"text": "dialogue.taibai.hello.choice2", "next": "trust"}, {"text": "dialogue.taibai.hello.choice3", "next": ""}]
+      }
+    }
+  },
+  {"id": "taibai_hall", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.taibai", "text": "dialogue.taibai_hall.hello"}}},
+  {
+    "id": "blessing_attendant",
+    "starts": [{"if": [{"flag": "heaven.blessings_suspended", "op": ">=", "value": 1}], "node": "suspended"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.blessing_attendant",
+        "text": "dialogue.blessing_attendant.hello",
+        "choices": [
+          {"text": "dialogue.blessing_attendant.hello.choice1", "effects": [{"shop": "blessings"}]},
+          {"text": "dialogue.blessing_attendant.hello.choice2", "next": "where"},
+          {"text": "dialogue.blessing_attendant.hello.choice3"}
+        ]
+      },
+      "where": {"speaker": "speaker.blessing_attendant", "text": "dialogue.blessing_attendant.where"},
+      "suspended": {
+        "speaker": "speaker.blessing_attendant",
+        "text": "dialogue.blessing_attendant.suspended",
+        "choices": [
+          {"text": "dialogue.blessing_attendant.suspended.choice1", "effects": [{"shop": "blessings"}]},
+          {"text": "dialogue.blessing_attendant.suspended.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "envoy_min",
+    "starts": [
+      {
+        "if": [
+          {"flag": "dragon.debt", "op": ">=", "value": 4},
+          {"flag": "heaven.debt", "op": ">=", "value": 4},
+          {"flag": "patron.summons", "op": "==", "value": 0}
+        ],
+        "node": "summons"
+      },
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.envoy_min",
+        "text": "dialogue.envoy_min.hello",
+        "choices": [
+          {
+            "text": "dialogue.envoy_min.hello.choice1",
+            "if": [{"item": "ebb_tide_staff"}, {"flag": "sea.treasury.ebb_tide_staff", "op": "==", "value": 3}],
+            "effects": [
+              {"item": ["ebb_tide_staff", -1]},
+              {"flag": ["sea.treasury.ebb_tide_staff", 4]},
+              {"reputation": ["dragon", 10]},
+              {"stage": ["regalia_four_seas", "complete"]}
+            ],
+            "next": "returned"
+          },
+          {
+            "text": "dialogue.envoy_min.hello.choice2",
+            "if": [{"item": "golden_chain_mail"}, {"flag": "sea.treasury.golden_chain_mail", "op": "==", "value": 3}],
+            "effects": [
+              {"item": ["golden_chain_mail", -1]},
+              {"flag": ["sea.treasury.golden_chain_mail", 4]},
+              {"reputation": ["dragon", 10]},
+              {"stage": ["regalia_four_seas", "complete"]}
+            ],
+            "next": "returned"
+          },
+          {
+            "text": "dialogue.envoy_min.hello.choice3",
+            "if": [{"item": "cloud_boots"}, {"flag": "sea.treasury.cloud_boots", "op": "==", "value": 3}],
+            "effects": [
+              {"item": ["cloud_boots", -1]},
+              {"flag": ["sea.treasury.cloud_boots", 4]},
+              {"reputation": ["dragon", 10]},
+              {"stage": ["regalia_four_seas", "complete"]}
+            ],
+            "next": "returned"
+          },
+          {
+            "text": "dialogue.envoy_min.hello.choice4",
+            "if": [{"item": "phoenix_cap"}, {"flag": "sea.treasury.phoenix_cap", "op": "==", "value": 3}],
+            "effects": [
+              {"item": ["phoenix_cap", -1]},
+              {"flag": ["sea.treasury.phoenix_cap", 4]},
+              {"reputation": ["dragon", 10]},
+              {"stage": ["regalia_four_seas", "complete"]}
+            ],
+            "next": "returned"
+          },
+          {"text": "dialogue.envoy_min.hello.choice5", "effects": [{"stage": ["regalia_four_seas", "heard"]}]}
+        ]
+      },
+      "returned": {"speaker": "speaker.envoy_min", "text": "dialogue.envoy_min.returned"},
+      "summons": {
+        "speaker": "speaker.envoy_min",
+        "text": "dialogue.envoy_min.summons",
+        "choices": [
+          {
+            "text": "dialogue.envoy_min.summons.choice1",
+            "effects": [
+              {"reputation": ["heaven", -30]},
+              {"add": ["heaven.demand_pending", 3, 0, 3]},
+              {"add": ["dragon.debt", -2, 0, 10]},
+              {"flag": ["patron.summons", 1]}
+            ],
+            "next": "defend"
+          },
+          {
+            "text": "dialogue.envoy_min.summons.choice2",
+            "effects": [{"reputation": ["dragon", -40]}, {"flag": ["sea.summons.testified", 1]}, {"signal": "reclaim_trust"}, {"flag": ["patron.summons", 2]}],
+            "next": "testify"
+          },
+          {
+            "text": "dialogue.envoy_min.summons.choice3",
+            "effects": [
+              {"add": ["dragon.debt", 2, 0, 10]},
+              {"add": ["demons.infamy", 10, 0, 100]},
+              {"add": ["heaven.debt", 2, 0, 10]},
+              {"add": ["demons.infamy", 10, 0, 100]},
+              {"flag": ["patron.summons", 3]}
+            ],
+            "next": "silent"
+          }
+        ]
+      },
+      "defend": {"speaker": "speaker.envoy_min", "text": "dialogue.envoy_min.defend"},
+      "testify": {"speaker": "speaker.envoy_min", "text": "dialogue.envoy_min.testify"},
+      "silent": {"speaker": "speaker.envoy_min", "text": "dialogue.envoy_min.silent"}
+    }
+  },
+  {
+    "id": "retired_star",
+    "starts": [
+      {"if": [{"stage": ["retired_star", "complete"], "op": "=="}], "node": "after"},
+      {"if": [{"item": "star_chart"}], "node": "chart"},
+      {"if": [{"stage": ["retired_star", "asked"], "op": "=="}], "node": "waiting"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.retired_star",
+        "text": "dialogue.retired_star.hello",
+        "choices": [{"text": "dialogue.retired_star.hello.choice1", "next": "where"}, {"text": "dialogue.retired_star.hello.choice2"}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      "where": {"speaker": "speaker.retired_star", "text": "dialogue.retired_star.where", "effects": [{"stage": ["retired_star", "asked"]}]},
+      "waiting": {"speaker": "speaker.retired_star", "text": "dialogue.retired_star.waiting"},
+      "chart": {
+        "speaker": "speaker.retired_star",
+        "text": "dialogue.retired_star.chart",
+        "effects": [{"item": ["star_chart", -1]}, {"flag": ["sky.star.testify", 1]}, {"stage": ["retired_star", "complete"]}]
+      },
+      "after": {"speaker": "speaker.retired_star", "text": "dialogue.retired_star.after"}
+    }
+  },
+  {
+    "id": "peach_tree_1",
+    "starts": [{"node": "tree"}],
+    "nodes": {
+      "tree": {
+        "text": "dialogue.peach_tree_1.tree",
+        "choices": [
+          {
+            "text": "dialogue.peach_tree_1.tree.choice1",
+            "effects": [{"item": ["immortal_peach", 1]}, {"crime": "minor"}, {"add": ["sky.peaches", 1, 0]}, {"flag": ["sky.peach.1", 1]}]
+          },
+          {"text": "dialogue.peach_tree_1.tree.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "peach_tree_2",
+    "starts": [{"node": "tree"}],
+    "nodes": {
+      "tree": {
+        "text": "dialogue.peach_tree_2.tree",
+        "choices": [
+          {
+            "text": "dialogue.peach_tree_2.tree.choice1",
+            "effects": [{"item": ["immortal_peach", 1]}, {"crime": "minor"}, {"add": ["sky.peaches", 1, 0]}, {"flag": ["sky.peach.2", 1]}]
+          },
+          {"text": "dialogue.peach_tree_2.tree.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "peach_tree_3",
+    "starts": [{"node": "tree"}],
+    "nodes": {
+      "tree": {
+        "text": "dialogue.peach_tree_3.tree",
+        "choices": [
+          {
+            "text": "dialogue.peach_tree_3.tree.choice1",
+            "effects": [{"item": ["immortal_peach", 1]}, {"crime": "minor"}, {"add": ["sky.peaches", 1, 0]}, {"flag": ["sky.peach.3", 1]}]
+          },
+          {"text": "dialogue.peach_tree_3.tree.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "peach_tree_4",
+    "starts": [{"node": "tree"}],
+    "nodes": {
+      "tree": {
+        "text": "dialogue.peach_tree_4.tree",
+        "choices": [
+          {
+            "text": "dialogue.peach_tree_4.tree.choice1",
+            "effects": [{"item": ["immortal_peach", 1]}, {"crime": "minor"}, {"add": ["sky.peaches", 1, 0]}, {"flag": ["sky.peach.4", 1]}]
+          },
+          {"text": "dialogue.peach_tree_4.tree.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "peach_tree_5",
+    "starts": [{"node": "tree"}],
+    "nodes": {
+      "tree": {
+        "text": "dialogue.peach_tree_5.tree",
+        "choices": [
+          {
+            "text": "dialogue.peach_tree_5.tree.choice1",
+            "effects": [{"item": ["immortal_peach", 1]}, {"crime": "minor"}, {"add": ["sky.peaches", 1, 0]}, {"flag": ["sky.peach.5", 1]}]
+          },
+          {"text": "dialogue.peach_tree_5.tree.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "peach_tree_6",
+    "starts": [{"node": "tree"}],
+    "nodes": {
+      "tree": {
+        "text": "dialogue.peach_tree_6.tree",
+        "choices": [
+          {
+            "text": "dialogue.peach_tree_6.tree.choice1",
+            "effects": [{"item": ["immortal_peach", 1]}, {"crime": "minor"}, {"add": ["sky.peaches", 1, 0]}, {"flag": ["sky.peach.6", 1]}]
+          },
+          {"text": "dialogue.peach_tree_6.tree.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "peach_keeper",
+    "starts": [{"if": [{"flag": "sky.peaches", "op": ">=", "value": 1}], "node": "angry"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.peach_keeper", "text": "dialogue.peach_keeper.hello"},
+      "angry": {"speaker": "speaker.peach_keeper", "text": "dialogue.peach_keeper.angry"}
+    }
+  },
+  {
+    "id": "lord_shu",
+    "starts": [{"if": [{"flag": "sky.rain.outcome", "op": "==", "value": 1}], "node": "disgraced"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.lord_shu",
+        "text": "dialogue.lord_shu.hello",
+        "choices": [
+          {"text": "dialogue.lord_shu.hello.choice1", "next": "notin", "if": [{"flag": "know.queue", "op": ">=", "value": 1}]},
+          {"text": "dialogue.lord_shu.hello.choice_where", "if": [{"flag": "know.queue", "op": "==", "value": 0}], "next": "where"},
+          {"text": "dialogue.lord_shu.hello.choice2", "next": "decree"},
+          {"text": "dialogue.lord_shu.hello.choice3"}
+        ],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      "notin": {"speaker": "speaker.lord_shu", "text": "dialogue.lord_shu.notin", "effects": [{"flag": ["know.queue", 1]}]},
+      "decree": {"speaker": "speaker.lord_shu", "text": "dialogue.lord_shu.decree"},
+      "disgraced": {"speaker": "speaker.lord_shu", "text": "dialogue.lord_shu.disgraced"},
+      "where": {"speaker": "speaker.lord_shu", "text": "dialogue.lord_shu.where", "effects": [{"flag": ["know.queue", 1]}], "next": ""}
+    }
+  },
+  {
+    "id": "clerk_bo",
+    "starts": [
+      {"if": [{"flag": "sky.decree.given", "op": ">=", "value": 1}], "node": "after"},
+      {"if": [{"item": "millet_petition"}], "node": "petition"},
+      {"if": [{"stage": ["misfiled_village", "heard"], "op": "=="}], "node": "waiting"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.clerk_bo",
+        "text": "dialogue.clerk_bo.hello",
+        "choices": [
+          {"text": "dialogue.clerk_bo.hello.choice1", "next": "cost"},
+          {"text": "dialogue.clerk_bo.hello.choice2", "next": "secret"},
+          {"text": "dialogue.clerk_bo.hello.choice3"}
+        ],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      "cost": {
+        "speaker": "speaker.clerk_bo",
+        "text": "dialogue.clerk_bo.cost",
+        "choices": [
+          {
+            "text": "dialogue.clerk_bo.cost.choice1",
+            "if": [{"pearls": 500}],
+            "locked": "dialogue.clerk_bo.cost.locked1",
+            "effects": [{"pearls": -500}, {"item": ["rain_decree", 1]}, {"flag": ["sky.decree.given", 1]}, {"flag": ["sky.decree.bought", 1]}],
+            "next": "sold"
+          },
+          {"text": "dialogue.clerk_bo.cost.choice2"}
+        ]
+      },
+      "secret": {"speaker": "speaker.clerk_bo", "text": "dialogue.clerk_bo.secret", "effects": [{"stage": ["misfiled_village", "heard"]}]},
+      "sold": {"speaker": "speaker.clerk_bo", "text": "dialogue.clerk_bo.sold"},
+      "waiting": {"speaker": "speaker.clerk_bo", "text": "dialogue.clerk_bo.waiting"},
+      "petition": {
+        "speaker": "speaker.clerk_bo",
+        "text": "dialogue.clerk_bo.petition",
+        "effects": [
+          {"item": ["millet_petition", -1]},
+          {"item": ["rain_decree", 1]},
+          {"flag": ["sky.decree.given", 1]},
+          {"stage": ["misfiled_village", "complete"]}
+        ]
+      },
+      "after": {"speaker": "speaker.clerk_bo", "text": "dialogue.clerk_bo.after"}
+    }
+  },
+  {
+    "id": "petitioner",
+    "starts": [{"if": [{"flag": "world.rain", "op": ">=", "value": 1}], "node": "rain"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.petitioner", "text": "dialogue.petitioner.hello"},
+      "rain": {"speaker": "speaker.petitioner", "text": "dialogue.petitioner.rain"}
+    }
+  },
+  {
+    "id": "stable_master",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.stable_master", "text": "dialogue.stable_master.hello"}}
+  },
+  {"id": "heavenly_horse", "starts": [{"node": "hello"}], "nodes": {"hello": {"text": "dialogue.heavenly_horse.hello"}}},
+  {
+    "id": "vault_lock",
+    "starts": [{"node": "lock"}],
+    "nodes": {
+      "lock": {
+        "text": "dialogue.vault_lock.lock",
+        "choices": [
+          {"text": "dialogue.vault_lock.lock.choice1", "effects": [{"flag": ["sky.vault.open", 1]}, {"crime": "major"}]},
+          {"text": "dialogue.vault_lock.lock.choice2"}
+        ]
+      }
+    }
+  },
+  {
+    "id": "erlang",
+    "starts": [{"if": [{"flag": "sea.treasury.trial_won", "op": ">=", "value": 1}], "node": "formal"}, {"node": "hello"}],
+    "nodes": {
+      "formal": {"speaker": "speaker.erlang", "text": "dialogue.erlang.formal"},
+      "hello": {"speaker": "speaker.erlang", "text": "dialogue.erlang.hello"}
+    }
+  },
+  {
+    "id": "censor_wen",
+    "starts": [
+      {
+        "if": [
+          {"flag": "sky.trial.held", "op": "==", "value": 0},
+          {"flag": "sky.champion.rematch", "op": "==", "value": 1},
+          {"flag": "sky.champion.fighting", "op": "==", "value": 0}
+        ],
+        "node": "rematch"
+      },
+      {"if": [{"flag": "sky.trial.held", "op": "==", "value": 0}], "node": "hearing"},
+      {
+        "if": [{"flag": "sky.trial.result", "op": "==", "value": 1}, {"flag": "sky.rain.outcome", "op": "==", "value": 0}, {"item": "rain_decree"}],
+        "node": "late_decree"
+      },
+      {"node": "after"}
+    ],
+    "nodes": {
+      "hearing": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.hearing",
+        "choices": [
+          {
+            "text": "dialogue.censor_wen.hearing.choice1",
+            "effects": [{"flag": ["sky.trial.decree", 0]}, {"signal": "trial_tally"}],
+            "next": "charges"
+          },
+          {"text": "dialogue.censor_wen.hearing.choice2"}
+        ]
+      },
+      "charges": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.charges",
+        "choices": [
+          {
+            "text": "dialogue.censor_wen.charges.choice1",
+            "if": [{"item": "rain_decree"}, {"flag": "sky.trial.decree", "op": "==", "value": 0}],
+            "effects": [{"add": ["sky.trial.net", -2, -9]}, {"flag": ["sky.trial.decree", 1]}],
+            "next": "decree"
+          },
+          {"text": "dialogue.censor_wen.charges.choice2", "if": [{"flag": "sky.trial.net", "op": "<=", "value": 0}], "next": "cleared"},
+          {
+            "text": "dialogue.censor_wen.charges.choice3",
+            "if": [{"flag": "sky.trial.net", "op": ">=", "value": 1}, {"flag": "sea.treasury.trial_won", "op": ">=", "value": 1}],
+            "next": "duel"
+          },
+          {
+            "text": "dialogue.censor_wen.charges.choice4",
+            "if": [{"flag": "sky.trial.net", "op": ">=", "value": 1}, {"flag": "sea.treasury.trial_won", "op": "==", "value": 0}],
+            "next": "ambush"
+          },
+          {"text": "dialogue.censor_wen.charges.choice5"}
+        ]
+      },
+      "decree": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.decree",
+        "choices": [
+          {"text": "dialogue.censor_wen.decree.choice1", "if": [{"flag": "sky.trial.net", "op": "<=", "value": 0}], "next": "cleared"},
+          {
+            "text": "dialogue.censor_wen.decree.choice2",
+            "if": [{"flag": "sky.trial.net", "op": ">=", "value": 1}, {"flag": "sea.treasury.trial_won", "op": ">=", "value": 1}],
+            "next": "duel"
+          },
+          {
+            "text": "dialogue.censor_wen.decree.choice3",
+            "if": [{"flag": "sky.trial.net", "op": ">=", "value": 1}, {"flag": "sea.treasury.trial_won", "op": "==", "value": 0}],
+            "next": "ambush"
+          },
+          {"text": "dialogue.censor_wen.decree.choice4"}
+        ]
+      },
+      "cleared": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.cleared",
+        "effects": [
+          {"flag": ["sky.trial.held", 1]},
+          {"flag": ["sky.trial.result", 1]},
+          {"restore": true},
+          {"flag": ["sky.confiscated", 0]},
+          {"flag": ["sky.warrant", 0]},
+          {"stage": ["withheld_rain", "trial"]},
+          {"stage": ["regalia_four_seas", "recovered"]}
+        ],
+        "choices": [
+          {
+            "text": "dialogue.censor_wen.cleared.choice1",
+            "if": [{"flag": "sky.trial.decree", "op": ">=", "value": 1}],
+            "effects": [
+              {"flag": ["sky.taibai.disgraced", 1]},
+              {"flag": ["sky.rain.outcome", 1]},
+              {"flag": ["world.rain", 1]},
+              {"stage": ["withheld_rain", "settled"]},
+              {"stage": ["withheld_rain", "complete"]},
+              {"message": "message.rain_returns"},
+              {"flag": ["reck.called", 1]},
+              {"stage": ["hundred_nights", "called"]}
+            ],
+            "next": "expose"
+          },
+          {"text": "dialogue.censor_wen.cleared.choice2"}
+        ]
+      },
+      "expose": {"speaker": "speaker.censor_wen", "text": "dialogue.censor_wen.expose"},
+      "duel": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.duel",
+        "choices": [
+          {"text": "dialogue.censor_wen.duel.choice1", "effects": [{"flag": ["sky.champion.fighting", 1]}, {"fight": "champion"}], "next": "fight"},
+          {
+            "text": "dialogue.censor_wen.duel.choice2",
+            "effects": [
+              {"flag": ["sky.trial.held", 1]},
+              {"flag": ["sky.trial.result", 2]},
+              {"flag": ["sky.warrant", 3]},
+              {"stage": ["withheld_rain", "trial"]},
+              {"message": "message.thrown_out"},
+              {"travel": ["inner_heaven", "from_judgment"]}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "ambush": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.ambush",
+        "effects": [{"flag": ["sky.champion.fighting", 1]}, {"fight": "champion"}]
+      },
+      "fight": {"speaker": "speaker.censor_wen", "text": "dialogue.censor_wen.fight"},
+      "refused": {"speaker": "speaker.censor_wen", "text": "dialogue.censor_wen.refused"},
+      "rematch": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.rematch",
+        "choices": [
+          {
+            "text": "dialogue.censor_wen.rematch.choice1",
+            "effects": [{"flag": ["sky.champion.fighting", 1]}, {"flag": ["sky.champion.rematch", 2]}, {"fight": "champion"}],
+            "next": "fight"
+          },
+          {
+            "text": "dialogue.censor_wen.rematch.choice2",
+            "effects": [
+              {"flag": ["sky.trial.held", 1]},
+              {"flag": ["sky.trial.result", 2]},
+              {"flag": ["sky.warrant", 3]},
+              {"stage": ["withheld_rain", "trial"]},
+              {"message": "message.thrown_out"},
+              {"travel": ["inner_heaven", "from_judgment"]}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "late_decree": {
+        "speaker": "speaker.censor_wen",
+        "text": "dialogue.censor_wen.late_decree",
+        "choices": [
+          {
+            "text": "dialogue.censor_wen.late_decree.choice1",
+            "effects": [
+              {"flag": ["sky.trial.decree", 1]},
+              {"flag": ["sky.taibai.disgraced", 1]},
+              {"flag": ["sky.rain.outcome", 1]},
+              {"flag": ["world.rain", 1]},
+              {"stage": ["withheld_rain", "settled"]},
+              {"stage": ["withheld_rain", "complete"]},
+              {"message": "message.rain_returns"},
+              {"flag": ["reck.called", 1]},
+              {"stage": ["hundred_nights", "called"]}
+            ],
+            "next": "expose"
+          },
+          {"text": "dialogue.censor_wen.late_decree.choice2"}
+        ]
+      },
+      "after": {"speaker": "speaker.censor_wen", "text": "dialogue.censor_wen.after"}
+    }
+  },
+  {
+    "id": "dragon_herald",
+    "starts": [
+      {"if": [{"flag": "dragon.demand.deserter", "op": "==", "value": 0}], "node": "deserter"},
+      {"if": [{"flag": "dragon.demand.tax", "op": "==", "value": 0}], "node": "tax"},
+      {"if": [{"flag": "dragon.demand.tribute", "op": "==", "value": 0}], "node": "tribute"},
+      {"node": "nothing"}
+    ],
+    "nodes": {
+      "deserter": {
+        "speaker": "speaker.crab_herald",
+        "text": "dialogue.dragon_herald.deserter",
+        "choices": [
+          {
+            "text": "dialogue.dragon_herald.deserter.choice1",
+            "if": [{"flag": "sea.deserter.outcome", "op": "==", "value": 2}],
+            "effects": [
+              {"flag": ["dragon.demand.deserter", 1]},
+              {"add": ["dragon.debt", -2, 0, 10]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 0, 20, 100]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.dragon_herald.deserter.choice2",
+            "if": [{"flag": "sea.deserter.outcome", "op": ">=", "value": 1}, {"flag": "sea.deserter.outcome", "op": "!=", "value": 2}],
+            "effects": [
+              {"flag": ["dragon.demand.deserter", 1]},
+              {"add": ["dragon.debt", -2, 0, 10]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 15, 20, 100]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.dragon_herald.deserter.choice_barracks",
+            "if": [{"flag": "sea.deserter.met", "op": ">=", "value": 1}, {"flag": "sea.deserter.outcome", "op": "==", "value": 0}],
+            "effects": [
+              {"flag": ["dragon.demand.deserter", 1]},
+              {"flag": ["patron.any_met", 1]},
+              {"flag": ["sea.deserter.outcome", 2]},
+              {"stage": ["crab_deserter", "turned_in"]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.dragon_herald.deserter.choice_unknown",
+            "if": [{"flag": "sea.deserter.met", "op": "==", "value": 0}],
+            "effects": [{"flag": ["dragon.demand.deserter", 2]}],
+            "next": "unknown"
+          },
+          {
+            "text": "dialogue.dragon_herald.deserter.choice3",
+            "effects": [
+              {"flag": ["dragon.demand.deserter", 3]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"reputation": ["dragon", -20]},
+              {"add": ["dragon.refusals", 1, 0]},
+              {"signal": "patron_refused"}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "tax": {
+        "speaker": "speaker.crab_herald",
+        "text": "dialogue.dragon_herald.tax",
+        "choices": [
+          {
+            "text": "dialogue.dragon_herald.tax.choice1",
+            "effects": [
+              {"flag": ["dragon.demand.tax", 1]},
+              {"add": ["dragon.debt", -2, 0, 10]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 0, 20, 100]},
+              {"reputation": ["towns", -15]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.dragon_herald.tax.choice2",
+            "if": [{"pearls": 500}],
+            "locked": "dialogue.dragon_herald.tax.locked2",
+            "effects": [
+              {"flag": ["dragon.demand.tax", 2]},
+              {"add": ["dragon.debt", -2, 0, 10]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 0, 20, 100]},
+              {"pearls": -500}
+            ],
+            "next": "paid"
+          },
+          {
+            "text": "dialogue.dragon_herald.tax.choice3",
+            "effects": [
+              {"flag": ["dragon.demand.tax", 3]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"reputation": ["dragon", -20]},
+              {"add": ["dragon.refusals", 1, 0]},
+              {"signal": "patron_refused"}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "paid": {"speaker": "speaker.crab_herald", "text": "dialogue.dragon_herald.paid"},
+      "tribute": {
+        "speaker": "speaker.crab_herald",
+        "text": "dialogue.dragon_herald.tribute",
+        "choices": [
+          {
+            "text": "dialogue.dragon_herald.tribute.choice1",
+            "effects": [
+              {"flag": ["dragon.demand.tribute", 1]},
+              {"add": ["dragon.debt", -2, 0, 10]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 0, 20, 100]},
+              {"flag": ["patron.tithe", 20]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.dragon_herald.tribute.choice2",
+            "effects": [
+              {"flag": ["dragon.demand.tribute", 3]},
+              {"add": ["dragon.demand_pending", -1, 0, 3]},
+              {"reputation": ["dragon", -20]},
+              {"add": ["dragon.refusals", 1, 0]},
+              {"signal": "patron_refused"}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "met": {"speaker": "speaker.crab_herald", "text": "dialogue.dragon_herald.met"},
+      "refused": {"speaker": "speaker.crab_herald", "text": "dialogue.dragon_herald.refused"},
+      "nothing": {"speaker": "speaker.crab_herald", "text": "dialogue.dragon_herald.nothing", "effects": [{"flag": ["dragon.demand_pending", 0]}]},
+      "unknown": {"speaker": "speaker.crab_herald", "text": "dialogue.dragon_herald.unknown", "next": ""}
+    }
+  },
+  {
+    "id": "heaven_herald",
+    "starts": [
+      {"if": [{"flag": "heaven.demand.hermit", "op": "==", "value": 0}], "node": "hermit"},
+      {"if": [{"flag": "heaven.demand.rebels", "op": "==", "value": 0}], "node": "rebels"},
+      {"if": [{"flag": "heaven.demand.overseer", "op": "==", "value": 0}], "node": "overseer"},
+      {"node": "nothing"}
+    ],
+    "nodes": {
+      "hermit": {
+        "speaker": "speaker.heaven_herald",
+        "text": "dialogue.heaven_herald.hermit",
+        "choices": [
+          {
+            "text": "dialogue.heaven_herald.hermit.choice1",
+            "effects": [
+              {"flag": ["heaven.demand.hermit", 1]},
+              {"add": ["heaven.debt", -2, 0, 10]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 15, 20, 100]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.heaven_herald.hermit.choice2",
+            "effects": [
+              {"flag": ["heaven.demand.hermit", 2]},
+              {"add": ["heaven.debt", -2, 0, 10]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 0, 20, 100]}
+            ],
+            "next": "warned"
+          },
+          {
+            "text": "dialogue.heaven_herald.hermit.choice3",
+            "effects": [
+              {"flag": ["heaven.demand.hermit", 3]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"reputation": ["heaven", -20]},
+              {"add": ["sky.warrant", 1, 0, 3]},
+              {"flag": ["heaven.blessings_suspended", 1]},
+              {"add": ["heaven.refusals", 1, 0]},
+              {"signal": "patron_refused"},
+              {"message": "message.blessings_suspended"}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "warned": {"speaker": "speaker.heaven_herald", "text": "dialogue.heaven_herald.warned"},
+      "rebels": {
+        "speaker": "speaker.heaven_herald",
+        "text": "dialogue.heaven_herald.rebels",
+        "choices": [
+          {
+            "text": "dialogue.heaven_herald.rebels.choice1",
+            "effects": [
+              {"flag": ["heaven.demand.rebels", 1]},
+              {"add": ["heaven.debt", -2, 0, 10]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 15, 20, 100]},
+              {"flag": ["sky.rogues.allied", 0]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.heaven_herald.rebels.choice2",
+            "effects": [
+              {"flag": ["heaven.demand.rebels", 2]},
+              {"add": ["heaven.debt", -2, 0, 10]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 0, 20, 100]},
+              {"flag": ["heaven.rebels_fooled", 1]}
+            ],
+            "next": "fooled"
+          },
+          {
+            "text": "dialogue.heaven_herald.rebels.choice3",
+            "effects": [
+              {"flag": ["heaven.demand.rebels", 3]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"reputation": ["heaven", -20]},
+              {"add": ["sky.warrant", 1, 0, 3]},
+              {"flag": ["heaven.blessings_suspended", 1]},
+              {"add": ["heaven.refusals", 1, 0]},
+              {"signal": "patron_refused"},
+              {"message": "message.blessings_suspended"}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "fooled": {"speaker": "speaker.heaven_herald", "text": "dialogue.heaven_herald.fooled"},
+      "overseer": {
+        "speaker": "speaker.heaven_herald",
+        "text": "dialogue.heaven_herald.overseer",
+        "choices": [
+          {
+            "text": "dialogue.heaven_herald.overseer.choice1",
+            "effects": [
+              {"flag": ["heaven.demand.overseer", 1]},
+              {"add": ["heaven.debt", -2, 0, 10]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"flag": ["patron.any_met", 1]},
+              {"add": ["demons.infamy", 0, 20, 100]},
+              {"flag": ["heaven.overseer", 1]}
+            ],
+            "next": "met"
+          },
+          {
+            "text": "dialogue.heaven_herald.overseer.choice2",
+            "effects": [
+              {"flag": ["heaven.demand.overseer", 3]},
+              {"add": ["heaven.demand_pending", -1, 0, 3]},
+              {"reputation": ["heaven", -20]},
+              {"add": ["sky.warrant", 1, 0, 3]},
+              {"flag": ["heaven.blessings_suspended", 1]},
+              {"add": ["heaven.refusals", 1, 0]},
+              {"signal": "patron_refused"},
+              {"message": "message.blessings_suspended"}
+            ],
+            "next": "refused"
+          }
+        ]
+      },
+      "met": {"speaker": "speaker.heaven_herald", "text": "dialogue.heaven_herald.met"},
+      "refused": {"speaker": "speaker.heaven_herald", "text": "dialogue.heaven_herald.refused"},
+      "nothing": {"speaker": "speaker.heaven_herald", "text": "dialogue.heaven_herald.nothing", "effects": [{"flag": ["heaven.demand_pending", 0]}]}
+    }
+  },
+  {"id": "overseer", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.overseer", "text": "dialogue.overseer.hello"}}},
+  {"id": "crab_post", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.crab_post", "text": "dialogue.crab_post.hello"}}}
+]

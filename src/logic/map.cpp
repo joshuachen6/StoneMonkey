@@ -43,7 +43,7 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
     m.width = map->getSize().x; m.height = map->getSize().y;
     float k = (float)TILE / map->getTileSize().x;      // maps are measured in picture pixels, the game in units of a sixteenth of a tile
     m.name = prop(*map, "name"); m.kind = prop(*map, "kind"); m.music = prop(*map, "music");
-    m.ambient = number(*map, "ambient", 1); m.sea = flag(*map, "sea"); m.bossSeals = flag(*map, "boss_seals");
+    m.ambient = number(*map, "ambient", 1); m.sea = flag(*map, "sea"); m.sky = flag(*map, "sky"); m.bossSeals = flag(*map, "boss_seals");
 
     int terrainFirst = 0, collisionFirst = 0;
     for (auto& t : map->getTilesets()) {
@@ -52,7 +52,7 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
     }
     auto cells = [&](tson::Layer& l) {
         std::vector<Cell> c;
-        for (auto gid : l.getData()) c.push_back((int)gid < collisionFirst ? Cell::Open : (Cell)std::min(2, (int)gid - collisionFirst));
+        for (auto gid : l.getData()) c.push_back((int)gid < collisionFirst ? Cell::Open : (Cell)std::min(3, (int)gid - collisionFirst));
         return c;
     };
     for (auto& l : map->getLayers()) {
@@ -78,6 +78,7 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
                 b.dir = (int)number(o, "dir", 0); b.solid = flag(o, "solid"); b.waits = flag(o, "waits"); b.once = flag(o, "once");
                 b.point = {number(o, "to_x", 0) * k, number(o, "to_y", 0) * k};
                 b.flow = {number(o, "flow_x", 0), number(o, "flow_y", 0)}; b.boss = prop(o, "boss"); b.standsFor = prop(o, "stands_for"); b.ambient = number(o, "ambient", 1);
+                b.period = number(o, "period", 0); b.pause = number(o, "pause", 0); b.douse = prop(o, "douse"); b.delay = number(o, "delay", 0);
                 b.conditions = conditionsOf(prop(o, "if"));
                 std::string e = prop(o, "effects");
                 if (!e.empty()) b.effects = parseEffects(json::parse(e));
@@ -86,6 +87,7 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
         }
     }
     size_t n = (size_t)m.width * m.height;
+    for (auto c : m.collision) m.gaps |= c == Cell::Gap;
     if (m.collision.size() != n) { error = "missing or wrong-sized collision layer"; return false; }
     if (!m.flood.empty() && m.flood.size() != n) { error = "wrong-sized flood_collision layer"; return false; }
     for (auto& l : m.layers) if (l.tiles.size() != n) { error = "wrong-sized layer " + l.name; return false; }

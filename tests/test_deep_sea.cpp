@@ -190,8 +190,8 @@ TEST_CASE("Out of Shell: all 3 solutions for the deserting crab soldier") {
     }
 }
 
-TEST_CASE("The Vault of Arms: legendary weapons by Trust, Trial, and Theft") {
-    {   // Trust: clear Trench ruins for Lin + dragon >= 40 -> Royal Vault Writ -> claim Tide-Splitter Halberd
+TEST_CASE("The Regalia of the Four Seas: by Trust, Trial, and Theft") {
+    {   // Trust: clear Trench ruins for Lin + dragon >= 40 -> Royal Vault Writ -> the Golden Chain Mail, as a gift the palace remembers
         Game g = inDeep(2);
         D::world(g).reputation["dragon"] = 30;
         go(g, 30, 48); killGroup(g, "trench_ruins");
@@ -203,11 +203,14 @@ TEST_CASE("The Vault of Arms: legendary weapons by Trust, Trial, and Theft") {
         use(g, "treasury_keeper"); say(g, "Royal Vault Writ"); finish(g);
         CHECK(g.character().count("vault_writ") == 1);
         CHECK(g.world().flag("sea.treasury.method") == 1);
-        go(g, 15, 20); use(g, "rack_halberd"); say(g, "Claim the weapon"); finish(g);
-        CHECK(g.character().count("tide_halberd") == 1);
+        go(g, 18, 20); use(g, "rack_mail"); say(g, "Dragon King's gift"); finish(g);
+        CHECK(g.character().count("golden_chain_mail") == 1);
+        CHECK(g.world().flag("sea.treasury.golden_chain_mail") == 1);
+        CHECK(g.world().flag("dragon.debt") == 1);
+        CHECK(g.world().flag("demons.infamy") == 5);
         CHECK(g.world().stage("dragon_armory") == "complete");
     }
-    {   // Trial: challenge and defeat Vault Warden, currents reverse in phase 2, claim Jade Dragon Staff
+    {   // Trial: challenge and defeat Vault Warden, currents reverse in phase 2, claim the Ebb-Tide Staff, owing nothing
         Game g = inDeep(2);
         g.enterMap("treasury", "from_palace"); step(g, 1);
         go(g, 20, 14); use(g, "warden_npc"); say(g, "Trial of Arms"); step(g, 2);
@@ -228,16 +231,19 @@ TEST_CASE("The Vault of Arms: legendary weapons by Trust, Trial, and Theft") {
         killGroup(g, "vault_warden");
         CHECK(g.world().flag("sea.treasury.trial_won") == 1);
         CHECK(g.world().flag("sea.treasury.method") == 2);
-        go(g, 20, 20); use(g, "rack_staff"); say(g, "Claim the weapon"); finish(g);
-        CHECK(g.character().count("jade_dragon_staff") == 1);
+        go(g, 14, 20); use(g, "rack_staff"); say(g, "by the Warden's leave"); finish(g);
+        CHECK(g.character().count("ebb_tide_staff") == 1);
+        CHECK(g.world().flag("sea.treasury.ebb_tide_staff") == 2);
+        CHECK(g.world().flag("dragon.debt") == 0);
         CHECK(g.world().stage("dragon_armory") == "complete");
     }
-    {   // Theft: pry Abyssal Iron Cudgel immediately -> dragon -60 -> palace hostile, forge closes, gate bars
+    {   // Theft: pry the Cloud-Stepping Boots immediately -> dragon -60 -> palace hostile, forge closes, gate bars
         Game g = inDeep(1);
         g.enterMap("treasury", "from_drain"); step(g, 1);
         int rep = g.world().rep("dragon");
-        go(g, 25, 20); use(g, "rack_cudgel"); say(g, "Pry the seal"); finish(g);
-        CHECK(g.character().count("abyssal_cudgel") == 1);
+        go(g, 22, 20); use(g, "rack_boots"); say(g, "Pry the seal"); finish(g);
+        CHECK(g.character().count("cloud_boots") == 1);
+        CHECK(g.world().flag("sea.treasury.cloud_boots") == 3);
         CHECK(g.world().flag("sea.treasury.stolen") == 1);
         CHECK(g.world().flag("sea.treasury.method") == 3);
         CHECK(g.world().rep("dragon") == std::max(-100, rep - 60));
@@ -324,8 +330,8 @@ TEST_CASE("the Vault Warden can be defeated by careful play with late-sea gear, 
             c.level = 9; c.vitality = 4; c.strength = 4;
             c.items.push_back({"reef_staff", 1, 2}); c.weapon = "reef_staff";
             c.items.push_back({"admirals_coat", 1, 1}); c.armor = "admirals_coat";
-            g.enterMap("treasury", "from_palace"); step(g, 1 + i * 7);
-            go(g, 20, 14); use(g, "warden_npc"); say(g, "Trial of Arms"); step(g, 2 + i * 11);
+            g.enterMap("treasury", "from_palace"); step(g, 1 + i % 10 * 7);
+            go(g, 20, 14); use(g, "warden_npc"); say(g, "Trial of Arms"); step(g, 2 + i % 10 * 11);
             D::player(g).hp = g.maxHealth();
             Bot b{mistakes};
             bool done = false;
@@ -339,24 +345,26 @@ TEST_CASE("the Vault Warden can be defeated by careful play with late-sea gear, 
         MESSAGE("mistakes=" << mistakes << " won=" << won << " died=" << died << " timeout=" << timeout);
         return won;
     };
-    int careful = sim(0, 10), careless = sim(1, 10);
-    CHECK(careful >= 8);
+    int careful = sim(0, 60), careless = sim(1, 10);
+    CHECK(careful >= 36);    // about 43 of 60; ten fights were too few to tell a change from luck
     CHECK(careless <= 2);
 }
 
-TEST_CASE("legendary weapons and sea armors apply their distinct passive perks") {
+TEST_CASE("the regalia and sea armors apply their distinct passive perks") {
     Game g = arena();
-    D::character(g).items.push_back({"jade_dragon_staff", 1, 0});
-    D::character(g).items.push_back({"abyssal_cudgel", 1, 0});
-    D::character(g).items.push_back({"dragon_armor", 1, 0});
-    CHECK(g.equip("jade_dragon_staff"));
-    CHECK(g.maxSpirit() == doctest::Approx(85));
-    CHECK(g.equip("abyssal_cudgel"));
-    CHECK(g.defense() == doctest::Approx(12));
-    CHECK(g.maxHealth() == doctest::Approx(125));
+    for (auto id : {"ebb_tide_staff", "golden_chain_mail", "cloud_boots", "phoenix_cap", "dragon_armor"}) D::character(g).items.push_back({id, 1, 0});
+    float spirit = g.maxSpirit();
+    CHECK(g.equip("ebb_tide_staff"));
+    CHECK(g.equip("phoenix_cap"));
+    CHECK(g.maxSpirit() == doctest::Approx(spirit + 20));
+    CHECK(g.equip("golden_chain_mail"));
+    CHECK(g.defense() == doctest::Approx(56));
     CHECK(g.equip("dragon_armor"));
-    CHECK(g.defense() == doctest::Approx(66));
-    CHECK(g.maxHealth() == doctest::Approx(150));
+    CHECK(g.defense() == doctest::Approx(54));
+    CHECK(g.charms(&ItemDef::airTicks) == 0);
+    CHECK(g.equip("cloud_boots"));
+    CHECK(g.charms(&ItemDef::airTicks) == doctest::Approx(12));
+    CHECK(g.charms(&ItemDef::fallSaving) == doctest::Approx(.67f));
 }
 
 TEST_CASE("new Trench, Palace, and Treasury landmarks and NPCs work") {
@@ -391,7 +399,8 @@ TEST_CASE("new Trench, Palace, and Treasury landmarks and NPCs work") {
     use(g, "innkeeper_su"); say(g, "Palace Court"); finish(g);
     use(g, "coral_bard"); say(g, "Sing a verse"); finish(g);
     g.enterMap("imperial_archive", "from_court"); step(g, 1);
-    use(g, "archive_keeper"); say(g, "drought on the surface"); finish(g);
+    use(g, "archive_keeper"); say(g, "dragons still bring the rain"); finish(g);   // the drought is news to someone who has not seen the plain
+    CHECK(g.world().flag("know.rain") == 1);
     use(g, "archive_heaven"); finish(g);
     g.enterMap("garrison_hall", "from_city"); step(g, 1);
     use(g, "garrison_captain"); finish(g);
@@ -465,16 +474,71 @@ TEST_CASE("the vault stays shut while the Warden fights") {
 }
 
 TEST_CASE("the stream does not carry the guards away from the palace gate") {
-    for (bool turned : {false, true}) {
-        CAPTURE(turned);
+    for (bool turned : {false, true}) for (bool angry : {false, true}) {
+        CAPTURE(turned); CAPTURE(angry);
         Game g = inDeep(1); if (turned) turnTrenchPillars(g);
-        go(g, 66, 61); use(g, "palace_gate"); say(g, "clear the gate myself"); step(g, 2);
+        if (angry) { D::world(g).reputation["dragon"] = -60; D::refresh(g); go(g, 66, 62); }     // no talking first
+        else { go(g, 66, 61); use(g, "palace_gate"); say(g, "clear the gate myself"); step(g, 2); }
         int guards = 0;
         Vec2 lure = tile(48, 61);                           // the player waits far out in the stream
         for (int i = 0; i < 60 * 30; i++) { D::player(g).hp = g.maxHealth(); D::player(g).pos = i % 600 < 400 ? lure : tile(64, 61); g.update({}); }
-        g.enemies().each([&](const Enemy& e) { if (e.group == "gate_guards" || e.group == "trench_patrol") { guards++; CAPTURE(e.spawnId); CHECK(e.pos.x > 60.5f * 16); } });
-        CHECK(guards >= 5);
+        g.enemies().each([&](const Enemy& e) { if (e.group == "gate_guards" || e.group == "causeway_patrol") { guards++; CAPTURE(e.spawnId); CHECK(e.pos.x > 60.5f * 16); } });
+        CHECK(guards == (angry ? 6 : 3));
     }
+}
+
+static int soldiers(const Game& g) { int n = 0; g.enemies().each([&](const Enemy& e) { n += e.def->faction == "dragon"; }); return n; }
+
+TEST_CASE("the Dragon King's soldiers fight only when he is angry, everywhere in the sea") {
+    // every sea map, at every point of the story
+    for (int tax : {0, 1, 2, 3}) {
+        Game g = inDeep(tax); auto& w = D::world(g);   // one game per tax outcome; every other flag is set afresh for each case
+        for (std::string id : {"upper_sea", "flagship_hold", "deep_sea", "treasury", "palace_throne", "imperial_archive", "garrison_hall", "jade_inn"})
+        for (int fleet : {0, 1, 2}) for (int ruler : {0, 1, 2, 3}) for (int barred : {0, 1}) {
+            CAPTURE(id); CAPTURE(tax); CAPTURE(fleet); CAPTURE(ruler); CAPTURE(barred);
+            w.flags["sea.fleet.outcome"] = fleet; w.flags["sea.ruler"] = ruler; w.flags["sea.steadied"] = ruler > 0;
+            w.flags["sea.gate.barred"] = barred; w.flags["sea.vault_front.open"] = !barred;
+            for (int rep : {-49, 0, 60}) {
+                w.reputation["dragon"] = rep;
+                REQUIRE(g.enterMap(id, id == "upper_sea" ? "tide_stairs" : "")); step(g, 1);
+                CAPTURE(rep); CHECK(soldiers(g) == 0);
+            }
+        }
+    }
+    // the same people, on both sides of the line, and never twice
+    for (auto [map, entry, guards] : {std::tuple{"upper_sea", "tide_stairs", std::vector<std::string>{"shallows_guard_1", "shallows_guard_2"}},
+                                      std::tuple{"deep_sea", "from_upper_sea", std::vector<std::string>{"causeway_guard_1", "causeway_guard_2", "causeway_guard_3", "ave_guard_w", "ave_guard_e", "market_watch", "barracks_recruit", "court_sentry", "court_sentry_e", "vault_sentry"}}}) {
+        Game g = inDeep(2); D::world(g).flags["sea.vault_front.open"] = 1;
+        g.enterMap(map, entry); step(g, 1);
+        for (auto& who : guards) { CAPTURE(who); REQUIRE(npc(g, who) >= 0); CHECK(g.objectActive(npc(g, who))); }
+        CHECK(soldiers(g) == 0);
+        D::world(g).reputation["dragon"] = -50; D::refresh(g); step(g, 1);
+        for (auto& who : guards) { CAPTURE(who); CHECK_FALSE(g.objectActive(npc(g, who))); CHECK(g.objectActive(npc(g, who + "_foe"))); }
+        CHECK(soldiers(g) == (int)guards.size());
+        D::world(g).reputation["dragon"] = 0; D::refresh(g); step(g, 1);
+        CHECK(soldiers(g) == 0);
+    }
+}
+
+TEST_CASE("a neutral player can stand beside a guard; a thief is attacked, told why, and can be forgiven") {
+    Game g = inDeep(2);
+    go(g, 94, 56); float hp = g.player().hp; step(g, 600);
+    CHECK(g.player().hp == hp); CHECK_FALSE(g.inCombat());
+    auto told = [&](const char* what) { bool yes = false; for (auto& e : g.takeEvents()) yes |= e.type == "message" && e.id == what; return yes; };
+    g.takeEvents();
+    g.enterMap("treasury", "from_palace"); step(g, 1);
+    use(g, "rack_boots"); say(g, "Pry the seal"); finish(g); step(g, 1);
+    CHECK(g.world().rep("dragon") == -50); CHECK(told("message.dragon_angry"));
+    g.enterMap("deep_sea", "from_treasury_drain"); step(g, 1);
+    go(g, 94, 56); step(g, 300);
+    CHECK((g.player().hp < hp || g.player().state == Player::Dead));
+    // Lin still talks, and the favour is the way back
+    Game h = inDeep(2); D::world(h).reputation["dragon"] = -55; D::world(h).flags["sea.wanted"] = 1; D::refresh(h);
+    use(h, "trench_captain"); CHECK(h.mode() == Mode::Dialogue); finish(h);
+    go(h, 30, 48); killGroup(h, "trench_ruins"); CHECK(h.world().flag("sea.trench.ruins_cleared") == 1);
+    go(h, 47, 52); h.takeEvents(); use(h, "trench_captain"); finish(h); step(h, 1);
+    CHECK(h.world().rep("dragon") == -40); CHECK(h.world().flag("sea.wanted") == 0);
+    CHECK(soldiers(h) == 0);
 }
 
 TEST_CASE("theft brings guards, then reinforcements, and more for every further weapon") {
@@ -484,7 +548,7 @@ TEST_CASE("theft brings guards, then reinforcements, and more for every further 
         Game g = inDeep(2); D::world(g).reputation["dragon"] = trust;
         g.enterMap("treasury", "from_palace"); step(g, 1);
         CHECK(g.objectActive(npc(g, "tguard_npc_1")));
-        use(g, "rack_cudgel"); say(g, "Pry the seal"); finish(g);
+        use(g, "rack_boots"); say(g, "Pry the seal"); finish(g);
         CHECK(awake(g) == 4); CHECK(g.inCombat());
         CHECK_FALSE(g.objectActive(npc(g, "tguard_npc_1")));    // it is the same two men
         killGroup(g, "vault_alarm"); step(g, 1); CHECK(awake(g) == 3);
@@ -498,7 +562,7 @@ TEST_CASE("theft brings guards, then reinforcements, and more for every further 
     {   // an honest visitor hears no gong
         Game g = inDeep(2); D::world(g).flags["sea.treasury.warden_gone"] = 1;
         g.enterMap("treasury", "from_palace"); step(g, 1);
-        use(g, "rack_cudgel"); say(g, "Claim the weapon"); finish(g); CHECK(awake(g) == 0);
+        use(g, "rack_boots"); say(g, "Dragon King's gift"); finish(g); CHECK(awake(g) == 0);
     }
     int won = 0, idle = 0;
     for (int careful : {1, 0}) for (int seed = 0; seed < 10; seed++) {
@@ -506,7 +570,7 @@ TEST_CASE("theft brings guards, then reinforcements, and more for every further 
         c.level = 9; c.vitality = 4; c.strength = 4;
         c.items.push_back({"reef_staff", 1, 2}); c.weapon = "reef_staff"; c.items.push_back({"admirals_coat", 1, 1}); c.armor = "admirals_coat";
         g.enterMap("treasury", "from_palace"); step(g, 1); D::player(g).hp = g.maxHealth();
-        use(g, "rack_halberd"); say(g, "Pry the seal"); finish(g);
+        use(g, "rack_mail"); say(g, "Pry the seal"); finish(g);
         Bot bot;
         for (int i = 0; i < 60 * 240 && g.player().state != Player::Dead; i++) { Input in = bot.think(g); if (!careful) in.dodge = false; g.update(in); if (awake(g) == 0) break; }
         if (g.player().state != Player::Dead && awake(g) == 0) (careful ? won : idle)++;

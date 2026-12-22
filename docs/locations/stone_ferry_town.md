@@ -60,6 +60,10 @@ A ferry town with no river: two paved squares, joined by a bridge over a ditch. 
 | Talk | Qiao reports that Old Whisker came to breakfast and nobody screamed |
 | Trick | Wen panics. The palace is asking merchants who used its seal, and Bixi is not looking at anyone. |
 
+### In the Reckoning
+
+The Burning Night: if the player defends the mountain, Stone Ferry burns. The town burns: every house, the inn, the teahouse, the potter's and the river granary become ruins, the trees around it are charred and the grass is ash, and the stalls are wreckage. The stone buildings (the sect hall, the smithy, the gate, the watchtower and the library over the shrine stairs) stand. The one who died that night is buried by the river. Bixi leaves for good (and his shop with him), and one elder dies: Elder Qiao if the river was settled Widow Lan's way (the old promise), otherwise Widow Lan. Elder Qiao and Widow Lan can also be the price of Judge Cui's bargain. If the player defends the ferry, the attackers come here instead (`ferry_night_*`).
+
 ## Plan checklist
 
 | Requirement | Met? | How |

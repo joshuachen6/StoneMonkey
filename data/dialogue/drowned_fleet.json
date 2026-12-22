@@ -7,7 +7,7 @@
       {"node": "hello"}
     ],
     "nodes": {
-      "hello": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.hello", "next": "story"},
+      "hello": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.hello", "next": "story", "effects": [{"flag": ["know.fleet", 1]}]},
       "story": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.story", "next": "ask"},
       "ask": {
         "speaker": "speaker.sailor_shen",
@@ -21,7 +21,7 @@
           {"text": "dialogue.sailor_shen.ask.choice2"}
         ]
       },
-      "thanks": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.thanks"},
+      "thanks": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.thanks", "effects": [{"flag": ["know.admiral", 1]}]},
       "waiting": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.waiting"},
       "answer": {"speaker": "speaker.sailor_shen", "text": "dialogue.sailor_shen.answer", "next": "rest"},
       "rest": {
@@ -37,7 +37,12 @@
     "id": "ghost_admiral",
     "starts": [{"if": [{"flag": "sea.fleet.roll_read"}], "node": "alone"}, {"node": "hello"}],
     "nodes": {
-      "hello": {"speaker": "speaker.ghost_admiral", "text": "dialogue.ghost_admiral.hello", "next": "orders"},
+      "hello": {
+        "speaker": "speaker.ghost_admiral",
+        "text": "dialogue.ghost_admiral.hello",
+        "next": "orders",
+        "effects": [{"flag": ["know.fleet", 1]}, {"flag": ["know.admiral", 1]}]
+      },
       "orders": {
         "speaker": "speaker.ghost_admiral",
         "text": "dialogue.ghost_admiral.orders",

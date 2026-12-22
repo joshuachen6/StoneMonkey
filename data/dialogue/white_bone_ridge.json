@@ -19,13 +19,14 @@
           {"text": "dialogue.innkeeper_hong.seven.choice3", "next": ""}
         ]
       },
-      "mirror": {"speaker": "speaker.innkeeper_hong", "text": "dialogue.innkeeper_hong.mirror", "next": ""},
+      "mirror": {"speaker": "speaker.innkeeper_hong", "text": "dialogue.innkeeper_hong.mirror", "effects": [{"flag": ["ridge.heard_mirror", 1]}], "next": ""},
       "again": {
         "speaker": "speaker.innkeeper_hong",
         "text": "dialogue.innkeeper_hong.again",
         "choices": [
           {"text": "dialogue.innkeeper_hong.again.choice1", "effects": [{"shop": "pass_inn"}], "next": ""},
-          {"text": "dialogue.innkeeper_hong.again.choice2", "next": "mirror"},
+          {"text": "dialogue.innkeeper_hong.again.choice2", "if": [{"flag": "ridge.heard_mirror", "op": ">=", "value": 1}], "next": "mirror"},
+          {"text": "dialogue.innkeeper_hong.seven.choice1", "if": [{"flag": "ridge.heard_mirror", "op": "==", "value": 0}], "next": "mirror"},
           {"text": "dialogue.innkeeper_hong.again.choice3", "next": ""}
         ]
       },
@@ -96,6 +97,11 @@
             "text": "dialogue.abbot_jing.comb.choice3",
             "if": [{"reputation": "towns", "value": 20}],
             "locked": "dialogue.abbot_jing.comb.locked3",
+            "next": "come"
+          },
+          {
+            "text": "dialogue.abbot_jing.comb.choice_door",
+            "if": [{"flag": "ridge.saw_third_door", "op": ">=", "value": 1}],
             "next": "come"
           },
           {"text": "dialogue.abbot_jing.comb.choice4", "next": ""}
@@ -205,13 +211,18 @@
         "speaker": "speaker.old_man",
         "text": "dialogue.face_father.hello",
         "choices": [
-          {"text": "dialogue.face_father.hello.choice1", "effects": [{"flag": ["ridge.gave_name", 1]}], "next": "told"},
-          {"text": "dialogue.face_father.hello.choice2", "effects": [{"flag": ["ridge.asked_father", 1]}], "next": "asked"},
+          {"text": "dialogue.face_father.hello.choice1", "if": [{"flag": "ridge.gave_name", "op": ">=", "value": 1}], "effects": [{"flag": ["ridge.gave_name", 1]}], "next": "told"},
+          {"text": "dialogue.face_girl.hello.choice1", "if": [{"flag": "ridge.gave_name", "op": "==", "value": 0}], "effects": [{"flag": ["ridge.gave_name", 1]}], "next": "told_new"},
+          {"text": "dialogue.face_father.hello.choice2", "if": [{"flag": "ridge.asked_girl", "op": ">=", "value": 1}, {"flag": "ridge.asked_mother", "op": ">=", "value": 1}], "effects": [{"flag": ["ridge.asked_father", 1]}], "next": "asked"},
+          {"text": "dialogue.face_father.hello.choice_name", "if": [{"flag": "ridge.asked_girl", "op": "==", "value": 0}], "effects": [{"flag": ["ridge.asked_father", 1]}], "next": "asked_new"},
+          {"text": "dialogue.face_father.hello.choice_name", "if": [{"flag": "ridge.asked_girl", "op": ">=", "value": 1}, {"flag": "ridge.asked_mother", "op": "==", "value": 0}], "effects": [{"flag": ["ridge.asked_father", 1]}], "next": "asked_new"},
           {"text": "dialogue.face_father.hello.choice3", "next": "seen"}
         ]
       },
       "told": {"speaker": "speaker.old_man", "text": "dialogue.face_father.told", "next": "gone"},
       "asked": {"speaker": "speaker.old_man", "text": "dialogue.face_father.asked", "next": "gone"},
+      "told_new": {"speaker": "speaker.old_man", "text": "dialogue.face_father.told_new", "next": "gone"},
+      "asked_new": {"speaker": "speaker.old_man", "text": "dialogue.face_father.asked_new", "next": "gone"},
       "seen": {"speaker": "speaker.old_man", "text": "dialogue.face_father.seen", "next": "gone"},
       "gone": {"text": "dialogue.face_father.gone", "effects": [{"flag": ["ridge.met_father", 1]}], "next": ""}
     }
@@ -319,7 +330,7 @@
   {
     "id": "cloud_stele",
     "starts": [{"node": "look"}],
-    "nodes": {"look": {"text": "dialogue.cloud_stele.look", "effects": [{"flag": ["sky.stele_read", 1]}], "next": ""}}
+    "nodes": {"look": {"text": "dialogue.cloud_stele.look", "effects": [{"flag": ["sky.stele_read", 1]}, {"flag": ["know.rain", 1]}], "next": ""}}
   },
   {
     "id": "returned_wife",

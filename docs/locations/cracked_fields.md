@@ -1,6 +1,6 @@
 # The Cracked Fields
 
-**Kind:** wilds · **Region:** ground, the Cracked Plain · **Map file:** `cracked_plain`, the west · **Music:** river · **Status:** in the game
+**Kind:** wilds · **Region:** ground, the Cracked Plain · **Map file:** `cracked_plain`, the west · **Music:** cracked_plain · **Status:** in the game
 
 ![Labelled map](maps/cracked_fields.png)
 
@@ -46,6 +46,10 @@ None. `scarecrow` carries a farmer's last note.
 ### How it changes
 
 It does not. The bandits here are not part of Old Iron's crew.
+
+### In the Reckoning
+
+The Dry Canal holds a column of refugees (*The Column on the Canal*) under Headman Wu: take everyone (towns +15; peaches cost twice as much, and the mountain gains its largest force), only those who can fight (towns −20), or turn them away (towns −40, and Millet Cross sends no help). The plain's east edge opens onto [the Ten Thousand Graves](ten_thousand_graves.md); if the Register burns, the dead walk the plain.
 
 ## Plan checklist
 

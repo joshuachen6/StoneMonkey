@@ -33,14 +33,15 @@ Conditions parseConditions(const json& j) {
     for (auto& e : j) {
         Condition c;
         c.op = e.value("op", ">=");
-        c.value = e.value("value", 1);
-        if (e.contains("flag")) { c.kind = Condition::Flag; c.id = e["flag"]; }
+        c.value = e.value("value", e.contains("than") ? 0 : 1);
+        if (e.contains("flag")) { c.kind = Condition::Flag; c.id = e["flag"]; c.other = e.value("than", ""); }
         else if (e.contains("reputation")) { c.kind = Condition::Reputation; c.id = e["reputation"]; }
         else if (e.contains("item")) { c.kind = Condition::Item; c.id = e["item"]; }
         else if (e.contains("power")) { c.kind = Condition::Power; c.id = e["power"]; }
         else if (e.contains("stat")) { c.kind = Condition::Stat; c.id = e["stat"]; }
         else if (e.contains("pearls")) { c.kind = Condition::Pearls; c.value = e["pearls"]; }
         else if (e.contains("level")) { c.kind = Condition::Level; c.value = e["level"]; }
+        else if (e.contains("wearing")) { c.kind = Condition::Wearing; c.id = e["wearing"]; }
         else if (e.contains("stage")) {
             c.kind = Condition::Stage; c.id = e["stage"].at(0); c.stage = e["stage"].at(1);
             c.op = e.value("op", "==");
@@ -68,6 +69,12 @@ Effects parseEffects(const json& j) {
         else if (e.contains("message")) { f.kind = Effect::Message; f.text = e["message"]; }
         else if (e.contains("travel")) { f.kind = Effect::Travel; f.id = e["travel"].at(0); f.text = e["travel"].at(1); }
         else if (e.contains("heal")) { f.kind = Effect::Heal; }
+        else if (e.contains("add")) { f.kind = Effect::Add; pair(f, e["add"]); if (e["add"].size() > 2) f.lo = e["add"][2]; if (e["add"].size() > 3) f.hi = e["add"][3]; }
+        else if (e.contains("crime")) { f.kind = Effect::Crime; f.id = e["crime"]; if (f.id != "minor" && f.id != "major") throw std::runtime_error("a crime is minor or major: " + e.dump()); }
+        else if (e.contains("confiscate")) { f.kind = Effect::Confiscate; }
+        else if (e.contains("restore")) { f.kind = Effect::Restore; }
+        else if (e.contains("signal")) { f.kind = Effect::Signal; f.id = e["signal"]; }
+        else if (e.contains("spawn")) { f.kind = Effect::Spawn; auto& s = e["spawn"]; f.id = s.at(0); f.text = s.at(1); f.value = s.at(2); f.group = s.at(3); }
         else throw std::runtime_error("unknown effect " + e.dump());
         out.push_back(f);
     }
@@ -103,7 +110,8 @@ static AttackDef parseAttack(const json& j) {
     if (j.contains("range")) { a.minRange = j["range"].at(0); a.maxRange = j["range"].at(1); }
     a.lunge = j.value("lunge", 0.f); a.atTarget = j.value("at_target", false); a.retarget = j.value("retarget", false); a.mark = j.value("mark", false);
     a.hits = j.value("hits", 1); a.gap = j.value("gap", 0); a.lanes = s.value("lanes", 1); a.spacing = s.value("spacing", 0.f);
-    a.sideways = j.value("sideways", false); a.turnsTide = j.value("turns_tide", false); a.weaponSprite = j.value("weapon_sprite", "");
+    a.sideways = j.value("sideways", false); a.turnsTide = j.value("turns_tide", false); a.weaponSprite = j.value("weapon_sprite", ""); a.fx = j.value("fx", ""); a.element = j.value("element", ""); a.stun = j.value("stun", 0);
+    a.power = j.value("power", ""); a.style = j.value("style", "");
     a.stamina = j.value("stamina", 0); a.spirit = j.value("spirit", 0);
     return a;
 }
@@ -120,7 +128,7 @@ static EnemyDef parseEnemy(const json& j) {
     if (j.contains("pearls")) { e.pearlsMin = j["pearls"].at(0); e.pearlsMax = j["pearls"].at(1); }
     e.attacks = j.at("attacks").get<std::vector<std::string>>();
     e.phases = j.value("phases", std::vector<float>{});
-    e.faction = j.value("faction", "");
+    e.faction = j.value("faction", ""); e.teleport = j.value("teleport", 0); e.flies = j.value("flies", false); e.mirror = j.value("mirror", false);
     return e;
 }
 
@@ -132,13 +140,15 @@ static ItemDef parseItem(const json& j) {
     i.damageBonus = j.value("damage_bonus", 0.f); i.staminaRegen = j.value("stamina_regen", 0.f);
     i.essenceBonus = j.value("essence_bonus", 0.f); i.heal = j.value("heal", 0.f); i.maxCount = j.value("max", 99);
     i.currentResist = j.value("current_resist", 0.f); i.killSpirit = j.value("kill_spirit", 0.f); i.dodgeSaving = j.value("dodge_saving", 0.f);
-    i.upgradeOre = j.value("upgrade_ore", false);
+    i.upgradeOre = j.value("upgrade_ore", false); i.regalia = j.value("regalia", false); i.faction = j.value("faction", "");
+    i.lightningGuard = j.value("lightning_guard", false) ? 1.f : 0.f; i.lightningResist = j.value("lightning_resist", 0.f);
+    i.wave = j.value("wave", 0.f); i.airTicks = j.value("air_ticks", 0.f); i.fallSaving = j.value("fall_saving", 0.f);
     return i;
 }
 
 static QuestDef parseQuest(const json& j) {
     QuestDef q;
-    q.id = j.at("id"); q.name = j.at("name"); q.main = j.value("main", false);
+    q.id = j.at("id"); q.name = j.at("name"); q.main = j.value("main", false); q.act = j.value("act", 0);
     for (auto& s : j.at("stages"))
         q.stages.push_back({s.at("id"), s.at("text"), s.value("next", std::vector<std::string>{}), s.value("end", false)});
     for (auto& h : orEmpty(j, "on"))
@@ -151,10 +161,10 @@ static DialogueDef parseDialogue(const json& j) {
     d.id = j.at("id");
     for (auto& s : j.at("starts")) d.starts.push_back({parseConditions(orEmpty(s, "if")), s.at("node")});
     for (auto& [id, n] : j.at("nodes").items()) {
-        DialogueNode node{id, n.value("speaker", ""), n.at("text"), n.value("next", ""), parseEffects(orEmpty(n, "effects")), {}};
+        DialogueNode node{id, n.value("speaker", ""), n.at("text"), n.value("next", ""), parseEffects(orEmpty(n, "effects")), {}, parseConditions(orEmpty(n, "if"))};
         for (auto& c : orEmpty(n, "choices"))
             node.choices.push_back({c.at("text"), c.value("next", ""), c.value("locked", ""),
-                                    parseConditions(orEmpty(c, "if")), parseEffects(orEmpty(c, "effects"))});
+                                    parseConditions(orEmpty(c, "if")), parseEffects(orEmpty(c, "effects")), parseConditions(orEmpty(c, "shown"))});
         d.nodes[id] = node;
     }
     return d;
@@ -166,7 +176,7 @@ static ScrollMapDef parseScroll(const json& j) {
     ScrollMapDef m;
     m.speed = j.value("speed", m.speed); m.enterRadius = j.value("enter_radius", m.enterRadius);
     for (auto& p : j.at("places"))
-        m.places.push_back({p.at("id"), p.at("name"), p.at("map"), p.at("entry"), p.value("icon", ""),
+        m.places.push_back({p.at("id"), p.at("name"), p.at("map"), p.at("entry"), p.value("icon", ""), p.value("power", ""),
                             {p.at("pos").at(0), p.at("pos").at(1)}, p.value("reveal_radius", Place{}.revealRadius)});
     for (auto& a : j.at("areas")) {
         TravelArea t{a.at("id"), a.at("name"), parseRect(a.at("rect")), a.at("chance"), {}};
@@ -213,7 +223,7 @@ Content Content::load(const std::string& root) {
     parse(data / "text_en.json", [&](const json& j) { c.strings = j.get<std::map<std::string, std::string>>(); });
     parse(data / "scroll_map.json", [&](const json& j) { c.scroll = parseScroll(j); });
     parse(data / "powers.json", [&](const json& j) {
-        for (auto& p : j) c.powers[p.at("id")] = {p.at("id"), p.at("name"), p.at("text"), p.at("attack"), p.at("icon")};
+        for (auto& p : j) c.powers[p.at("id")] = {p.at("id"), p.at("name"), p.at("text"), p.value("attack", ""), p.at("icon"), p.value("keys", std::vector<std::string>{"power"})};
     });
     parse(data / "difficulty.json", [&](const json& j) {
         for (auto& d : j) c.difficulties.push_back({d.at("id"), d.at("name"), d.at("text"), d.at("damage_taken"), d.at("enemy_rest"), d.at("attackers")});
@@ -241,15 +251,19 @@ struct Checker {
     const Content& c;
     std::vector<std::string> out;
     std::set<std::string> flagsSet, flagsRead, stagesSet, itemsGiven;
-    std::set<std::string> fights, fightsAvailable, dialogueUsed, movable{"player"}, points;
+    std::set<std::string> fights, fightsAvailable, dialogueUsed, textUsed, movable{"player"}, points;
     std::vector<std::array<std::string, 3>> moves;
+    std::vector<std::array<std::string, 2>> spawnPoints;
 
     void fail(const std::string& where, const std::string& what) { out.push_back(where + ": " + what); }
     template <class M> void known(const M& m, const std::string& id, const std::string& where, const char* kind) {
         if (!m.count(id)) fail(where, std::string("unknown ") + kind + " '" + id + "'");
     }
     void text(const std::string& key, const std::string& where) {
-        if (!key.empty() && !c.strings.count(key)) fail(where, "no text for '" + key + "'");
+        if (!key.empty()) {
+            textUsed.insert(key);
+            if (!c.strings.count(key)) fail(where, "no text for '" + key + "'");
+        }
     }
     void stageKnown(const std::string& q, const std::string& s, const std::string& where) {
         auto it = c.quests.find(q);
@@ -261,12 +275,13 @@ struct Checker {
         for (auto& k : cs) {
             if (!ops.count(k.op)) fail(where, "unknown comparison '" + k.op + "'");
             switch (k.kind) {
-                case Condition::Flag: flagsRead.insert(k.id); break;
+                case Condition::Flag: flagsRead.insert(k.id); if (!k.other.empty()) flagsRead.insert(k.other); break;
                 case Condition::Reputation: known(c.factions, k.id, where, "faction"); break;
                 case Condition::Item: known(c.items, k.id, where, "item"); break;
                 case Condition::Power: known(c.powers, k.id, where, "power"); break;
                 case Condition::Stat: if (!stats.count(k.id)) fail(where, "unknown stat '" + k.id + "'"); break;
                 case Condition::Stage: stageKnown(k.id, k.stage, where); if (k.op == ">" || k.op == "<=") fail(where, "a stage can be compared with ==, !=, >= or <"); break;
+                case Condition::Wearing: known(c.items, k.id, where, "item"); break;
                 case Condition::Level: case Condition::Pearls: break;
             }
         }
@@ -282,7 +297,11 @@ struct Checker {
             case Effect::Power: known(c.powers, e.id, where, "power"); break;
             case Effect::Move: moves.push_back({where, e.id, e.text}); break;
             case Effect::Message: text(e.text, where); break;
-            case Effect::Travel: links.push_back({where, e.id, e.text}); break;
+            case Effect::Travel: if (e.id == "scroll") { if (!c.scroll.place(e.text)) fail(where, "unknown place '" + e.text + "'"); } else links.push_back({where, e.id, e.text}); break;
+            case Effect::Add: flagsSet.insert(e.id); flagsRead.insert(e.id); break;
+            case Effect::Crime: flagsSet.insert("sky.warrant"); break;
+            case Effect::Confiscate: for (auto& [id, it] : c.items) if (it.regalia) flagsSet.insert("sky.vault." + id); break;
+            case Effect::Spawn: known(c.enemies, e.id, where, "enemy"); spawnPoints.push_back({where, e.text}); fightsAvailable.insert(e.group); if (e.value < 1 || e.value > 8) fail(where, "spawns 1 to 8 at a time"); break;
             default: break;
         }
     }
@@ -298,6 +317,10 @@ struct Checker {
         if (a.active < 1 || a.recovery < 0) fail(w, "timings must be positive");
         if (a.lunge > MAX_SPEED || a.projectileSpeed > MAX_SPEED) fail(w, "moves faster than 12 pixels per tick");
         if (a.shape == AttackDef::Projectile && a.projectileSpeed <= 0) fail(w, "projectile needs a speed");
+        static const std::set<std::string> projSprites{"", "arrow", "harpoon", "jade", "water", "petal", "bolt", "ember"};
+        if (!projSprites.count(a.projectileSprite)) fail(w, "unknown projectile sprite '" + a.projectileSprite + "'");
+        static const std::set<std::string> fxThemes{"", "water", "jade", "bone", "snow"};
+        if (!fxThemes.count(a.fx)) fail(w, "unknown fx theme '" + a.fx + "'");
         if (!byEnemy) return;
         // The fairness rules from section 7 of the design document.
         if (a.windup < 24) fail(w, "windup is shorter than 24 ticks");
@@ -325,12 +348,16 @@ struct Checker {
             if (e.role != "minion" && e.role != "elite" && e.role != "boss") fail(w, "unknown role '" + e.role + "'");
             file("assets/sprites/" + e.sprite + "/idle.png", w);
         }
-        for (auto& [id, a] : c.attacks) attack(a, enemyAttacks.count(id) > 0);
+        for (auto& [id, a] : c.attacks) {
+            attack(a, enemyAttacks.count(id) > 0);
+            if (!a.power.empty()) known(c.powers, a.power, "attack " + id, "power");
+            if (!a.style.empty() && a.style != "light" && a.style != "heavy") fail("attack " + id, "style is light or heavy");
+        }
         for (auto id : {"player_light", "player_heavy"}) known(c.attacks, id, "player", "attack");
         for (auto& [id, i] : c.items) {
             std::string w = "item " + id;
             idFormat(id, w); text(i.name, w); text(i.text, w); file("assets/icons/" + i.icon + ".png", w);
-            static const std::set<std::string> kinds{"weapon", "armor", "charm", "consumable", "key", "ore"};
+            static const std::set<std::string> kinds{"weapon", "armor", "charm", "consumable", "key", "ore", "blessing"};
             if (!kinds.count(i.kind)) fail(w, "unknown kind '" + i.kind + "'");
         }
         bool normal = false;
@@ -341,8 +368,12 @@ struct Checker {
         }
         if (!normal) fail("difficulty.json", "there is no 'normal'");
         for (auto& [id, p] : c.powers) {
-            known(c.attacks, p.attack, "power " + id, "attack"); text(p.name, "power " + id); text(p.text, "power " + id);
+            if (!p.attack.empty()) known(c.attacks, p.attack, "power " + id, "attack");
+            text(p.name, "power " + id); text(p.text, "power " + id);
             file("assets/icons/" + p.icon + ".png", "power " + id);
+            static const std::set<std::string> actions{"up", "down", "left", "right", "sprint", "light", "heavy", "dodge", "eat", "power", "interact", "menu", "pause"};   // input.cpp's ACTION_IDS
+            if (p.keys.empty()) fail("power " + id, "names no keys");
+            for (auto& k : p.keys) if (!actions.count(k)) fail("power " + id, "'" + k + "' is not a control");
         }
         for (auto& [id, n] : c.factions) text(n, "faction " + id);
         for (auto& [id, s] : c.shops) {
@@ -354,7 +385,7 @@ struct Checker {
         }
         for (auto& [id, d] : c.dialogue) dialogue(d);
         for (auto& [id, q] : c.quests) for (auto& h : q.hooks) {
-            static const std::set<std::string> events{"enemy_killed", "group_cleared", "item_gained", "location_entered", "map_entered"};
+            static const std::set<std::string> events{"enemy_killed", "group_cleared", "item_gained", "location_entered", "map_entered", "reputation_changed", "signal", "player_died", "night"};
             if (!events.count(h.event)) fail("quest " + id, "unknown event '" + h.event + "'");
             conditions(h.conditions, "quest " + id); effects(h.effects, "quest " + id);
         }
@@ -364,8 +395,10 @@ struct Checker {
         for (auto& [id, q] : c.quests) quest(q);
         for (auto& f : fights) if (!fightsAvailable.count(f)) fail("fight " + f, "no map has this enemy group");
         for (auto& m : moves) if (!movable.count(m[1]) || !points.count(m[2])) fail(m[0], "cannot move '" + m[1] + "' to '" + m[2] + "'");
+        for (auto& s : spawnPoints) if (!points.count(s[1])) fail(s[0], "spawns at an unknown point '" + s[1] + "'");
         for (auto& f : flagsRead) if (!flagsSet.count(f)) fail("flag " + f, "is tested but nothing sets it");
         for (auto& [id, d] : c.dialogue) if (!dialogueUsed.count(id)) fail("dialogue " + id, "is not used by any map");
+        for (auto& [k, v] : c.strings) if (k.rfind("dialogue.", 0) == 0 && !textUsed.count(k)) fail("text " + k, "is not used by any dialogue");
     }
 
     void file(const std::string& rel, const std::string& where) {
@@ -386,11 +419,12 @@ struct Checker {
         for (auto& s : d.starts) { conditions(s.conditions, w); go(s.node, "start"); }
         while (!open.empty()) {
             auto& n = d.nodes.at(open.back()); open.pop_back();
-            text(n.text, w); text(n.speaker, w); effects(n.effects, w); go(n.next, n.id);
+            text(n.text, w); text(n.speaker, w); effects(n.effects, w); conditions(n.conditions, w); go(n.next, n.id);
+            if (!n.conditions.empty() && !n.choices.empty()) fail(w, "node '" + n.id + "' may be passed over, so it cannot offer choices");
             bool free = n.choices.empty();
             for (auto& ch : n.choices) {
-                text(ch.text, w); text(ch.locked, w); conditions(ch.conditions, w); effects(ch.effects, w); go(ch.next, n.id);
-                free |= ch.conditions.empty();
+                text(ch.text, w); text(ch.locked, w); conditions(ch.conditions, w); conditions(ch.shown, w); effects(ch.effects, w); go(ch.next, n.id);
+                free |= ch.conditions.empty() && ch.shown.empty();
             }
             if (!free) fail(w, "node '" + n.id + "' can leave the player without a choice");
         }
@@ -445,6 +479,7 @@ struct Checker {
                 if (o.id.empty()) { fail(ow, "has no id"); continue; }
                 if (o.type != "entry" && !ids.insert(name + "/" + o.id).second) fail(ow, "duplicate id");
                 conditions(o.conditions, ow); effects(o.effects, ow);
+                if (!o.douse.empty()) flagsSet.insert(o.douse);
                 if (!o.dialogue.empty()) { known(c.dialogue, o.dialogue, ow, "dialogue"); dialogueUsed.insert(o.dialogue); }
                 if (o.type == "point") points.insert(o.id);
                 if (o.type == "npc" || o.type == "enemy") movable.insert(o.id);
@@ -468,6 +503,13 @@ struct Checker {
                     if (o.flow.len() <= 0 || o.flow.len() > 4) fail(ow, "a current needs a push of at most 4 pixels per tick");
                     if (!o.boss.empty()) known(c.enemies, o.boss, ow, "enemy");
                 } else if (o.type == "shade") { if (o.ambient <= 0 || o.ambient > 1) fail(ow, "ambient must be between 0 and 1"); }
+                else if (o.type == "cloud") {
+                    if (!m.gaps) fail(ow, "drifts over a map with no cloud sea");
+                    if (o.period < 30) fail(ow, "a drifting cloud needs a period of at least 30 ticks");
+                }
+                else if (o.type == "lava") {
+                    if (o.period < 120 || o.pause <= 0 || o.pause > o.period - 90) fail(ow, "lava needs a period of at least 120 ticks, and at least 90 of them cool");
+                }
                 else if (o.type != "shrine" && o.type != "chest" && o.type != "sign" && o.type != "barrier" && o.type != "point" && o.type != "area")
                     fail(ow, "unknown type '" + o.type + "'");
             }
@@ -480,6 +522,7 @@ struct Checker {
         for (auto& p : c.scroll.places) {
             if (p.revealRadius < c.scroll.enterRadius) fail("scroll map place '" + p.id + "'", "cannot be discovered by walking over it: reveal_radius is below enter_radius");
             text(p.name, "place " + p.id); links.push_back({"place " + p.id, p.map, p.entry});
+            if (!p.power.empty()) known(c.powers, p.power, "place " + p.id, "power");
             flagsSet.insert("place." + p.id);
         }
         for (auto& a : c.scroll.areas) {

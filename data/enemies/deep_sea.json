@@ -10,5 +10,8 @@
     "attacks": ["general_cleave", "general_charge", "general_slam", "general_wave"] },
   { "id": "vault_warden", "name": "enemy.vault_warden", "sprite": "vault_warden", "role": "boss", "hp": 620, "defense": 15, "speed": 1.05, "sight": 240, "leash": 440,
     "radius": 12, "half_width": 8, "keep_distance": 56, "stagger": 190, "rest": 36, "essence": 900, "pearls": [120, 120], "phases": [0.5],
-    "attacks": ["warden_palm_crush", "warden_fissure", "warden_jade_ring", "warden_falling_arms", "warden_jade_nova", "warden_tide_cross"] }
+    "attacks": ["warden_palm_crush", "warden_fissure", "warden_jade_ring", "warden_falling_arms", "warden_jade_nova", "warden_tide_cross"] },
+  { "id": "honor_guard", "name": "enemy.honor_guard", "sprite": "imperial_guard", "role": "minion", "hp": 60, "defense": 8, "speed": 1.0, "sight": 170, "leash": 320,
+    "radius": 8, "half_width": 6, "keep_distance": 44, "stagger": 34, "rest": 56, "essence": 80, "pearls": [12, 20], "peach_chance": 0.25, "faction": "dragon",
+    "attacks": ["halberd_thrust", "vault_guard_sweep"] }
 ]

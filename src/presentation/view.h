@@ -32,6 +32,9 @@ private:
     void number(sm::Vec2 p, const std::string& t, Color c);
     void drawTiles(const sm::Game& g);
     void drawCurrents(const sm::Game& g);
+    void drawClouds(const sm::Game& g);
+    void drawLava(const sm::Game& g);
+    void puff(Vector2 centre, float w, float h, int seed, float alpha = 1);
     void drawWarnings(const sm::Game& g, float alpha);
     void drawProp(const sm::Game& g, const sm::Prop& p, sm::Vec2 player);
     void drawObject(const sm::Game& g, size_t i);

@@ -42,12 +42,19 @@
       {"if": [{"flag": "sea.palace.favor"}], "node": "done"},
       {"if": [{"flag": "sea.trench.ruins_cleared"}], "node": "reward"},
       {"if": [{"flag": "sea.captain.met"}], "node": "waiting"},
+      {"if": [{"reputation": "dragon", "op": "<=", "value": -50}], "node": "wanted"},
       {"node": "hello"}
     ],
     "nodes": {
       "hello": {
         "speaker": "speaker.captain_lin",
         "text": "dialogue.trench_captain.hello",
+        "effects": [{"flag": ["sea.captain.met", 1]}],
+        "next": "ask"
+      },
+      "wanted": {
+        "speaker": "speaker.captain_lin",
+        "text": "dialogue.trench_captain.wanted",
         "effects": [{"flag": ["sea.captain.met", 1]}],
         "next": "ask"
       },
@@ -166,6 +173,15 @@
       },
       "pried": {"text": "dialogue.sunken_sword.pried"},
       "bare": {"text": "dialogue.sunken_sword.bare"}
+    }
+  },
+  {
+    "id": "causeway_patrol",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"if": [{"flag": "sea.gate.barred"}], "node": "barred"}, {"node": "hello"}],
+    "nodes": {
+      "calm": {"speaker": "speaker.causeway_patrol", "text": "dialogue.causeway_patrol.calm"},
+      "barred": {"speaker": "speaker.causeway_patrol", "text": "dialogue.causeway_patrol.barred"},
+      "hello": {"speaker": "speaker.causeway_patrol", "text": "dialogue.causeway_patrol.hello"}
     }
   }
 ]

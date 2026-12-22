@@ -38,7 +38,7 @@
       "tax": {
         "speaker": "speaker.auntie_gui",
         "text": "dialogue.auntie_gui.tax",
-        "effects": [{"stage": ["pearl_tax", "heard_tax"]}],
+        "effects": [{"stage": ["pearl_tax", "heard_tax"]}, {"flag": ["know.fleet", 1]}],
         "choices": [
           {"text": "dialogue.auntie_gui.tax.choice1", "next": "double"},
           {"text": "dialogue.auntie_gui.tax.choice2", "next": "firm"},
@@ -121,7 +121,14 @@
       "brave": {
         "speaker": "speaker.collector_xie",
         "text": "dialogue.collector_xie.brave",
-        "effects": [{"item": ["tax_ledger", -1]}, {"flag": ["sea.tax.outcome", 2]}, {"reputation": ["dragon", 10]}, {"stage": ["pearl_tax", "settled"]}]
+        "effects": [
+          {"item": ["tax_ledger", -1]},
+          {"flag": ["sea.tax.outcome", 2]},
+          {"reputation": ["dragon", 10]},
+          {"stage": ["pearl_tax", "settled"]},
+          {"add": ["dragon.debt", 1, 0, 10]},
+          {"add": ["demons.infamy", 5, 0, 100]}
+        ]
       },
       "burnt": {"speaker": "speaker.collector_xie", "text": "dialogue.collector_xie.burnt"}
     }

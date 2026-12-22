@@ -124,7 +124,7 @@
         "effects": [{"stage": ["sea_throne", "complete"]}],
         "next": "king_after"
       },
-      "king_after": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.after"},
+      "king_after": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.after", "effects": [{"flag": ["know.rain", 1]}]},
       "king_abdicated": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.abdicated"}
     }
   },
@@ -150,7 +150,7 @@
         "effects": [{"stage": ["sea_throne", "complete"]}],
         "next": "heir_after"
       },
-      "heir_after": {"speaker": "speaker.prince_ao_mo", "text": "dialogue.dragon_heir.after"},
+      "heir_after": {"speaker": "speaker.prince_ao_mo", "text": "dialogue.dragon_heir.after", "effects": [{"flag": ["know.rain", 1]}]},
       "heir_yield": {"speaker": "speaker.prince_ao_mo", "text": "dialogue.dragon_heir.yield"}
     }
   },
@@ -175,7 +175,7 @@
         "effects": [{"stage": ["sea_throne", "complete"]}],
         "next": "gen_after"
       },
-      "gen_after": {"speaker": "speaker.general_yin", "text": "dialogue.sea_general.after"}
+      "gen_after": {"speaker": "speaker.general_yin", "text": "dialogue.sea_general.after", "effects": [{"flag": ["know.rain", 1]}]}
     }
   },
   {
@@ -305,6 +305,7 @@
           },
           {
             "text": "dialogue.disgraced_xie.talk",
+            "shown": [{"flag": "sea.tax.doubled", "op": ">=", "value": 1}],
             "if": [{"stat": "spirit", "value": 5}],
             "locked": "dialogue.disgraced_xie.talk_locked",
             "effects": [{"flag": ["sea.xie.settled", 1]}],

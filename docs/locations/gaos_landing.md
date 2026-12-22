@@ -38,6 +38,10 @@ Clearing the tigers gives `towns` +10 and Gao's favor, even if the player has no
 
 After the river is freed, Gao says the lake is a hand lower and the fish are furious. The boat keeps running.
 
+### In the Reckoning
+
+The Underworld's ferryman (`ferryman`) waits on the landing once the list has come. He will lose the next marked monkey's name for a season for the hermit's coin, a piece of the regalia or 1,000 pearls.
+
 ## Plan checklist
 
 Not a major location, so the full list does not apply. It has a landmark (the hut on the pier), a conflict in miniature (Gao against the tigers) and a lead (the dam). It has no burner: the nearest is `woods_shrine`.

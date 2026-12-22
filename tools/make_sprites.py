@@ -10,7 +10,7 @@ Every derived colour still comes from the pack's own palette. Needs Pillow.
 import json, shutil, sys
 from pathlib import Path
 from PIL import Image
-import ground_art, sea_art
+import extra_art, ground_art, reck_art, sea_art, sky_art
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK = Path(sys.argv[1]) / "PNG" / "32x32"
@@ -213,8 +213,11 @@ def main():
     for f in PACK.glob("buildings/*.png"): shutil.copy(f, OUT / "buildings")
     for f in ("terrain.png", "walls.png"): shutil.copy(PACK / "atlas" / f, OUT / "tiles")
     sea_art.terrain(OUT / "tiles/terrain.png")
-    sea_art.props(PEAKS, OUT / "props"); sea_art.buildings(PEAKS, OUT / "buildings")
+    sea_art.props(PEAKS, OUT / "props", PACK); sea_art.buildings(PEAKS, OUT / "buildings")
     ground_art.build(PACK, PEAKS, OUT, index)
+    extra_art.build(PACK, PEAKS, OUT)
+    sky_art.build(PACK, PEAKS, OUT, index)
+    reck_art.build(PACK, PEAKS, OUT, index)
     (OUT / "sprites" / "index.json").write_text(json.dumps(index, indent=1))
     shutil.copy(PEAKS / "32x32/tiles/lights/light_spirit_l.png", OUT / "tiles")
     for f in PACK.glob("tiles/lights/*.png"): shutil.copy(f, OUT / "tiles")
@@ -224,6 +227,9 @@ def main():
         if not f.name.startswith("icons_"): shutil.copy(f, OUT / "icons" / f"{f.parent.name}_{f.name}")
     for f in PEAKS.glob("32x32/icons/*/*.png"):
         if not f.name.startswith("icons_"): shutil.copy(f, OUT / "icons" / f"peaks_{f.parent.name}_{f.name}")
+    # Distinct imperial jade-and-gold icon for endgame dragon_armor
+    lam = Image.open(OUT / "icons/armour_lamellar_armour.png").convert("RGBA")
+    recolour(lam, ramp("8f9ca6 5b5e68 40424c 3a3440", "90c6aa 5fa58c 3f7a68 2d3149") | ramp("e07b5f c8483a 8e2f2a", "f0cf7c d8a84a a8772f")).save(OUT / "icons/armour_dragon_lamellar.png")
     for f in PACK.glob("enemies/fx/*_sheet.png"): shutil.copy(f, OUT / "fx")
     shutil.copy(Path(sys.argv[1]) / "LICENSE.txt", OUT / "JIANGHU_LICENSE.txt")
     shutil.copy(Path(sys.argv[2]) / "LICENSE.txt", OUT / "IMMORTAL_PEAKS_LICENSE.txt")

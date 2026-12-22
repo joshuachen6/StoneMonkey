@@ -20,16 +20,25 @@ public:
             res_.play(a.anim == "attack_slam" || a.shape == sm::AttackDef::Circle || a.shape == sm::AttackDef::Ring || a.shape == sm::AttackDef::Cross ? "slam" : "swing", near(), pitch * .85f);
         }
         else if (t == "emerged") res_.play("splash", near(), 1.4f);
-        else if (t == "fired") res_.play(g.content().attacks.at(e.id).projectileSprite == "water" ? "splash" : "throw", near(), pitch);
+        else if (t == "fired") {
+            auto& spr = g.content().attacks.at(e.id).projectileSprite;
+            res_.play(spr == "water" ? "splash" : spr == "petal" ? "dodge" : "throw", near(), pitch);
+        }
         else if (t == "player_hit") res_.play("hurt", 1, pitch);
-        else if (t == "phase_changed") { res_.play("splash", 1, .6f); res_.play("warning_big", 1, .8f); }
+        else if (t == "phase_changed") { res_.play(g.map().sea ? "splash" : "slam", 1, .65f); res_.play("warning_big", 1, .8f); }
         else if (t == "vault") res_.play("staff");
         else if (t == "no_stamina" || t == "denied") res_.play("denied", .7f);
         else if (t == "pearls_gained") res_.play("coin", 1, pitch);
+        else if (t == "travelled") res_.play(g.map().sea ? "splash" : "travel");
+        else if (t == "stunned") res_.play("zap", 1, pitch);
+        else if (t == "fell") res_.play("fall");
+        else if (t == "teleported") res_.play("blink", near(), pitch);
         else {
             static const std::map<std::string, const char*> same{{"dodge", "dodge"}, {"eat", "eat"}, {"healed", "heal"}, {"enemy_killed", "enemy_die"}, {"item_gained", "pickup"}, {"level_up", "level_up"}, {"quest_stage", "quest"},
                 {"rested", "shrine"}, {"ambush", "ambush"}, {"fight_started", "ambush"}, {"scroll_opened", "travel"}, {"power_gained", "staff"}, {"player_died", "death"}, {"landed", "slam"}, {"chest_opened", "select"},
-                {"place_found", "quest"}, {"moved", "splash"}, {"tide_turned", "tide"}, {"travelled", "splash"}, {"bought", "coin"}, {"upgraded", "block"}, {"equipped", "select"}};
+                {"place_found", "quest"}, {"moved", "splash"}, {"tide_turned", "tide"}, {"bought", "coin"}, {"upgraded", "block"}, {"equipped", "select"},
+                {"cloud_dash", "cloud"}, {"wave", "splash"}, {"fizzled", "fizzle"}, {"doused", "fizzle"}, {"warrant", "warning_big"}, {"shrugged", "block"}, {"confiscated", "denied"}, {"signalled", "quest"},
+                {"lava_flowed", "lava"}, {"burned", "hurt"}, {"sidestep", "dodge"}, {"taken", "warning_big"}};
             auto it = same.find(t);
             if (it != same.end()) res_.play(it->second);
         }

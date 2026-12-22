@@ -1,6 +1,6 @@
 # White Bone Hall
 
-**Kind:** lair, boss · **Region:** ground, White Bone Ridge · **Map files:** `white_bone_ridge`, the north, and `bone_hall`, 40 × 24 · **Music:** mountain · **Status:** in the game
+**Kind:** lair, boss · **Region:** ground, White Bone Ridge · **Map files:** `white_bone_ridge`, the north, and `bone_hall`, 40 × 24 · **Music:** white_bone · **Status:** in the game
 
 The yard:
 
@@ -42,7 +42,8 @@ The yard is reached by the bridge, the ford or the growing staff, described in [
 | The old woman | 220 | Cane jab, wide sweep, and a marked circle under the player when she calls | Keep moving |
 | The White Bone Lady | 340 | Double rake, a rush, three marked lanes for three doors. Below half health, a ring of snow. | Stand between the lanes. Stand close to her inside the ring. |
 
-- Each defeated face becomes the next one at once.
+- Each defeated face becomes the next one at once, and the hall door stays sealed while a face is active (`boss_seals`).
+- Each face uses distinct themed visuals: fluttering blossom petals (`basket_petals`), a spectral bone summoning circle (`called_by_name`), three spectral door-wind lanes (`three_doors`), and an icy snowstorm ring (`snow_night`).
 - A broken face stays broken (`ridge.faces_broken`), even if the player falls. Coming back, the talk and trick outcomes are still open.
 - In an automatic test at level 7, a careful player wins 20 of 20 in one visit with the pass's gear. One who never dodges wins 0 of 10.
 
@@ -70,7 +71,6 @@ After any outcome the hall is empty, the sleepers have gone home, and the yard i
 
 ## Proposals
 
-- **Music of her own.** The hall shares the mountain theme.
 - **Something behind the third door.** It is the obvious place for the missing secret.
 - **Harder for strong players.** The automatic player loses little health at level 7. Real players will show whether her numbers should rise.
 

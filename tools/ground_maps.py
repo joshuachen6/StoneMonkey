@@ -7,7 +7,8 @@ import ground_art
 
 SOLID = {"plough", "dead_tree", "dry_willow", "unlit_lamp", "sword_grave_a", "sword_grave_b", "pine_twisted", "pine_leaning", "cloud_stele", "cairn", "beast_skull", "giant_sword",
          "boulder_a", "boulder_b", "rock_spire_small", "rock_spire_medium", "rock_spire_tall", "crane_nest", "cliff_altar", "bagua_mirror_stand", "censer_tall", "sect_banner_white",
-         "scripture_stand", "weiqi_table", "spirit_screen_wall", "tea_table_stone", "drain_culvert_w", "horse_bell"}
+         "scripture_stand", "weiqi_table", "spirit_screen_wall", "tea_table_stone", "drain_culvert_w", "horse_bell",
+         "third_door_house", "third_door_waxed", "third_door_temple"}
 NARROW = {"dead_tree", "dry_willow", "pine_twisted", "pine_leaning", "giant_sword", "rock_spire_small", "rock_spire_medium", "rock_spire_tall", "boulder_a", "boulder_b", "beast_skull", "cloud_stele", "bagua_mirror_stand"}
 FLOOR = {"chain_bridge_v_mid", "chain_bridge_v_end_n", "chain_bridge_v_end_s", "herb_bed_tilled"}
 
@@ -35,7 +36,7 @@ def build(tools):
         def burner(s, id_, x, y): s.obj("shrine", id_, x, y, prop="bronze_ding"); s.block |= {(x - 1, y), (x, y)}
         def open_ground(s, x0, y0, x1, y1, w=20, h=12):
             return any(not (s.box(a, b, a + w, b + h) & s.block) for a in range(x0, x1 - w + 1) for b in range(y0, y1 - h + 1))
-    globals()["Ground"] = Ground
+    globals()["Ground"] = Ground; globals()["ROCK_FILL"] = extra["fill"]
     cracked_plain(); granary_cellar(); white_bone_ridge(); bone_hall()
     pocket("ambush_fields", True, [("bandit", 27, 13), ("bandit", 28, 20), ("bandit_archer", 33, 16)], ["dead_tree", "dry_willow", "dry_shrub"], 5)
     pocket("ambush_pass", False, [("bone_soldier", 27, 13), ("bone_soldier", 28, 20), ("tiger", 32, 16)], ["pine_twisted", "rock_spire_small", "boulder_a"], 6)
@@ -43,7 +44,7 @@ def build(tools):
 
 # ---------------------------------------------------------------- the Cracked Plain
 def cracked_plain():
-    m = Ground("cracked_plain", 112, 96, "grass", "region", "river", dry=True)
+    m = Ground("cracked_plain", 112, 96, "grass", "region", "cracked_plain", dry=True)
     n = m.n
     canal = [(-3, 12), (16, 16), (33, 22), (41, 33), (28, 47), (25, 62), (17, 78), (15, 99)]
     quarry = lambda x, y: math.hypot((x - 84) / 1.45, y - 21) - 12.6 - .7 * n(x, y, 4)
@@ -73,6 +74,13 @@ def cracked_plain():
     m.prop("pole_lantern", 52.5, 56.6); m.prop("pole_lantern", 58.5, 56.6); m.prop("pole_lantern", 52.5, 77.4); m.prop("pole_lantern", 58.5, 77.4); m.prop("jar_large", 38, 72); m.prop("barrel", 38, 66); m.prop("drying_rack", 39, 63.6); m.prop("plough", 71, 77)
     m.prop("lion_statue_l", 61.5, 64); m.prop("lion_statue_r", 66.5, 64); m.prop("dry_willow", 46.6, 65); m.prop("dry_willow", 60, 72)
     m.prop("market_stall", 41, 66); m.prop("baskets", 43.4, 72); m.prop("laundry_line", 69, 71, solid=False); m.prop("baskets", 63, 71.6); m.prop("jar_covered", 46, 61.6, solid=False); m.prop("bench", 57, 62.6, solid=False); m.prop("rice_sacks", 57, 60); m.prop("dry_willow", 38.4, 58.4); m.prop("sect_banner_red", 59.6, 61); m.prop("jar_broken", 63, 67, solid=False)
+    # Courtyard framing and market clutter to break up the open slab square
+    m.prop("water_jar", 53.5, 68.4); m.prop("baskets", 56.8, 68.4); m.prop("hand_cart", 43, 63); m.prop("empty_crate", 46, 75.5); m.prop("empty_crate", 47.4, 75.8)
+    m.prop("barrel", 64, 76); m.prop("barrel_broken", 65.4, 76.2, solid=False); m.prop("shop_sign_tall", 45, 70); m.prop("shop_sign_wide", 64.5, 73.5)
+    m.prop("dry_shrub", 37.5, 74.5, solid=False); m.prop("dry_shrub", 72, 62, solid=False); m.prop("tea_table", 45, 73.5); m.prop("stone_lantern", 53, 64); m.prop("stone_lantern", 58, 70)
+    m.prop("village_notice_board", 51.5, 57.5); m.prop("tea_awning", 50.5, 76.8); m.prop("stone_millstone", 60.5, 61.5); m.prop("grain_sacks_tall", 68.2, 61.5)
+    m.prop("trough_empty", 42.5, 75.5); m.prop("firewood_pile", 37.6, 70.5); m.prop("clay_urn", 38.5, 75.0); m.prop("clay_urn_broken", 63.0, 77.0, solid=False); m.prop("straw_bale", 70.0, 76.6)
+    m.prop("stone_milepost", 52.8, 86.0)
     m.obj("npc", "magistrate_fang", 64, 64, sprite="magistrate", dialogue="magistrate_fang", dir=0)
     m.obj("npc", "clerk_dou", 58, 66, sprite="clerk", dialogue="clerk_dou", dir=6)
     m.obj("npc", "auntie_sui", 48, 72, sprite="cook", dialogue="auntie_sui", dir=0)
@@ -87,6 +95,8 @@ def cracked_plain():
     m.prop("hold_hatch", 69.5, 61.6, solid=False)
     m.obj("barrier", "cellar_door", 69, 60, 2, 1, dialogue="cellar_door", **{"if": off("plain.cellar_open")})
     m.obj("exit", "to_cellar", 69, 60.2, 2, .7, target="granary_cellar", entry="stairs", **{"if": on("plain.cellar_open")}); m.obj("entry", "from_cellar", 70, 63, dir=0)
+    # Embed the culvert doorway into rocky embankment masonry so it does not float on bare dirt
+    m.prop("boulder_b", 31.8, 49.4, solid=False); m.prop("boulder_a", 30.6, 48.3, solid=False); m.prop("rock_small", 32.1, 50.6, solid=False)
     m.prop("drain_culvert_w", 30.5, 50); m.obj("exit", "to_culvert", 29.7, 50, 1.6, .8, target="granary_cellar", entry="culvert"); m.obj("entry", "from_culvert", 30, 52.6, dir=0)
 
     # --- the fields
@@ -98,6 +108,12 @@ def cracked_plain():
         m.keep |= m.box(x0, y0, x1 + 1, y1 + 1)
     for x, y in ((11, 34), (90, 53), (103, 72), (70, 88)): m.prop("straw_dummy", x, y)
     m.prop("plough", 90, 70); m.prop("pier_house", 9, 65, "building"); m.prop("fallen_log", 13, 68); m.prop("jar_broken", 7, 69, solid=False)
+    # Drought farmhouses, well-sweeps, split-rail fences, and broken carts across the Cracked Fields
+    m.prop("dry_farmhouse", 12, 43.5, "building"); m.prop("dry_farmhouse", 94, 65, "building")
+    m.prop("dry_windmill_well", 15, 63, "building"); m.prop("dry_windmill_well", 88, 60, "building")
+    for fx, fy in ((5, 41.8), (11, 41.8), (84, 59.8), (90, 59.8), (33, 83.2), (39, 83.2)): m.prop("dry_fence_h", fx, fy)
+    m.prop("dry_fence_v", 20.5, 33); m.prop("dry_fence_v", 20.5, 37)
+    m.prop("broken_cart", 22.5, 55.5); m.prop("broken_cart", 64.5, 49.0); m.prop("straw_bale", 8, 63.5); m.prop("straw_bale", 92, 66.5); m.prop("trough_empty", 11.5, 66.0)
     m.prop("horse_bell", 6.5, 67.4)
     m.obj("sign", "barn_bell", 6, 66.4, dialogue="barn_bell", **{"if": off("plain.bell_taken")})
     m.enemy("barn_tiger_1", "tiger", 12, 71, group="barn"); m.enemy("barn_tiger_2", "tiger", 6, 73, group="barn")
@@ -125,6 +141,16 @@ def cracked_plain():
     m.prop("gate_paifang", 84, 36, "building"); m.block -= {(x, y) for x in (83, 84) for y in (34, 35)}; m.block |= {(x, y) for x in (81, 82, 85, 86) for y in (34, 35)}
     m.prop("sect_banner_red", 80, 38.6); m.prop("sect_banner_red", 88, 38.6); m.prop("war_drum", 91, 30); m.prop("rice_sacks", 73, 13); m.prop("rice_sacks", 75, 12); m.prop("barrel", 93, 12); m.prop("bamboo_hut", 77, 11.6, "building"); m.prop("bamboo_hut", 91, 11, "building")
     m.prop("weapon_rack", 97, 15); m.prop("plough", 84, 11); m.prop("pole_lantern", 74, 28); m.prop("pole_lantern", 95, 27)
+    # Quarry perimeter camp clutter, stone blocks, and barricades (kept outside the 20 x 12 central arena)
+    m.prop("empty_crate", 72, 15.5); m.prop("barrel", 71.5, 24); m.prop("barrel_broken", 73, 25.5, solid=False); m.prop("hand_cart", 96, 25.5)
+    m.prop("empty_crate", 95, 13.5); m.prop("baskets", 80, 11.4); m.prop("rock_medium", 70, 29); m.prop("rock_medium", 97, 28.5)
+    m.prop("jar_large", 88, 11.4); m.prop("bench", 78, 12.6, solid=False); m.prop("rock_small", 76, 30, solid=False); m.prop("rock_small", 93, 29, solid=False)
+    m.prop("bandit_tent", 73.5, 12.2, "building"); m.prop("bandit_tent", 95.0, 12.2, "building")
+    m.prop("quarry_crane", 96.5, 17.5, "building")
+    m.prop("quarry_cut_blocks", 71.5, 26.8); m.prop("quarry_cut_blocks", 94.5, 28.5)
+    m.prop("wooden_barricade", 78.5, 37.5); m.prop("wooden_barricade", 89.5, 37.5)
+    m.prop("bandit_brazier", 79.0, 35.5); m.prop("bandit_brazier", 89.0, 35.5); m.prop("bandit_brazier", 72.5, 22.0); m.prop("bandit_brazier", 95.5, 22.5)
+    m.prop("campfire_lit", 76.2, 13.8); m.prop("campfire_lit", 92.2, 13.2); m.prop("straw_bale", 86.2, 11.2); m.prop("trough_empty", 82.0, 11.2)
     before = off(GRAIN)
     m.obj("npc", "iron_npc", 84, 16, sprite="iron_horse", dialogue="old_iron", group="old_iron", dir=0, **{"if": before})
     m.enemy("old_iron", "iron_horse", 84, 16, group="old_iron", waits=True, once=True, **{"if": before})
@@ -170,7 +196,7 @@ def cellar_walls(m, x0, y0, x1, y1, doors=()):
             if (x, y) not in doors: m.wall(x, y)
 
 def granary_cellar():
-    m = Ground("granary_cellar", 40, 24, "soil", "interior", "river", ambient=.7)
+    m = Ground("granary_cellar", 40, 24, "soil", "interior", "cracked_plain", ambient=.7)
     m.paint("dirt", lambda x, y: False)
     m.paint("grass", lambda x, y: False)
     cellar_walls(m, 3, 3, 36, 20, {(3, 12), (3, 13), (19, 3), (20, 3)})
@@ -190,6 +216,8 @@ def granary_cellar():
     m.prop("pole_lantern", 16, 12); m.prop("pole_lantern", 25, 12); m.prop("pole_lantern", 29, 5); m.prop("pole_lantern", 34, 18); m.prop("stone_lantern", 5, 11)
     m.prop("writing_desk", 32, 8); m.obj("sign", "granary_ledger", 31, 7, 2, 1, dialogue="granary_ledger"); m.prop("scroll_shelf", 29.5, 11); m.prop("censer_tall", 34.5, 7); m.prop("bench", 32, 9.4, solid=False)
     m.obj("sign", "rain_altar", 31, 15, 2, 1, dialogue="rain_altar"); m.prop("cliff_altar", 32, 16)
+    m.prop("grain_sacks_tall", 15.6, 5.4); m.prop("grain_sacks_tall", 24.4, 18.6); m.prop("grain_sacks_tall", 5.5, 13.0)
+    m.prop("clay_urn", 11.5, 12.5); m.prop("clay_urn_broken", 33.5, 18.8, solid=False); m.prop("incense_table", 34.5, 15.6)
     m.enemy("cellar_bandit_1", "bandit", 9, 8, group="diggers", **{"if": off(GRAIN)}); m.enemy("cellar_bandit_2", "bandit", 9, 17, group="diggers", **{"if": off(GRAIN)}); m.enemy("cellar_tiger", "tiger", 22, 12)
     m.obj("chest", "cellar_chest", 34, 11, effects=[{"pearls": 50}, {"item": ["peach", 2]}])
     m.obj("location", "granary_cellar", 14, 4, 13, 16, text="location.granary_cellar")
@@ -198,7 +226,7 @@ def granary_cellar():
 
 # ---------------------------------------------------------------- White Bone Ridge
 def white_bone_ridge():
-    m = Ground("white_bone_ridge", 96, 112, "grass", "region", "mountain", ambient=.86)
+    m = Ground("white_bone_ridge", 96, 112, "grass", "region", "white_bone", ambient=.86)
     n = m.n
     climb = [(48, 114), (48, 76), (46, 66), (52, 56), (48, 46), (48, 14)]
     goat = [(31, 82), (20, 78), (13, 66), (12, 50), (9, 38), (12, 26), (24, 20), (36, 18)]
@@ -221,15 +249,26 @@ def white_bone_ridge():
 
     # --- Lantern Pass
     m.prop("pass_gate", 48.5, 101, "building"); m.block -= m.box(47, 99, 50, 101)
-    for x in list(range(30, 46)) + list(range(52, 68)): m.wall(x, 100)
+    for x in list(range(30, 47)) + list(range(51, 68)): m.wall(x, 100)
     for y in range(78, 100): m.wall(67, y)
     for y in range(78, 100):
         if y not in (81, 82, 83): m.wall(30, y)
-    for x in list(range(30, 46)) + list(range(51, 68)): m.wall(x, 77)
+    for x in list(range(30, 47)) + list(range(50, 68)): m.wall(x, 77)
     m.prop("pagoda", 61, 85, "building"); m.prop("green_hall", 54, 84, "building"); m.prop("inn", 38, 85, "building"); m.prop("green_quarters", 38, 92, "building"); m.prop("thatch_hut", 58, 93, "building"); m.prop("thatch_hut", 64, 95, "building"); m.prop("thatch_hut", 36, 98, "building")
     for x, y in ((45, 79.4), (51, 79.4), (43, 87), (53, 89), (45, 98.6), (52, 98.6), (57, 87)): m.prop("stone_lantern", x, y)
-    m.prop("lantern_string", 48, 90, overhead=True); m.prop("bell_frame", 58.5, 87); m.prop("scripture_stand", 51.6, 85.6); m.prop("weiqi_table", 42.6, 95); m.prop("jar_large", 34, 87); m.prop("market_stall", 35, 81.4); m.prop("censer_tall", 57, 85.4); m.prop("baskets", 60, 94.4); m.prop("tea_table_stone", 40, 96.6); m.prop("rice_sacks", 41.4, 86); m.prop("laundry_line", 62, 91, solid=False); m.prop("sect_banner_white", 50.6, 84); m.prop("wind_chime_post", 43, 81, solid=True); m.prop("jar_covered", 56, 92.4, solid=False)
+    # Anchor the street lantern string between paired pole lanterns so it never floats
+    m.prop("pole_lantern", 46.25, 91.0); m.prop("pole_lantern", 49.75, 91.0); m.prop("lantern_string", 48, 90, overhead=True)
+    m.prop("bell_frame", 58.5, 87); m.prop("scripture_stand", 51.6, 85.6); m.prop("weiqi_table", 42.6, 95); m.prop("jar_large", 34, 87); m.prop("market_stall", 35, 81.4); m.prop("censer_tall", 57, 85.4); m.prop("baskets", 60, 94.4); m.prop("tea_table_stone", 40, 96.6); m.prop("rice_sacks", 41.4, 86); m.prop("laundry_line", 62, 91, solid=False); m.prop("sect_banner_white", 50.6, 84); m.prop("wind_chime_post", 43, 81, solid=True); m.prop("jar_covered", 56, 92.4, solid=False)
     m.prop("hand_cart", 33, 94); m.prop("pine_leaning", 65.5, 89); m.prop("bonsai_pine", 42.5, 91)
+    # Break up the open Lantern Pass slab courtyard with benches, tea tables, planters, and temple framing
+    m.prop("bench", 42, 88.5, solid=False); m.prop("bench", 54.5, 90.5, solid=False); m.prop("tea_table", 35.5, 89.5); m.prop("noodle_stall", 42.5, 97)
+    m.prop("empty_crate", 33.5, 83.5); m.prop("barrel", 34, 85); m.prop("water_jar", 52.5, 97); m.prop("bonsai_pine", 61.5, 87.5); m.prop("stone_lantern", 36, 93.5); m.prop("stone_lantern", 63, 88)
+    m.prop("sect_banner_white", 57.4, 84); m.prop("herb_bed_tilled", 62.5, 93.5)
+    m.prop("pass_moon_gate", 48.5, 78.0, "building"); m.block -= m.box(47, 76, 50, 79)
+    m.prop("temple_bell_pavilion", 64.5, 86.2, "building")
+    m.prop("talisman_board", 51.8, 87.6); m.prop("incense_table", 55.6, 86.5); m.prop("guqin_table", 42.5, 93.2); m.prop("penjing_large", 35.5, 85.5); m.prop("penjing_large", 59.0, 89.2)
+    m.prop("tea_awning", 39.8, 97.4); m.prop("firewood_pile", 32.8, 96.5); m.prop("village_notice_board", 52.5, 91.5); m.prop("plum_blossom_poles", 62.0, 97.6)
+    for fx, fy in ((45.5, 83.5), (51.5, 83.5), (45.5, 95.0), (51.5, 95.0)): m.prop("frost_lantern_post", fx, fy)
     m.obj("npc", "innkeeper_hong", 38, 87, sprite="innkeeper", dialogue="innkeeper_hong", dir=0)
     m.obj("npc", "abbot_jing", 54, 86, sprite="abbot", dialogue="abbot_jing", dir=0, **{"if": off("ridge.abbot_coming")})
     m.obj("npc", "abbot_home", 54, 86, sprite="abbot", dialogue="abbot_jing", dir=0, **{"if": on("ridge.abbot_coming") + on(FACES)})
@@ -251,17 +290,23 @@ def white_bone_ridge():
         m.prop("stone_lantern", x + .5, y + 1, cond=on(f"ridge.lantern_{i}"))
     m.obj("npc", "hunter_yao", 38, 60, sprite="hunter", dialogue="hunter_yao", dir=2)
     m.burner("graves_shrine", 35, 62); m.prop("thatch_hut", 34, 59, "building"); m.prop("drying_rack", 38.6, 57.4)
+    m.prop("campfire_lit", 31.8, 61.5); m.prop("firewood_pile", 31.5, 58.5)
+    m.prop("sword_test_stone", 81.2, 49.0); m.prop("frozen_stump", 40.5, 66.0); m.prop("frozen_stump", 58.0, 68.5)
+    for sx, sy in ((58, 49), (66, 48), (78, 64), (52, 65)): m.prop("stone_tomb_stele", sx, sy)
+    for lx, ly in ((76, 45), (22, 34), (85, 54)): m.prop("herb_snow_lotus", lx, ly, solid=False)
+    m.prop("tattered_prayer_flags", 42.0, 41.6); m.prop("tattered_prayer_flags", 54.0, 41.6)
     m.obj("npc", "old_mother", 71, 58, sprite="bone_widow", dialogue="face_mother", dir=0, **{"if": on("ridge.met_girl") + off("ridge.met_mother") + off(FACES)})
     m.obj("npc", "old_father", 45, 28, sprite="elder_man", dialogue="face_father", dir=0, **{"if": on("ridge.met_mother") + off("ridge.met_father") + off(FACES)})
     m.obj("location", "sword_graves", 42, 44, 42, 26, text="location.sword_graves")
     dead = off(FACES)
-    for i, (k, x, y) in enumerate((("bone_soldier", 62, 52), ("bone_soldier", 74, 55), ("bandit_archer", 70, 62)), 1): m.enemy(f"grave_{i}", k, x, y, group="graves", **{"if": dead if k == "bone_soldier" else []})
+    for i, (k, x, y) in enumerate((("bone_soldier", 62, 52), ("bone_soldier", 74, 55), ("bone_soldier", 70, 62)), 1): m.enemy(f"grave_{i}", k, x, y, group="graves", **{"if": dead})
     m.enemy("slope_tiger_1", "tiger", 55, 70); m.enemy("slope_tiger_2", "tiger", 28, 68); m.enemy("goat_tiger_1", "tiger", 13, 54, group="goat"); m.enemy("goat_tiger_2", "tiger", 16, 48, group="goat")
     guards = dead + [{"flag": "ridge.lanterns_told", "op": "==", "value": 0}]
-    for i, (k, x, y) in enumerate((("bone_soldier", 46, 45), ("bone_soldier", 51, 45), ("shield_guard", 48, 43)), 1): m.enemy(f"bridge_{i}", "bone_soldier" if k != "shield_guard" else "bone_soldier", x, y, group="bridge", **{"if": guards})
+    for i, (x, y) in enumerate(((46, 45), (51, 45), (48, 43)), 1): m.enemy(f"bridge_{i}", "bone_soldier", x, y, group="bridge", **{"if": guards})
     m.obj("chest", "graves_chest", 82, 58, effects=[{"item": ["snow_comb", 1]}, {"pearls": 25}])
-    # the goat path passes a shrine nobody sweeps
-    m.prop("cliff_shrine", 14, 60, "building"); m.obj("chest", "mirror_chest", 16, 23, effects=[{"item": ["bronze_mirror", 1]}, {"pearls": 20}]); m.prop("bagua_mirror_stand", 14.4, 23.6)
+    # the goat path passes a shrine nobody sweeps, framed with cairns and unlit lanterns
+    m.prop("cliff_shrine", 14, 60, "building"); m.prop("unlit_lamp", 12, 61.2); m.prop("cairn", 16.5, 61.2); m.prop("cairn", 11.5, 58.6)
+    m.obj("chest", "mirror_chest", 16, 23, effects=[{"item": ["bronze_mirror", 1]}, {"pearls": 20}]); m.prop("bagua_mirror_stand", 14.4, 23.6)
     # the narrow place: one long step for a staff that grows
     m.reserve(lambda x, y: 72 <= x <= 78 and (26 <= y <= 31 or 41 <= y <= 47) or seg(x + .5, y + .5, [(75, 28), (62, 24), (50, 22)]) < 1.6)
     m.obj("gap", "gulf_out", 74, 41, 3, 1, to_x=75.5 * T, to_y=30.4 * T); m.obj("gap", "gulf_back", 74, 30, 3, 1, to_x=75.5 * T, to_y=42.6 * T)
@@ -269,10 +314,17 @@ def white_bone_ridge():
     # --- White Bone Hall
     m.reserve(lambda x, y: 36 <= x <= 61 and 13 <= y <= 27)
     m.prop("bone_gate", 48.5, 29, "building"); m.block -= m.box(47, 27, 50, 29)
-    m.prop("cliff_shrine", 48.5, 12, "building")
-    m.obj("exit", "to_hall", 47.6, 12, 1.8, .7, target="bone_hall", entry="door"); m.obj("entry", "hall_door", 48.5, 14.4, dir=0)
-    for x, y in ((40, 13), (57, 13)): m.prop("sect_banner_white", x, y)
+    m.prop("bone_hall_ext", 48.5, 12.6, "building"); m.block -= m.box(47, 12, 50, 13)
+    m.obj("exit", "to_hall", 47.6, 12.2, 1.8, .7, target="bone_hall", entry="door"); m.obj("entry", "hall_door", 48.5, 14.4, dir=0)
+    for x, y in ((40, 13), (57, 13), (44, 13.2), (53, 13.2)): m.prop("sect_banner_white", x, y)
+    for x, y in ((42, 27.6), (55, 27.6), (42, 13.8), (55, 13.8)): m.prop("stone_lantern", x, y)
     for x, y in ((38, 25), (61, 24)): m.prop("beast_skull", x, y)
+    m.prop("cairn", 36.5, 20); m.prop("cairn", 61.5, 20)
+    m.prop("bone_pavilion", 25.0, 16.5, "building"); m.prop("bone_pavilion", 68.5, 18.0, "building")
+    for fx, fy in ((45.2, 27.8), (51.8, 27.8)): m.prop("frost_lantern_post", fx, fy)
+    m.prop("stone_tomb_stele", 36.2, 17.0); m.prop("stone_tomb_stele", 61.6, 17.0)
+    m.prop("tattered_prayer_flags", 37.5, 13.5); m.prop("tattered_prayer_flags", 59.8, 13.5)
+    m.prop("herb_snow_lotus", 36.5, 26.2, solid=False); m.prop("herb_snow_lotus", 61.5, 26.2, solid=False)
     for i, (x, y) in enumerate(((42, 20), (55, 20), (49, 17)), 1): m.enemy(f"yard_{i}", "bone_soldier", x, y, group="yard", **{"if": dead})
     m.burner("yard_shrine", 38, 15)
     m.obj("location", "white_bone_hall", 36, 12, 26, 16, text="location.white_bone_hall")
@@ -306,13 +358,21 @@ def white_bone_ridge():
     m.save()
 
 def bone_hall():
-    m = Ground("bone_hall", 40, 24, "canal", "interior", "mountain", ambient=.74)
+    m = Ground("bone_hall", 40, 24, "canal", "interior", "white_bone", ambient=.74, boss_seals=True)
     m.paint("slab", lambda x, y: 4 <= x <= 36 and 2 <= y <= 19 or 17 <= x <= 23 and 19 <= y <= 24)
     m.fix(m.v)
+    # Replace the surrounding canal water with dark mountain rock outside the hall walls
+    for y in range(24):
+        for x in range(40):
+            inside = (4 <= x <= 35 and 2 <= y <= 19) or (17 <= x <= 22 and 19 <= y <= 23)
+            if not inside:
+                m.detail[(x, y)] = ROCK_FILL[(x * 7 + y * 13) % len(ROCK_FILL)]
+                m.block.add((x, y))
     cellar_walls(m, 4, 2, 35, 19, {(x, 19) for x in range(18, 22)})
     for y in range(20, 24): m.wall(17, y); m.wall(22, y)
     # three doors she once knocked on, carried up here stone by stone
-    for i, x in enumerate((10, 20, 30), 1): m.prop("spirit_screen_wall", x, 4.6); m.obj("sign", f"third_door_{i}", x - 1, 3.6, 2, 1, dialogue=f"third_door_{i}")
+    for i, (x, prop_name) in enumerate(((10, "third_door_house"), (20, "third_door_waxed"), (30, "third_door_temple")), 1):
+        m.prop(prop_name, x, 4.6); m.obj("sign", f"third_door_{i}", x - 1, 3.6, 2, 1, dialogue=f"third_door_{i}")
     for x in (6, 15, 25, 34): m.prop("stone_lantern", x, 5)
     for x in (6, 34): m.prop("stone_lantern", x, 18.4)
     for x in (12.5, 27.5): m.prop("sect_banner_white", x, 4.6)
@@ -325,6 +385,9 @@ def bone_hall():
     m.reserve(lambda x, y: 8 <= x <= 31 and 5 <= y <= 18)
     m.obj("chest", "hall_chest", 33, 6, effects=[{"pearls": 80}, {"item": ["cold_iron", 1]}], **{"if": on(FACES)})
     m.prop("jar_broken", 8, 17, solid=False); m.prop("bones_a", 31, 16.5, solid=False); m.prop("bones_b", 9, 8, solid=False)
+    m.prop("incense_table", 15, 4.8); m.prop("incense_table", 25, 4.8)
+    m.prop("frost_lantern_post", 8.2, 5.4); m.prop("frost_lantern_post", 31.8, 5.4)
+    m.prop("guqin_table", 33.2, 14.5); m.prop("clay_urn_broken", 7.0, 16.0, solid=False)
     m.obj("entry", "door", 20, 21, dir=4); m.obj("exit", "to_ridge", 18, 23.2, 4, .8, target="white_bone_ridge", entry="hall_door")
     assert m.open_ground(8, 5, 32, 19), "the hall has no open 20 x 12 fighting space"
     m.check((20, 21)); m.save()
@@ -341,9 +404,20 @@ def pocket(name, dry, foes, trees, seed):
     m.check((14, 16)); m.save()
 
 def scroll_marks():
-    """Paints the two regions onto the finished scroll map."""
+    """Paints the two regions and their connecting roads onto the finished scroll map."""
     path = ROOT / "assets/ui/scroll_map.png"; im = Image.open(path).convert("RGB"); d = Brush(im); r = random.Random(9)
-    paper, dust, ink, straw = (232, 220, 196), (210, 196, 168), (58, 52, 64), (168, 119, 47)
+    paper, dust, ink, straw, road = (232, 220, 196), (210, 196, 168), (58, 52, 64), (168, 119, 47), (156, 108, 72)
+    # Dashed travel roads from Stone Ferry (470, 150) to Cracked Plain (486, 300) and White Bone Ridge (256, 112)
+    def dashed(pts):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            dist = math.hypot(x1 - x0, y1 - y0)
+            steps = max(1, int(dist / 9))
+            for k in range(steps):
+                if k % 2: continue
+                t0, t1 = k / steps, min(1.0, (k + .65) / steps)
+                d.line((x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0, x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1), fill=road, width=2)
+    dashed([(470, 164), (476, 212), (484, 260)])
+    dashed([(454, 146), (392, 134), (328, 122), (282, 114)])
     d.ellipse((450, 262, 556, 338), fill=paper); d.ellipse((456, 268, 550, 332), fill=dust)
     for _ in range(30):                                                                          # cracks and stubble
         x, y = r.randrange(462, 540), r.randrange(274, 326)
@@ -353,7 +427,8 @@ def scroll_marks():
     def put(name, x, y, k):
         i = IMG["buildings"][name]; i = i.resize((round(i.width * k), round(i.height * k)), 0); im.paste(i, (round(x * 2 - i.width / 2), round(y * 2 - i.height)), i)
     put("bell_tower", 472, 300, .55); put("house_a", 494, 300, .55); put("house_b", 510, 306, .5)
-    d.rectangle((228, 84, 274, 118), fill=paper)
+    # Soft organic mountain clearing behind Lantern Pass & Sword Graves (no hard rectangle cut)
+    d.ellipse((222, 86, 290, 124), fill=paper); d.ellipse((228, 92, 284, 120), fill=(220, 212, 198))
     put("pagoda", 262, 112, .42); put("thatch_hut", 244, 112, .6)
     for x in (232, 238, 276, 282): d.line((x, 114, x, 108), fill=ink); d.line((x - 2, 110, x + 2, 110), fill=ink)     # swords in the ground
     im.save(path)

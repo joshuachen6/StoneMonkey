@@ -1,32 +1,46 @@
 [
   {
-    "id": "tide_halberd",
+    "id": "ebb_tide_staff",
     "kind": "weapon",
-    "icon": "weapons_guandao",
-    "multiplier": 1.85,
-    "stamina_regen": 0.15,
-    "name": "item.tide_halberd.name",
-    "text": "item.tide_halberd.text"
+    "icon": "weapons_ebb_tide_staff",
+    "multiplier": 1.8,
+    "stamina_regen": 0.1,
+    "wave": 48,
+    "regalia": true,
+    "name": "item.ebb_tide_staff.name",
+    "text": "item.ebb_tide_staff.text"
   },
   {
-    "id": "jade_dragon_staff",
-    "kind": "weapon",
-    "icon": "weapons_jade_blade_sword",
-    "multiplier": 1.72,
-    "spirit": 35,
-    "kill_spirit": 8,
-    "name": "item.jade_dragon_staff.name",
-    "text": "item.jade_dragon_staff.text"
+    "id": "golden_chain_mail",
+    "kind": "armor",
+    "icon": "armour_golden_chain_mail",
+    "defense": 56,
+    "lightning_guard": true,
+    "lightning_resist": 0.3,
+    "regalia": true,
+    "name": "item.golden_chain_mail.name",
+    "text": "item.golden_chain_mail.text"
   },
   {
-    "id": "abyssal_cudgel",
-    "kind": "weapon",
-    "icon": "weapons_staff_iron",
-    "multiplier": 1.78,
-    "defense": 12,
-    "health": 25,
-    "name": "item.abyssal_cudgel.name",
-    "text": "item.abyssal_cudgel.text"
+    "id": "cloud_boots",
+    "kind": "charm",
+    "icon": "armour_cloud_boots",
+    "air_ticks": 12,
+    "fall_saving": 0.67,
+    "dodge_saving": 0.15,
+    "regalia": true,
+    "name": "item.cloud_boots.name",
+    "text": "item.cloud_boots.text"
+  },
+  {
+    "id": "phoenix_cap",
+    "kind": "charm",
+    "icon": "peaks_beast_phoenix_feather",
+    "spirit": 20,
+    "kill_spirit": 4,
+    "regalia": true,
+    "name": "item.phoenix_cap.name",
+    "text": "item.phoenix_cap.text"
   },
   {
     "id": "deep_sea_cloak",
@@ -41,7 +55,7 @@
   {
     "id": "dragon_armor",
     "kind": "armor",
-    "icon": "armour_lamellar_armour",
+    "icon": "armour_dragon_lamellar",
     "defense": 54,
     "health": 25,
     "price": 340,
@@ -80,7 +94,7 @@
   {
     "id": "abyssal_pearl",
     "kind": "charm",
-    "icon": "peaks_stones_spirit_pearl",
+    "icon": "peaks_beast_beast_core_spirit",
     "damage_bonus": 0.15,
     "spirit": 15,
     "name": "item.abyssal_pearl.name",
@@ -97,18 +111,11 @@
   {
     "id": "forged_pass",
     "kind": "key",
-    "icon": "manuals_letter",
+    "icon": "peaks_artifacts_cloud_seal",
     "price": 40,
     "max": 1,
     "name": "item.forged_pass.name",
     "text": "item.forged_pass.text"
   },
-  {
-    "id": "vault_writ",
-    "kind": "key",
-    "icon": "manuals_imperial_edict",
-    "max": 1,
-    "name": "item.vault_writ.name",
-    "text": "item.vault_writ.text"
-  }
+  {"id": "vault_writ", "kind": "key", "icon": "manuals_imperial_edict", "max": 1, "name": "item.vault_writ.name", "text": "item.vault_writ.text"}
 ]

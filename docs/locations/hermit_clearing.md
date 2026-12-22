@@ -42,6 +42,10 @@ None.
 
 It does not. That is rather the point.
 
+### In the Reckoning
+
+The hermit's coin (`old_coin`, from his chest) is an old debt the Underworld's ferryman will accept for a name. The hermit can be the price of Judge Cui's bargain, and is then gone from the clearing.
+
 ## Plan checklist
 
 Not a major location, so the full list does not apply. The whole place is a safe spot and a secret. It has no lead to anywhere else.

@@ -1,6 +1,7 @@
 {
   "id": "stolen_river",
   "name": "quest.stolen_river.name",
+  "act": 1,
   "main": true,
   "stages": [
     {"id": "dry_falls", "text": "quest.stolen_river.dry_falls", "next": ["heard_elder", "river_freed", "elder_convinced", "summons_forged"]},
@@ -37,6 +38,24 @@
       "id": "mountain_raid",
       "if": [{"stage": ["stolen_river", "raid"]}],
       "effects": [{"stage": ["stolen_river", "mountain_safe"]}, {"reputation": ["mountain", 20]}]
+    },
+    {
+      "event": "map_entered",
+      "id": "stone_ferry",
+      "if": [{"flag": "know.catfish", "op": "==", "value": 0}, {"flag": "river.met_elder", "op": ">=", "value": 1}],
+      "effects": [{"flag": ["know.catfish", 1]}]
+    },
+    {
+      "event": "map_entered",
+      "id": "stone_ferry",
+      "if": [{"flag": "know.catfish", "op": "==", "value": 0}, {"flag": "river.met_catfish", "op": ">=", "value": 1}],
+      "effects": [{"flag": ["know.catfish", 1]}]
+    },
+    {
+      "event": "map_entered",
+      "id": "stone_ferry",
+      "if": [{"flag": "know.catfish", "op": "==", "value": 0}, {"flag": "river.heard_of_seal", "op": ">=", "value": 1}],
+      "effects": [{"flag": ["know.catfish", 1]}]
     }
   ]
 }

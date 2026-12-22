@@ -1,6 +1,6 @@
 # The Sword Graves
 
-**Kind:** wilds · **Region:** ground, White Bone Ridge · **Map file:** `white_bone_ridge`, the middle · **Music:** mountain · **Status:** in the game
+**Kind:** wilds · **Region:** ground, White Bone Ridge · **Map file:** `white_bone_ridge`, the middle · **Music:** white_bone · **Status:** in the game
 
 ![Labelled map](maps/sword_graves.png)
 

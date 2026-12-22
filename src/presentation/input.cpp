@@ -43,6 +43,7 @@ void Controls::poll(const Settings& s, float scale, Vector2 offset) {
     int pad = anyPad();
     Vector2 raw = GetMousePosition();
     mouse = {(raw.x - offset.x) / scale, (raw.y - offset.y) / scale};
+    nav.wheel = GetMouseWheelMove();
     nav.mouse = mouse;
     nav.moved = std::abs(raw.x - lastMouse_.x) + std::abs(raw.y - lastMouse_.y) > 1;
     lastMouse_ = raw;

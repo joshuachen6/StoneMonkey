@@ -160,6 +160,7 @@ TEST_CASE("every place appears when the player walks over it, without any rumor"
         CAPTURE(p.id);
         Game g(content(), nullptr, 5);
         g.newGame(); finish(g);                       // nobody has been spoken to
+        if (!p.power.empty()) D::world(g).powers.insert(p.power);   // a place that needs a power is found by someone who has it
         g.enterMap("ambush_road", "start"); step(g, 1);
         D::place(g, {8, 16 * 16.f}); Input left; left.move = {-1, 0}; step(g, 60, left);
         REQUIRE(g.mode() == Mode::Scroll);
@@ -327,7 +328,7 @@ TEST_CASE("saves: old versions upgrade, newer ones are refused, unknown content 
     CHECK(SaveStore::upgradeSave(old, SaveStore::VERSION + 1, err));
     CHECK(old["player"]["pearls"] == 42);
     CHECK(old["version"] == SaveStore::VERSION + 1);
-    SaveStore::migrations().clear();
+    SaveStore::migrations().erase(SaveStore::VERSION);
 
     Game c(content(), &s);
     CHECK_FALSE(c.fromSave(json::parse("{\"version\": 1}"), err));

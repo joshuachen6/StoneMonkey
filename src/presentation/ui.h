@@ -61,7 +61,7 @@ private:
     Controls& controls_;
     std::string settingsFile_;
     const sm::Content* content_ = nullptr;
-    std::map<std::string, int> cursors_;
+    std::map<std::string, int> cursors_, firsts_;   // firsts_: each list's top row, kept between frames
     struct Toast { std::string text; int life; Color colour; std::string icon; };
     std::deque<Toast> toasts_;
     std::string banner_; int bannerLife_ = 0;

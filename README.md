@@ -1,14 +1,17 @@
 # Stone Monkey
 
-A top-down action RPG after *Journey to the West*: the three ground regions and the full Sea World (Upper Sea and Deep Sea) of `Stone Monkey game plan.md`.
+A top-down action RPG after *Journey to the West*: the three ground regions, the full Sea World (Upper Sea and Deep Sea), the Sky World (Outer and Inner Heaven) of `Stone Monkey game plan.md`, and the Reckoning, the last act, from `docs/the_reckoning.md`.
 
 - **The ground:** Flower Fruit Mountain, the Stone Ferry region, the scroll map with ambushes, and the quest *The Stolen River*.
 - **The Cracked Plain:** Millet Cross, the Cracked Fields and Horseshoe Quarry, with the quest *The Empty Granary* and a side quest.
 - **White Bone Ridge:** Lantern Pass, the Sword Graves and White Bone Hall, with the quest *Three Faces*, a boss with three faces and a side quest.
 - **The Upper Sea:** Water Curtain Cave, Coral Shallows, Pearl Village and the Drowned Fleet, with currents, the quest *The Pearl Tax* and two side quests.
-- **The Deep Sea:** The Trench, Dragon Palace city and The Treasury, with deep pillars, three possible sea rulers (*The Weight of the Sea*), the deserting crab (*Out of Shell*), legendary weapons gained by Trust, Trial or Theft (*The Vault of Arms*), and the Vault Warden boss.
+- **The Deep Sea:** The Trench, Dragon Palace city and The Treasury, with deep pillars, three possible sea rulers (*The Weight of the Sea*), the deserting crab (*Out of Shell*), the Regalia of the Four Seas gained by Trust, Trial or Theft, and the Vault Warden boss.
+- **The Sky:** the arrest and three ways up (*The Arrest*), the Hermit's Cliffs, the Southern Gate, Cloud Market, Rogue Camp, Drifting Isles and Thunder Ministry in Outer Heaven, and the Celestial Court, Peach Garden, Ministry of Rain, Heavenly Stables and Hall of Judgment in Inner Heaven. The cloud sea, drifting clouds, the cloud somersault, water against lightning, Heaven's warrant, the trial, and *The Withheld Rain* with three endings. Two bosses: the Thunder General and Erlang Shen.
+- **Patrons:** gifts from Heaven and the Dragon Palace are debts, called in at the end of each chapter; the demon clans' infamy and their hunters.
+- **The Reckoning:** the Underworld's list of a hundred nights (*The Hundred Nights*), the Burning West (the Ash Road and its lava, Banana Leaf Market, the Palace of the Iron Fan, the Furnace) and *The Sworn Brother*, the Burning Night, the Yellow Plains (Millet Cross besieged, the refugee column, the Ten Thousand Graves, the Gate of Shadows) and *The Register of Death*, and the last stand on Flower Fruit Mountain against the Six-Eared Macaque, who copies how the player fights. An epilogue tells who lived. Bosses: the Bull Demon King or the Iron Fan Widow, Judge Cui, and the Macaque.
 
-All main quests can be solved in multiple ways. There are fourteen kinds of enemy and four bosses.
+All main quests can be solved in multiple ways. There are fifty-one kinds of enemy and eleven main bosses (seven before the Reckoning; the Bull Demon King and the Iron Fan Widow count as two, though a player fights only one of them).
 
 ## Build and play
 
@@ -26,7 +29,7 @@ Without the debug tools: `cmake -B build-release -DSM_DEBUG_TOOLS=OFF`. `cmake -
 |---|---|
 | Move, sprint | WASD, Left Shift |
 | Light attack, heavy attack | J or left button, K or right button |
-| Dodge | Space |
+| Dodge (sprinting with the cloud somersault: ride a cloud) | Space |
 | Eat a peach, growing staff | R, F |
 | Interact, menu, pause | E, Tab, Esc |
 | Fullscreen | F11 |
@@ -49,7 +52,7 @@ Settings also has the difficulty: Easy, Normal or Hard. It can be changed at any
 The art has 32 pixels to a tile and is drawn on a 1280 by 720 picture. The game itself measures in units of a sixteenth of a tile, so speeds, ranges and saves do not depend on the size of the art. Maps are measured in picture pixels, and the loader converts them.
 
 To make the assets again (Python with Pillow and NumPy, plus ffmpeg), unpack both art packs and run, in this order:
-`tools/make_sprites.py <Jianghu folder> <Immortal Peaks folder>` (which uses `tools/sea_art.py` and `tools/ground_art.py`), `tools/make_maps.py <Jianghu folder>` (which uses `tools/ground_maps.py`), `tools/make_audio.py`.
+`tools/make_sprites.py <Jianghu folder> <Immortal Peaks folder>` (which uses `tools/sea_art.py`, `tools/ground_art.py`, `tools/extra_art.py`, `tools/sky_art.py` and `tools/reck_art.py`), `tools/make_maps.py <Jianghu folder>` (which uses `tools/ground_maps.py`, `tools/sky_maps.py` and `tools/reck_maps.py`), `tools/make_audio.py`.
 
 ## Licences
 

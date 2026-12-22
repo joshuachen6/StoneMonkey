@@ -2,6 +2,7 @@
   {
     "id": "empty_granary",
     "name": "quest.empty_granary.name",
+    "act": 1,
     "main": true,
     "stages": [
       {"id": "dry_town", "text": "quest.empty_granary.dry_town", "next": ["heard_fang", "ledger_found", "granary_open", "convoy_ready", "settled"]},
@@ -25,12 +26,49 @@
           {"item": ["plough_staff", 1]},
           {"message": "quest.empty_granary.on1.message"}
         ]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [{"flag": "know.horse", "op": "==", "value": 0}, {"flag": "plain.met_fang", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.horse", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [{"flag": "know.horse", "op": "==", "value": 0}, {"flag": "plain.met_iron", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.horse", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [{"flag": "know.vote", "op": "==", "value": 0}, {"flag": "plain.met_iron", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.vote", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}, {"flag": "plain.met_fang", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [{"flag": "know.hu", "op": "==", "value": 0}, {"item": "millet_porridge"}],
+        "effects": [{"flag": ["know.hu", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [{"flag": "know.hu", "op": "==", "value": 0}, {"flag": "plain.track_open", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.hu", 1]}]
       }
     ]
   },
   {
     "id": "barn_bell",
     "name": "quest.barn_bell.name",
+    "act": 1,
     "stages": [
       {"id": "asked", "text": "quest.barn_bell.asked", "next": ["found", "complete"]},
       {"id": "found", "text": "quest.barn_bell.found", "next": ["complete"]},
@@ -40,6 +78,7 @@
   {
     "id": "three_faces",
     "name": "quest.three_faces.name",
+    "act": 1,
     "main": true,
     "stages": [
       {"id": "names_at_night", "text": "quest.three_faces.names_at_night", "next": ["heard_abbot", "mirror_found", "abbot_convinced", "settled"]},
@@ -79,6 +118,7 @@
   {
     "id": "cold_lanterns",
     "name": "quest.cold_lanterns.name",
+    "act": 1,
     "stages": [
       {"id": "asked", "text": "quest.cold_lanterns.asked", "next": ["lit", "complete"]},
       {"id": "lit", "text": "quest.cold_lanterns.lit", "next": ["complete"]},

@@ -53,6 +53,10 @@ struct Player {
     Vec2 from, to;                   // vault path, dodge direction in `to`
     bool moving = false, sprinting = false;
     bool winded = false;             // ran out of breath: walks until some stamina is back
+    bool cloudDash = false, bufferSprint = false;   // a dodge on a cloud, for those who know the cloud
+    int stun = 0;                    // how long the current flinch lasts, when longer than usual
+    int air = 0;                     // ticks spent over the cloud sea
+    Vec2 safe;                       // last firm ground, where a fall ends
     bool invincible() const;
 };
 
@@ -64,6 +68,7 @@ struct Enemy {
     bool once = false;
     Vec2 pos, home, facing{0, 1}, push, goal, aimPoint;
     float hp = 1, stagger = 0;
+    int wet = 0;                                            // ticks left: no lightning, no blinking
     int t = 0, rest = 30, phase = 1, turn = 1, token = 0;   // token > 0: may attack, counts down
     const AttackDef* attack = nullptr;
     std::string last[2];
@@ -100,6 +105,7 @@ public:
     static constexpr int INPUT_BUFFER = 9, STAMINA_DELAY = 36, DODGE_INVINCIBLE = 15, DODGE_RECOVERY = 9;
     static constexpr int EAT_WINDUP = 36, EAT_RECOVERY = 9, HURT_TICKS = 16, STAGGER_TICKS = 60, MAX_FIGHTERS = 12;
     static constexpr int MAX_LEVEL = 30, MAX_UPGRADE = 5;
+    static constexpr int WET_TICKS = 180, CLOUD_TICKS = 22, CLOUD_COST = 12;
 
     explicit Game(const Content& c, SaveStore* saves = nullptr, uint64_t seed = 1);
 
@@ -137,6 +143,7 @@ public:
     float maxSpirit() const;
     float defense() const;
     float weaponMultiplier() const;
+    float charms(float ItemDef::*field) const;
     int essenceForNext() const { return essenceForLevel(character_.level); }
     bool inCombat() const;
     bool inIncense() const;
@@ -163,6 +170,15 @@ public:
     Vec2 flow(size_t object) const;                                   // what a current does right now; zero when it is still
     Vec2 currentAt(Vec2 p) const;
     bool sweptAway(Vec2 p, float speed) const;
+    Rect cloudRect(size_t object) const { return cloudAt(object, mapTicks_); }   // where a drifting cloud is now
+    bool onCloud(Vec2 p) const;
+    bool supported(Vec2 p) const;                                     // firm ground or a cloud under these feet
+    bool wearing(const std::string& item) const;
+    bool lavaFlowing(size_t object) const { return object < lavaHot_.size() && lavaHot_[object]; }
+    float lavaWarning(size_t object) const;                           // 0 while it is cool and far off, rising to 1 just before it flows
+    float mirrorPower() const;                                        // how hard a mirror hits: the weight of the player's own weapon
+    float mirrorDistance(const EnemyDef& d) const;                    // where a mirror stands: where the player likes to stand
+    int warrant() const { return world_.flag("sky.warrant"); }
     bool canSave() const;
     SaveStore* saves() const { return saves_; }
     uint64_t hash() const;                                            // fingerprint of the fight, for replay tests
@@ -199,7 +215,7 @@ private:
     void leaveToScroll();
     void autosave() { wantAutosave_ = true; }
     void placePlayer(Vec2 p);
-    Vec2 nearestOpen(Vec2 p) const;
+    Vec2 nearestOpen(Vec2 p, bool gaps = true) const;
     void clearEntities();
     // combat.cpp
     void playerCommands(const Input& in);
@@ -212,18 +228,26 @@ private:
     void hitEnemy(Enemy& e, const AttackDef& a, Vec2 from);
     void hitPlayer(const AttackDef& a, Vec2 from);
     void currentStep();
-    void killEnemy(Enemy& e);
+    void killEnemy(Enemy& e, bool drops = true);
     void deathsAndDrops();
-    bool move(Vec2& pos, Vec2 delta, float halfWidth) const;          // false if a wall stopped it
-    bool bodyBlocked(Vec2 p, float halfWidth) const;
+    bool move(Vec2& pos, Vec2 delta, float halfWidth, bool gaps = true) const;   // false if a wall stopped it; gaps: the cloud sea counts as a wall
+    bool bodyBlocked(Vec2 p, float halfWidth, bool gaps = true) const;
+    Rect cloudAt(size_t object, uint64_t t) const;
+    void cloudStep();
+    void footing();
+    void fall();
+    void wave();
+    void confiscate(bool back);
+    void lavaStep();
+    void record(Player::Action a, Vec2 aim);                                    // the habits a mirror copies
     bool inShape(const AttackDef& a, Vec2 origin, Vec2 facing, Vec2 aim, Vec2 target, float radius) const;
     void enemyFire(Enemy& e);
     // ai.cpp
     void enemyDecisions();
     void enemyTimers();
     void enemyMovement();
-    bool lineClear(Vec2 a, Vec2 b, float halfWidth, bool walking) const;
-    std::vector<Vec2> findPath(Vec2 a, Vec2 b) const;
+    bool lineClear(Vec2 a, Vec2 b, float halfWidth, bool walking, bool flies = false) const;
+    std::vector<Vec2> findPath(Vec2 a, Vec2 b, bool flies = false) const;
     Vec2 steer(Enemy& e, Vec2 goal);
     const AttackDef* pickAttack(Enemy& e);
     bool takeToken(Enemy& e);
@@ -235,7 +259,7 @@ private:
     // inventory.cpp
     void give(const std::string& item, int count);
     void gainEssence(int amount);
-    float charms(float ItemDef::*field) const;
+    int tithe(int pearls);
     int discounted(int price) const;
     void clampVitals();
 
@@ -243,10 +267,11 @@ private:
     std::string difficulty_ = "normal";
     SaveStore* saves_;
     std::vector<Mode> modes_{Mode::Title};
-    uint64_t tick_ = 0, playTicks_ = 0;
+    uint64_t tick_ = 0, playTicks_ = 0, mapTicks_ = 0;
+    int signals_ = 0;                // how deep signals are nested inside one another
     Rng rng_;
     MapData map_;
-    std::vector<uint8_t> active_, blockedCells_;
+    std::vector<uint8_t> active_, blockedCells_, hotCells_, lavaHot_;
     std::vector<Vec2> positions_;
     std::vector<uint8_t> spawned_;
     bool flooded_ = false, dirty_ = false, wantAutosave_ = false;
@@ -268,6 +293,7 @@ private:
     float tide_ = 1;                                                  // -1 while a boss has reversed his current
     Vec2 marker_{120, 180};
     int travelTicks_ = 0, sinceEncounter_ = 0;
+    std::vector<int> weights_;                                        // pickAttack scratch
 };
 
 // ---------------------------------------------------------------- saves
@@ -275,7 +301,7 @@ private:
 class SaveStore {
 public:
     explicit SaveStore(std::string dir) : dir_(std::move(dir)) {}
-    static constexpr int VERSION = 1;
+    static constexpr int VERSION = 2;
     using Migration = std::function<void(json&)>;
     static std::map<int, Migration>& migrations();                    // n -> converts version n to n + 1
     static bool upgradeSave(json& j, int target, std::string& error);

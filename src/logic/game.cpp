@@ -29,10 +29,13 @@ void Game::update(const Input& in) {
     }
     processEvents();
     if (dirty_) refreshObjects();
-    if (!pendingTravel_.first.empty() && mode() == Mode::Exploring) {
+    if (!pendingTravel_.first.empty() && mode() == Mode::Exploring && player_.state != Player::Dead) {
         auto [map, entry] = pendingTravel_;
         pendingTravel_ = {};
-        if (enterMap(map, entry)) emit("travelled", map, player_.pos);
+        if (map == "scroll") {   // by cloud, down to the painted map, over the named place
+            if (auto* pl = content_->scroll.place(entry)) { marker_ = pl->pos; world_.flags["place." + pl->id] = 1; }
+            leaveToScroll(); emit("travelled", map, player_.pos);
+        } else if (enterMap(map, entry)) emit("travelled", map, player_.pos);
     }
     if (wantAutosave_ && modes_.size() > 1 && !has(Mode::Dialogue)) { wantAutosave_ = false; if (saves_) { saves_->write("autosave", toSave()); emit("saved"); } }
     if (outbox_.size() > 512) outbox_.clear();   // nobody is listening, for example in tests
@@ -43,9 +46,13 @@ void Game::updateWorld(const Input& in) {
     enemyDecisions();
     playerTimers();
     enemyTimers();
+    mapTicks_++;
+    cloudStep();
+    lavaStep();
     playerMovement(in);
     enemyMovement();
     currentStep();
+    footing();
     hitDetection();
     projectileStep();
     pickupStep();
@@ -99,19 +106,20 @@ Cell Game::cell(int x, int y) const {
     if (x < 0 || y < 0 || x >= map_.width || y >= map_.height) return Cell::Solid;
     size_t i = (size_t)y * map_.width + x;
     if (!blockedCells_.empty() && blockedCells_[i]) return Cell::Solid;
+    if (!hotCells_.empty() && hotCells_[i]) return Cell::Solid;   // lava while it flows
     if (flooded_ && !map_.flood.empty() && map_.flood[i] != Cell::Open) return map_.flood[i];
     return map_.collision[i];
 }
 
-Vec2 Game::nearestOpen(Vec2 p) const {
-    if (!bodyBlocked(p, 5)) return p;
+Vec2 Game::nearestOpen(Vec2 p, bool gaps) const {
+    if (!bodyBlocked(p, 5, gaps)) return p;
     int cx = (int)(p.x / TILE), cy = (int)(p.y / TILE);
     for (int r = 0; r < 24; r++)
         for (int y = cy - r; y <= cy + r; y++)
             for (int x = cx - r; x <= cx + r; x++) {
                 if (std::max(std::abs(x - cx), std::abs(y - cy)) != r) continue;
                 Vec2 q{x * TILE + 8.f, y * TILE + 11.f};
-                if (!bodyBlocked(q, 5)) return q;
+                if (!bodyBlocked(q, 5, gaps)) return q;
             }
     return p;
 }
@@ -120,6 +128,7 @@ void Game::placePlayer(Vec2 p) {
     player_.pos = nearestOpen(p);
     player_.state = Player::Free; player_.t = 0; player_.attack = nullptr;
     player_.buffered = Player::None; player_.push = player_.vel = {};
+    player_.safe = player_.pos; player_.air = 0; player_.cloudDash = false;
 }
 
 bool Game::enterMap(const std::string& id, const std::string& entry) {
@@ -129,8 +138,9 @@ bool Game::enterMap(const std::string& id, const std::string& entry) {
     map_ = std::move(m);
     clearEntities();
     fights_.clear(); inside_.clear();
-    target_ = -1; tide_ = 1; pendingTravel_ = {};
+    target_ = -1; tide_ = 1; pendingTravel_ = {}; mapTicks_ = 0;
     active_.assign(map_.objects.size(), 0);
+    lavaHot_.assign(map_.objects.size(), 0); hotCells_.clear();
     spawned_.assign(map_.objects.size(), 0);
     positions_.resize(map_.objects.size());
     refreshObjects();
@@ -165,7 +175,7 @@ void Game::refreshObjects() {
                     if (x >= 0 && y >= 0 && x < map_.width && y < map_.height) blockedCells_[(size_t)y * map_.width + x] = 1;
     }
     spawnEnemies(false);
-    if (!map_.objects.empty() && player_.state != Player::Vault && bodyBlocked(player_.pos, 5)) player_.pos = nearestOpen(player_.pos);
+    if (!map_.objects.empty() && player_.state != Player::Vault && bodyBlocked(player_.pos, 5, false)) player_.pos = nearestOpen(player_.pos, false);
 }
 
 void Game::spawnEnemies(bool again) {
@@ -280,6 +290,7 @@ void Game::rest(const MapObject& o) {
     spawnEnemies(true);
     respawnMap_ = map_.id; respawnPos_ = player_.pos;
     emit("rested", o.id, player_.pos);
+    emit("night");   // every rest is a night gone
     autosave();
 }
 
@@ -299,7 +310,7 @@ const Place* Game::nearPlace() const {
     const Place* best = nullptr;
     float d = content_->scroll.enterRadius;
     for (auto& p : content_->scroll.places)
-        if (placeKnown(p) && dist(p.pos, marker_) < d) { d = dist(p.pos, marker_); best = &p; }
+        if (placeKnown(p) && (p.power.empty() || world_.powers.count(p.power)) && dist(p.pos, marker_) < d) { d = dist(p.pos, marker_); best = &p; }
     return best;
 }
 
@@ -308,7 +319,8 @@ void Game::updateScroll(const Input& in) {
     if (in.interact) if (auto* p = nearPlace()) { enterMap(p->map, p->entry); return; }
     Vec2 step = in.move.len() > 1 ? in.move.norm() : in.move;
     if (step.len() < .1f) return;
-    step = step * def.speed;
+    bool cloud = world_.powers.count("cloud") > 0;     // on a cloud the road is quick, and nothing on it can catch you
+    step = step * (def.speed * (cloud ? 2.5f : 1.f));
     auto open = [&](Vec2 p) {
         if (p.x < 24 || p.y < 24 || p.x > def.width - 24 || p.y > def.height - 24) return false;
         for (auto& b : def.blocked) if (b.contains(p)) return false;
@@ -319,7 +331,7 @@ void Game::updateScroll(const Input& in) {
     travelTicks_++; sinceEncounter_++;
 
     for (auto& p : def.places)
-        if (!placeKnown(p) && p.revealRadius > 0 && dist(p.pos, marker_) < p.revealRadius) {
+        if (!placeKnown(p) && p.revealRadius > 0 && (p.power.empty() || world_.powers.count(p.power)) && dist(p.pos, marker_) < p.revealRadius) {
             world_.flags["place." + p.id] = 1;
             emit("place_found", p.id);
         }
@@ -331,10 +343,10 @@ void Game::updateScroll(const Input& in) {
     for (auto& f : def.forced)
         if (travelTicks_ >= f.afterTicks && !world_.flag(f.flag) && test(f.conditions)) { world_.flags[f.flag] = 1; meet(f.map); return; }
 
-    if (travelTicks_ % TICKS_PER_SECOND == 0 && sinceEncounter_ >= 10 * TICKS_PER_SECOND)
+    if (!cloud && travelTicks_ % TICKS_PER_SECOND == 0 && sinceEncounter_ >= 10 * TICKS_PER_SECOND)
         for (auto& a : def.areas) {
             if (!a.rect.contains(marker_)) continue;
-            if (!a.encounters.empty() && rng_.chance(a.chance)) {
+            if (!a.encounters.empty() && rng_.chance(a.chance + (world_.flag("demons.infamy") >= 20 ? .03f : 0))) {   // watched by the clans
                 int total = 0;
                 for (auto& e : a.encounters) total += e.weight;
                 int roll = rng_.range(1, total);

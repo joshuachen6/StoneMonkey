@@ -1,0 +1,62 @@
+[
+  {
+    "id": "underworld_writ",
+    "kind": "key",
+    "icon": "peaks_manuals_jade_slip_blood",
+    "name": "item.underworld_writ.name",
+    "text": "item.underworld_writ.text"
+  },
+  {"id": "hunters_report", "kind": "key", "icon": "manuals_scroll_closed", "name": "item.hunters_report.name", "text": "item.hunters_report.text"},
+  {"id": "ruo_account", "kind": "key", "icon": "manuals_letter", "name": "item.ruo_account.name", "text": "item.ruo_account.text"},
+  {"id": "sui_account", "kind": "key", "icon": "manuals_letter", "name": "item.sui_account.name", "text": "item.sui_account.text"},
+  {"id": "furnace_orders", "kind": "key", "icon": "manuals_scroll_sealed", "name": "item.furnace_orders.name", "text": "item.furnace_orders.text"},
+  {
+    "id": "plantain_fan",
+    "kind": "charm",
+    "icon": "peaks_artifacts_feather_fan",
+    "damage_bonus": 0.12,
+    "stamina_regen": 0.2,
+    "price": 900,
+    "name": "item.plantain_fan.name",
+    "text": "item.plantain_fan.text"
+  },
+  {
+    "id": "mixed_iron_cudgel",
+    "kind": "weapon",
+    "icon": "weapons_staff_iron",
+    "multiplier": 2.0,
+    "price": 1200,
+    "name": "item.mixed_iron_cudgel.name",
+    "text": "item.mixed_iron_cudgel.text"
+  },
+  {
+    "id": "furnace_lamellar",
+    "kind": "armor",
+    "icon": "armour_dragon_lamellar",
+    "defense": 66,
+    "health": 20,
+    "price": 980,
+    "name": "item.furnace_lamellar.name",
+    "text": "item.furnace_lamellar.text"
+  },
+  {
+    "id": "ash_cloak",
+    "kind": "armor",
+    "icon": "armour_travel_cloak",
+    "defense": 58,
+    "stamina": 15,
+    "price": 760,
+    "name": "item.ash_cloak.name",
+    "text": "item.ash_cloak.text"
+  },
+  {
+    "id": "fire_fruit",
+    "kind": "consumable",
+    "icon": "peaks_herbs_fire_fruit",
+    "heal": 120,
+    "max": 5,
+    "price": 45,
+    "name": "item.fire_fruit.name",
+    "text": "item.fire_fruit.text"
+  }
+]

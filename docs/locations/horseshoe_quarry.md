@@ -1,6 +1,6 @@
 # Horseshoe Quarry
 
-**Kind:** lair, elite · **Region:** ground, the Cracked Plain · **Map file:** `cracked_plain`, the north-east, and `granary_cellar`, 40 × 24 · **Music:** river · **Status:** in the game
+**Kind:** lair, elite · **Region:** ground, the Cracked Plain · **Map file:** `cracked_plain`, the north-east, and `granary_cellar`, 40 × 24 · **Music:** cracked_plain · **Status:** in the game
 
 ![Labelled map](maps/horseshoe_quarry.png)
 

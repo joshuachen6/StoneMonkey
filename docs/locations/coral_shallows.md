@@ -22,7 +22,7 @@ Bright sand, red coral and water that will not stand still. The player should re
 | East stream, `stream_east` | Power: blocked until `pillar_east` is turned | The front gate of Pearl Village |
 | Kelp path in the south-east | Hidden | The back of Pearl Village |
 | South stream, `stream_south` | Power: blocked until `pillar_west` is turned | The west side of the Drowned Fleet |
-| Sand road in the south | Guarded by `road_crabs` | The hull gate of the Drowned Fleet |
+| Sand road in the south | Guarded by `road_raiders` | The hull gate of the Drowned Fleet |
 
 ### Currents
 
@@ -41,6 +41,7 @@ Currents push the player and every ordinary enemy. Bosses are too heavy. A push 
 | Who | Wants | Role |
 | --- | --- | --- |
 | The Old Clam, `giant_clam` | Secrets, and only true ones | Trades one secret for another. Start of the side quest *One Secret for Another*. |
+| Royal patrol, `shallows_guard_1` and `_2` | To be more than two | Crab soldiers east of the shrine, met before any raider. They tell the player that red is a raider and jade is not. They attack only if the Dragon King is angry (`dragon` ≤ −50). |
 
 **What the clam accepts** is anything the player has really learned. Each secret works once.
 
@@ -57,12 +58,12 @@ Currents push the player and every ordinary enemy. Bosses are too heavy. A push 
 
 | Group | Who | Notes |
 | --- | --- | --- |
-| `arch` | Two crab soldiers | At the end of the lesson stream, facing away |
+| `arch` | Two reef raiders and a reef eel | At the end of the lesson stream |
 | `flat_eels` | Two reef eels | On the sand flat. Hidden until the player is about 4 tiles away, with only a ripple in the sand showing. |
-| `road_crabs` | Two crab soldiers and a reef eel | On the road to the Drowned Fleet |
-| Loose | `shallows_eel_1`, `shallows_crab_1` | West beach, and near the kelp path |
+| `road_raiders` | A reef raider, a harpooner and a reef eel | On the road to the Drowned Fleet |
+| Loose | `shallows_eel_1`, `shallows_eel_2`, `shallows_raider_1` to `_3` | West beach, the sand flat's edges and near the kelp path |
 
-New types: the **crab soldier** guards its front and shoves sideways, so currents behind it are a weapon. The **reef eel** is a rusher that hides until the player is close, and has a 28-tick windup after it appears.
+New types: the **reef raider** cuts twice and shoulders sideways, so currents behind it are a weapon. The **raider harpooner** pulls the player in. Raiders wear dark red rags and never palace jade. The **reef eel** is a rusher that hides until the player is close, and has a 28-tick windup after it appears.
 
 ### Rewards
 
@@ -77,7 +78,7 @@ New types: the **crab soldier** guards its front and shoves sideways, so current
 | When | What is different |
 | --- | --- |
 | A pillar is turned | Its stream runs the other way for good, and the enemies near it move |
-| Ghost Admiral settled | Fewer drowned things wash ashore, and `road_crabs` leave |
+| Ghost Admiral settled | Fewer drowned things wash ashore, and `road_raiders` leave |
 
 | Sea steadied (`sea.steadied`) | `stream_lesson` stops and color returns to the white coral |
 

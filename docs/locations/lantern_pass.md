@@ -1,6 +1,6 @@
 # Lantern Pass
 
-**Kind:** town · **Region:** ground, White Bone Ridge · **Map file:** `white_bone_ridge`, 96 × 112, the south · **Music:** mountain · **Status:** in the game
+**Kind:** town · **Region:** ground, White Bone Ridge · **Map file:** `white_bone_ridge`, 96 × 112, the south · **Music:** white_bone · **Status:** in the game
 
 ![Labelled map](maps/lantern_pass.png)
 
@@ -50,6 +50,7 @@ The result is stored in `ridge.faces.outcome` as 1, 2 or 3. In all three the sev
 | Spirit 4 | Level points |
 | `towns` 20 or higher | Helping towns elsewhere |
 | Her own words | Asking all three faces for *their* name instead of giving one |
+| The third door | Inspecting the child-height wear on the third temple door inside White Bone Hall (`ridge.saw_third_door`) |
 
 The faces are met once each, in order: the girl in the town, an old woman in the graves, an old man before the hall. Each asks for the player's name. Giving it changes how she greets the player in the hall.
 

@@ -6,7 +6,7 @@
 
 Warships on the seabed, still in formation. Their crews never got the order to stop.
 
-The story says forty ships. The map shows the flagship and 20 wrecks, and the rest lie out in the dark.
+The story says forty ships. The map shows all forty — the colossal dragon-prowed flagship at the center and 39 imperial war-junk wrecks (upright cruisers, heeled patrol junks, cutters, snapped prows, stern castles, capsized keels, and silted outer hulks) arrayed in battle formation across the seabed.
 
 ## Purpose
 
@@ -39,7 +39,7 @@ The story says forty ships. The map shows the flagship and 20 wrecks, and the re
 
 | Group | Who | Notes |
 | --- | --- | --- |
-| `hull_gate` | Two drowned sailors and a crab soldier | The sailors throw over the crab's shield |
+| `hull_gate` | Three drowned sailors and a reef raider | The sailors throw while the raider closes in |
 | `wreck_row` | Two drowned sailors and a reef eel | Between the western wrecks, across a weak current |
 | `deck_crew` | Four drowned sailors | Join the boss fight, unless the roll has been read |
 | `ghost_admiral` | The Ghost Admiral | 540 health, seven attacks. The last three begin at half health. |

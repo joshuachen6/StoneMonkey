@@ -186,7 +186,9 @@ TEST_CASE("the clam buys each secret once, and only secrets the player has") {
     CHECK(offers(g) == 1);
     D::world(g).flags["travel.met_hermit"] = 1;
     CHECK(offers(g) == 2);
-    use(g, "giant_clam"); say(g, "hermit is hiding"); say(g, "quiet way"); finish(g);
+    use(g, "giant_clam"); say(g, "hermit is hiding");
+    for (auto& c : g.choices()) CHECK(g.content().text(c.choice->text).find("quiet way") == std::string::npos);   // nobody has mentioned the fleet yet
+    say(g, "do not know about"); say(g, "quiet way"); finish(g);
     CHECK(g.world().flag("sea.keel_tunnel") == 1);
     CHECK_FALSE(g.objectActive(npc(g, "keel_door")));
     CHECK(offers(g) == 1);
@@ -280,7 +282,7 @@ TEST_CASE("Word to the Shore") {
     Game h = reload(g, s);
 }
 
-TEST_CASE("Ke's prices are fixed, drop by a tenth after the tax, and cold iron pays for one upgrade") {
+TEST_CASE("Ke's prices are fixed, drop by a tenth after the tax, and ordinary shops reserve cold iron for master forges") {
     Game g = atSea(); D::character(g).pearls = 1000; D::world(g).reputation["dragon"] = -60;
     go(g, 116, 33); use(g, "merchant_ke"); say(g, "Show me");
     REQUIRE(g.shop());
@@ -289,7 +291,7 @@ TEST_CASE("Ke's prices are fixed, drop by a tenth after the tax, and cold iron p
     CHECK(g.price(content().items.at("reef_staff")) == 144);
     D::character(g).items.push_back({"cold_iron", 1, 0});
     int pearls = g.character().pearls; CHECK(g.upgrade("wooden_staff"));
-    CHECK(g.character().pearls == pearls); CHECK(g.character().count("cold_iron") == 0); CHECK(g.character().find("wooden_staff")->upgrade == 1);
+    CHECK(g.character().pearls < pearls); CHECK(g.character().count("cold_iron") == 1); CHECK(g.character().find("wooden_staff")->upgrade == 1);
 }
 
 TEST_CASE("the player can rest at every burner in the sea") {

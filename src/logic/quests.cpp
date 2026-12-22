@@ -16,13 +16,14 @@ bool Game::test(const Conditions& cs) const {
     for (auto& c : cs) {
         bool ok = false;
         switch (c.kind) {
-            case Condition::Flag: ok = compare(world_.flag(c.id), c.op, c.value); break;
+            case Condition::Flag: ok = compare(world_.flag(c.id), c.op, (c.other.empty() ? 0 : world_.flag(c.other)) + c.value); break;
             case Condition::Reputation: ok = compare(world_.rep(c.id), c.op, c.value); break;
             case Condition::Item: ok = compare(character_.count(c.id), c.op, c.value); break;
             case Condition::Power: ok = compare((int)world_.powers.count(c.id), c.op, c.value); break;
             case Condition::Stat: ok = compare(character_.statValue(c.id), c.op, c.value); break;
             case Condition::Level: ok = compare(character_.level, c.op, c.value); break;
             case Condition::Pearls: ok = compare(character_.pearls, c.op, c.value); break;
+            case Condition::Wearing: ok = compare((int)wearing(c.id), c.op, c.value); break;
             case Condition::Stage: {   // >= means "got this far", < the opposite
                 std::string now = world_.stage(c.id);
                 if (c.op == "==" || c.op == "!=") { ok = (now == c.stage) == (c.op == "=="); break; }
@@ -61,10 +62,38 @@ void Game::apply(const Effects& es) {
             break;
         case Effect::Power: world_.powers.insert(e.id); player_.spiritPoints = maxSpirit(); emit("power_gained", e.id); break;
         case Effect::Essence: gainEssence(e.value); break;
-        case Effect::Pearls: character_.pearls = std::max(0, character_.pearls + e.value); emit("pearls_gained", "", player_.pos, (float)e.value); break;
+        case Effect::Pearls: character_.pearls = std::max(0, character_.pearls + (e.value > 0 ? tithe(e.value) : e.value)); emit("pearls_gained", "", player_.pos, (float)e.value); break;
         case Effect::Message: emit("message", e.text); break;
         case Effect::Travel: pendingTravel_ = {e.id, e.text}; break;
         case Effect::Heal: player_.hp = maxHealth(); player_.spiritPoints = maxSpirit(); emit("healed", "", player_.pos); break;
+        case Effect::Add: world_.flags[e.id] = std::clamp(world_.flag(e.id) + e.value, e.lo, std::max(e.lo, e.hi)); break;
+        case Effect::Signal:   // a signal's hooks run at once, so the next line of a dialogue already sees what they changed
+            if (signals_ < 8) {
+                signals_++;
+                for (auto& [id, q] : content_->quests)
+                    for (auto& h : q.hooks)
+                        if (h.event == "signal" && h.id == e.id && test(h.conditions)) apply(h.effects);
+                signals_--;
+            }
+            emit("signalled", e.id);
+            break;
+        case Effect::Confiscate: confiscate(false); break;
+        case Effect::Spawn:   // newcomers arrive around a point on this map, already fighting
+            if (auto* o = map_.object(e.text)) for (int k = 0; k < e.value; k++) {
+                Vec2 at = o->rect.centre() + (k ? directionVector(k * 3 % 8) * (14.f + 6 * (k / 8)) : Vec2{});
+                if (Enemy* foe = spawn(e.id, nearestOpen(at, true), "", e.group)) { foe->home = foe->pos; foe->state = Enemy::Chase; foe->t = 0; foe->rest = rng_.range(20, 70); }
+            }
+            break;
+        case Effect::Restore: confiscate(true); break;
+        case Effect::Crime: {
+            // Heaven's law: each crime raises the warrant by one, to at most 3. A dragon envoy (the Phoenix-Feather Cap, given in trust)
+            // is never wanted for a minor one beyond the first level.
+            int w = warrant();
+            bool envoy = wearing("phoenix_cap") && world_.flag("sea.treasury.phoenix_cap") == 1;
+            int top = e.id == "minor" && envoy ? 1 : 3;
+            if (w < top) { world_.flags["sky.warrant"] = w + 1; emit("warrant", e.id, player_.pos, (float)(w + 1)); }
+            break;
+        }
     }
     if (!es.empty()) dirty_ = true;
 }
@@ -104,6 +133,8 @@ void Game::talk(const std::string& id) {
 
 void Game::enterNode(const std::string& id) {
     auto it = id.empty() ? dialogue_->nodes.end() : dialogue_->nodes.find(id);
+    for (int hops = 0; it != dialogue_->nodes.end() && !it->second.conditions.empty() && !test(it->second.conditions) && hops < 256; hops++)   // a line that does not apply is passed over
+        it = it->second.next.empty() ? dialogue_->nodes.end() : dialogue_->nodes.find(it->second.next);
     if (it == dialogue_->nodes.end()) {
         node_ = nullptr; dialogue_ = nullptr;
         if (mode() == Mode::Dialogue) modes_.pop_back();
@@ -117,6 +148,7 @@ std::vector<Game::VisibleChoice> Game::choices() const {
     std::vector<VisibleChoice> out;
     if (!node_) return out;
     for (auto& c : node_->choices) {
+        if (!test(c.shown)) continue;
         bool ok = test(c.conditions);
         if (ok || !c.locked.empty()) out.push_back({&c, ok});
     }

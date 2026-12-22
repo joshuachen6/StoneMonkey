@@ -97,7 +97,29 @@ bool Game::loadFrom(const std::string& slot, std::string& error) {
 const std::vector<std::string>& SaveStore::slots() { static const std::vector<std::string> s{"autosave", "slot1", "slot2", "slot3"}; return s; }
 
 // When the format changes: raise VERSION and add the function that converts the previous version here.
-std::map<int, SaveStore::Migration>& SaveStore::migrations() { static std::map<int, Migration> m; return m; }
+std::map<int, SaveStore::Migration>& SaveStore::migrations() {
+    static std::map<int, Migration> m{
+        // 1 -> 2: the Treasury's three weapons became the Regalia of the Four Seas. Each old weapon turns into the piece that took
+        // its stand, and remembers how it was gained (sea.treasury.<piece>: 1 trust, 2 trial, 3 theft).
+        {1, [](json& j) {
+            static const std::vector<std::array<const char*, 3>> swaps{
+                {"jade_dragon_staff", "ebb_tide_staff", "sea.weapon.staff"},
+                {"tide_halberd", "golden_chain_mail", "sea.weapon.halberd"},
+                {"abyssal_cudgel", "cloud_boots", "sea.weapon.cudgel"}};
+            auto& p = j["player"];
+            auto& flags = j["flags"];
+            int method = flags.value("sea.treasury.method", 0);
+            for (auto& [old, piece, taken] : swaps) {
+                bool had = false;
+                for (auto& s : p["items"]) if (s.value("id", "") == old) { s["id"] = piece; had = true; }
+                if (p.value("weapon", "") == std::string(old)) p["weapon"] = piece == std::string("ebb_tide_staff") ? piece : "";
+                if (flags.value(taken, 0) || had) flags[std::string("sea.treasury.") + piece] = method ? method : 2;
+                flags.erase(taken);
+            }
+        }},
+    };
+    return m;
+}
 
 bool SaveStore::upgradeSave(json& j, int target, std::string& error) {
     int v = j.is_object() ? j.value("version", 0) : 0;

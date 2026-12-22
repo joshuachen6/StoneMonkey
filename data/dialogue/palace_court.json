@@ -107,12 +107,14 @@
   {
     "id": "throne_guard",
     "starts": [
+      {"if": [{"reputation": "dragon", "op": "<=", "value": -50}], "node": "wanted"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen"},
       {"if": [{"flag": "sea.treasury.stolen"}], "node": "stolen"},
       {"if": [{"flag": "sea.steadied"}], "node": "calm"},
       {"node": "stand"}
     ],
     "nodes": {
+      "wanted": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.wanted"},
       "stand": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.stand"},
       "calm": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.calm"},
       "gen": {"speaker": "speaker.honor_guard", "text": "dialogue.throne_guard.gen"},
@@ -255,12 +257,13 @@
         "text": "dialogue.archive_keeper.hello",
         "choices": [
           {"text": "dialogue.archive_keeper.choice_seas", "next": "seas"},
-          {"text": "dialogue.archive_keeper.choice_heaven", "next": "heaven"},
+          {"text": "dialogue.archive_keeper.choice_heaven", "if": [{"flag": "know.rain", "op": ">=", "value": 1}], "next": "heaven"},
+          {"text": "dialogue.archive_keeper.choice_rain", "if": [{"flag": "know.rain", "op": "==", "value": 0}], "next": "heaven"},
           {"text": "dialogue.archive_keeper.choice_leave"}
         ]
       },
       "seas": {"speaker": "speaker.archivist_wen", "text": "dialogue.archive_keeper.seas"},
-      "heaven": {"speaker": "speaker.archivist_wen", "text": "dialogue.archive_keeper.heaven"},
+      "heaven": {"speaker": "speaker.archivist_wen", "text": "dialogue.archive_keeper.heaven", "effects": [{"flag": ["know.rain", 1]}]},
       "calm": {"speaker": "speaker.archivist_wen", "text": "dialogue.archive_keeper.calm"}
     }
   },
@@ -285,7 +288,7 @@
   {
     "id": "archive_heaven",
     "starts": [{"node": "read"}],
-    "nodes": {"read": {"text": "dialogue.archive_heaven.read"}}
+    "nodes": {"read": {"text": "dialogue.archive_heaven.read", "effects": [{"flag": ["know.rain", 1]}, {"flag": ["know.queue", 1]}]}}
   },
   {
     "id": "garrison_captain",

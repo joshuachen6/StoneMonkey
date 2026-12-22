@@ -21,7 +21,7 @@ struct Settings {
     void save(const std::string& file) const;
 };
 
-struct Nav { bool up = false, down = false, left = false, right = false, confirm = false, cancel = false, tabLeft = false, tabRight = false, click = false, moved = false; Vector2 mouse{-1, -1}; };
+struct Nav { bool up = false, down = false, left = false, right = false, confirm = false, cancel = false, tabLeft = false, tabRight = false, click = false, moved = false; float wheel = 0; Vector2 mouse{-1, -1}; };   // wheel: notches turned this frame, up is positive
 
 class Controls {
 public:

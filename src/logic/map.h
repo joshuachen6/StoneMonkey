@@ -7,12 +7,12 @@
 
 namespace sm {
 
-enum class Cell : uint8_t { Open = 0, Solid = 1, Water = 2 };
+enum class Cell : uint8_t { Open = 0, Solid = 1, Water = 2, Gap = 3 };   // gap: the cloud sea; whoever stands over it falls
 
 struct TileLayer { std::string name; std::vector<int> tiles; Conditions conditions; };  // tile id in terrain.png, -1 = empty
 struct Prop { std::string kind, name; Vec2 pos; bool flat = false, overhead = false; Conditions conditions; };  // pos = bottom centre
 struct MapObject {
-    std::string id, type;            // enemy, npc, entry, exit, shrine, chest, sign, gap, barrier, location, area, point, current, shade
+    std::string id, type;            // enemy, npc, entry, exit, shrine, chest, sign, gap, barrier, location, area, point, current, shade, cloud, lava
     Rect rect;
     std::string enemy, sprite, dialogue, group, target, entry, text, prop;
     int dir = 0;
@@ -22,6 +22,9 @@ struct MapObject {
     Vec2 flow;                       // current: push in pixels per tick
     std::string boss;                // current: runs only in the second phase of this boss
     float ambient = 1;               // shade: the light inside it
+    float period = 0, pause = 0;     // cloud: ticks to drift from rect to point (its top-left), and to wait at each end; lava: the cycle, and the part of it spent flowing
+    float delay = 0;                 // lava: how far into its cycle it starts
+    std::string douse;               // a flag set when a wave from the Ebb-Tide Staff washes over it
     Conditions conditions;
     Effects effects;
 };
@@ -30,6 +33,8 @@ struct MapData {
     std::string id, name, kind = "region", music = "river";
     float ambient = 1;               // below 1 the map is dark and lanterns glow
     bool sea = false;                // under water
+    bool sky = false;                // in Heaven: the warrant is shown
+    bool gaps = false;               // has cloud sea to fall into
     bool bossSeals = false;          // no way out while a boss is fighting
     int width = 0, height = 0;
     std::vector<TileLayer> layers;

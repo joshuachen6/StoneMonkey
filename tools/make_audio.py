@@ -38,7 +38,7 @@ def flute(f, d):
     w = np.sin(ph) + .28 * np.sin(2 * ph) + .1 * np.sin(3 * ph)
     b = lowpass(rng.standard_normal(len(x)), 3500) * .06
     return (w + b) * np.minimum(1, x / .06) * np.minimum(1, (d - x) / .12) * .6
-def drum(f=70, d=.45): return tone(f * 2, f, d, .002, 5) + .25 * noise(.06, 200, 2500, .001, 4).sum() * 0
+def drum(f=70, d=.45): return mix((0, tone(f * 2, f, d, .002, 5)), (0, noise(.05, 200, 2200, .001, 4) * .28))
 def clack(): return noise(.06, 1200, 6000, .001, 5)
 def gong(d=2.5):
     return sum(np.sin(2 * np.pi * 110 * r * t(d)) * np.exp(-t(d) * (1 + i * .8)) for i, r in enumerate((1, 1.48, 2.02, 2.77, 3.4))) * .3
@@ -82,6 +82,11 @@ def effects():
     save("ambush", mix((0, gong(2)), (0, drum()), (.18, drum()), (.36, drum(90))), .7)
     save("tide", mix((0, noise(1.3, 60, 900, .5, 1.5)), (0, tone(70, 180, 1.1, .3, 1.5, "tri") * .8), (.5, noise(.7, 400, 3500, .1, 3) * .5)), .75)
     save("talk", tone(480, 440, .035, .003, 2, "tri"), .15)
+    save("zap", mix((0, noise(.18, 2500, 9000, .001, 3)), (0, tone(1800, 600, .2, .001, 3, "sq") * .35), (.05, noise(.12, 3000, 8000, .001, 4) * .6)), .45)
+    save("fizzle", mix((0, noise(.45, 1500, 7000, .01, 2.5)), (0, tone(900, 300, .3, .01, 2.5, "tri") * .25)), .4)
+    save("cloud", mix((0, noise(.5, 150, 1400, .08, 2)), (0, tone(300, 700, .35, .05, 2) * .3)), .45)
+    save("fall", mix((0, tone(700, 120, .7, .01, 1.2)), (.6, noise(.3, 100, 1500, .001, 4) * .7)), .5)
+    save("blink", mix((0, tone(1400, 2600, .1, .001, 3)), (.02, noise(.08, 3000, 9000, .001, 4) * .5)), .35)
 
 NOTE = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 def hz(s): return 440 * 2 ** ((NOTE[s[:-1]] + 12 * int(s[-1]) - 57) / 12)
@@ -155,9 +160,41 @@ def music():
          "C4:3 D#4:1 F4:2 G4:2 A#4:3 G4:1 F4:4 D#4:2 F4:1 G4:1 C5:4 A#4:2 G4:2 F4:3 D#4:1",
          "C2:4 G2:4 D#2:4 A#2:4 C2:4 G#2:4 D#2:4 G2:4", flute, ["G...............", "................", "G.......d.......", "................"], "C2 G2",
          " ".join("C4:.5 G4:.5 C5:.5 D#5:.5 D5:.5 C5:.5 G4:.5 D#4:.5".split() * 4 + "D#4:.5 G4:.5 A#4:.5 D5:.5 C5:.5 A#4:.5 G4:.5 F4:.5".split() * 4), .44)
+    song("cracked_plain", 82, 8,
+         "D4:1.5 F4:.5 A4:2 G4:1.5 F4:.5 D4:2 C4:1 D4:1 F4:1.5 G4:.5 A4:3 -:1 "
+         "C5:1.5 A4:.5 G4:1.5 F4:.5 D4:2 C4:1 D4:1 F4:1.5 G4:.5 A4:1 F4:1 D4:3 -:1",
+         "D2:4 A2:4 C2:4 D2:4 F2:4 C2:4 A2:4 D2:4",
+         lambda f, d: pluck(f, max(1.0, d * 1.3), .42), ["D...c.....c.d...", "D...c...d...c..."], "D2 A2",
+         " ".join("-:2 D4:.5 A4:.5 D5:1 -:2 A4:.5 F4:.5 D4:1 -:2 C4:.5 G4:.5 C5:1 -:2 A4:.5 F4:.5 D4:1".split() * 2), .44)
+    song("white_bone", 62, 8,
+         "E5:3 -:1 F5:1 E5:1 B4:2 C5:2.5 B4:.5 A4:1 B4:3 -:1 "
+         "E5:2 G5:1 F5:1 E5:1.5 C5:.5 B4:2 A4:2 G4:1 F4:1 E4:3 -:1",
+         "E2:4 B2:4 C3:4 B2:4 E2:4 C3:4 A2:4 E2:4",
+         flute, ["G...............", "................", "........c.......", "................"], "E2 B2",
+         "-:3 B5:1 -:2 E5:1 -:1 -:3 C5:1 -:2 B4:1 -:1 -:3 G5:1 -:2 F5:1 -:1 -:3 E5:1 -:3 -:1", .42)
+    song("heaven", 70, 8,
+         "E5:2 G5:1 A5:1 B5:3 A5:1 G5:2 E5:1 D5:1 E5:4 G5:2 A5:1 B5:1 D6:3 B5:1 A5:1 G5:1 E5:2 D5:4",
+         "E2:4 B2:4 C3:4 G2:4 A2:4 E2:4 D3:4 E2:4",
+         flute, ["G...............", "................", "........G.......", "................"], "E2 B2",
+         " ".join("E4:.5 B4:.5 E5:.5 G5:.5 B5:.5 G5:.5 E5:.5 B4:.5".split() * 4 + "C4:.5 G4:.5 C5:.5 E5:.5 D4:.5 A4:.5 D5:.5 F#5:.5".split() * 4), .4)
+    song("palace", 74, 8,
+         "C5:2 D5:1 E5:1 G5:2.5 E5:.5 D5:1 E5:2 G5:1 A5:1 G5:3 -:1 "
+         "A5:2 G5:1 E5:1 D5:1.5 E5:.5 C5:2 D5:1 E5:1 G5:1 E5:1 C5:3 -:1",
+         "C3:4 G2:4 A2:4 G2:4 F2:4 C3:4 G2:4 C3:4",
+         flute, ["G...............", "........d...c...", "D...............", "........d...c..."], "C3 G3",
+         " ".join("C4:.5 G4:.5 C5:.5 E5:.5 G4:.5 C5:.5 E5:.5 G4:.5".split() * 4 + "F4:.5 C5:.5 F5:.5 A5:.5 G4:.5 D5:.5 G5:.5 D5:.5".split() * 2 + "C4:.5 G4:.5 C5:.5 E5:.5 G4:.5 D5:.5 C5:1".split() * 2), .44)
 
 def mixn(a, b):
     r = np.zeros(max(len(a), len(b))); r[:len(a)] += a; r[:len(b)] += b; return r
 
+def reckoning():
+    """The Reckoning's sounds. They draw on their own random numbers, so adding them changed nothing that was already made."""
+    r = np.random.default_rng(41)
+    def hiss(d, lo, hi, a, p):
+        x = r.standard_normal(int(SR * d)); x = lowpass(x, hi) - lowpass(x, lo); return x / (abs(x).max() + 1e-9) * env(d, a, p)
+    bubbles = mix(*[(o, tone(f, f * .6, .09, .002, 4) * .35) for o, f in ((.15, 210), (.32, 160), (.5, 240), (.7, 180), (.86, 140))])
+    save("lava", mix((0, lowpass(hiss(1.2, 20, 260, .25, 1.4), 300) * 1.3), (0, tone(48, 38, 1.2, .2, 1.4, "tri") * .8), (.05, hiss(.9, 900, 5000, .15, 2.2) * .35), (0, bubbles)), .7)
+
 (OUT / "sounds").mkdir(parents=True, exist_ok=True); (OUT / "music").mkdir(exist_ok=True)
-effects(); music(); print("audio built")
+if __name__ == "__main__" and "--reckoning" in __import__("sys").argv: reckoning(); print("reckoning audio built")
+else: effects(); music(); reckoning(); print("audio built")

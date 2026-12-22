@@ -1,6 +1,6 @@
 # Millet Cross
 
-**Kind:** town · **Region:** ground, the Cracked Plain · **Map file:** `cracked_plain`, 112 × 96, the south · **Music:** river · **Status:** in the game
+**Kind:** town · **Region:** ground, the Cracked Plain · **Map file:** `cracked_plain`, 112 × 96, the south · **Music:** cracked_plain · **Status:** in the game
 
 ![Labelled map](maps/millet_cross.png)
 
@@ -72,6 +72,10 @@ None inside the wall.
 | --- | --- |
 | Any | Dou counts sacks going out. Auntie Sui looks up how to cook millet. |
 | Talk | Old Iron stands by the inn, where Fang can see him. Three farmers are back in the square, and the well has a new rope. |
+
+### In the Reckoning
+
+The siege of Millet Cross (*The Siege of Millet Cross*). When the player first returns after the list, the town is besieged and its gates are barred (`siege_gate_*`): by Heaven's tax soldiers if Heaven is owed 4 or more, by the clans at infamy 60 or after backing the Bull, otherwise by bandits. Breaking the lines (towns +20) opens the gates; the militia captain then promises spears for the last stand. Auntie Sui is a witness to the double (`sui_account`) and dies in the siege if it still stands when the Register is settled. The granary cellar is a way in during the siege.
 
 ## Plan checklist
 

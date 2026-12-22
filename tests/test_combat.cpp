@@ -214,7 +214,7 @@ static bool fight(const char* foe, uint64_t seed, int mistakes, int level, float
 }
 
 TEST_CASE("every fight can be won by dodging, and none by ignoring attacks") {
-    for (std::string foe : {"tiger", "river_archer", "shield_guard", "eel_captain", "catfish_demon", "catfish_deceived", "crab_soldier", "reef_eel", "drowned_sailor"}) {
+    for (std::string foe : {"tiger", "river_archer", "shield_guard", "eel_captain", "catfish_demon", "catfish_deceived", "crab_soldier", "reef_eel", "drowned_sailor", "reef_raider", "raider_harpooner"}) {
         CAPTURE(foe);
         int won = 0, ticks = 0, total = 0;
         for (uint64_t s = 1; s <= 10; s++) if (fight(foe.c_str(), s, 0, 4, nullptr, &ticks)) { won++; total += ticks; }
@@ -225,7 +225,7 @@ TEST_CASE("every fight can be won by dodging, and none by ignoring attacks") {
     for (uint64_t s = 1; s <= 10; s++) won += fight("catfish_demon", s, 1, 4);
     MESSAGE("never dodging beats the boss " << won << "/10");
     CHECK(won <= 2);
-    for (std::string foe : {"crab_collector", "ghost_admiral"}) {   // the sea is met at about level 6
+    for (std::string foe : {"crab_collector", "raider_chief", "honor_guard", "ghost_admiral"}) {   // the sea is met at about level 6
         CAPTURE(foe);
         int careful = 0, careless = 0, ticks = 0, total = 0;
         for (uint64_t s = 1; s <= 10; s++) { if (fight(foe.c_str(), s, 0, 6, nullptr, &ticks)) { careful++; total += ticks; } careless += fight(foe.c_str(), s, 1, 6); }

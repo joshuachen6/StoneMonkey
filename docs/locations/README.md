@@ -30,10 +30,31 @@ The [game plan](../../Stone%20Monkey%20game%20plan.md) sets the rules for all of
 | [The Trench](the_trench.md) | Wilds | `deep_sea` | 7 of 7 |
 | [Dragon Palace city](dragon_palace.md) | Town | `deep_sea` | 7 of 7 |
 | [The Treasury](the_treasury.md) | Lair, boss | `treasury` | 7 of 7 |
+| [The Hermit's Cliffs](hermit_cliffs.md) | Small, hidden | `hermit_cliffs` | Not required |
+| [The Southern Gate](southern_gate.md) | Town, entrance | `outer_heaven` | 6 of 7 |
+| [The Cloud Market and the Inner Gate](cloud_market.md) | Town | `outer_heaven` | 7 of 7 |
+| [The Thunder Ministry](thunder_ministry.md) | Lair, boss | `outer_heaven`, `thunder_hall` | 7 of 7 |
+| [The Rogue Camp](rogue_camp.md) | Settlement, hidden | `outer_heaven` | Not required |
+| [The Drifting Isles](drifting_isles.md) | Wilds | `outer_heaven` | 5 of 7 |
+| [The Celestial Court](celestial_court.md) | Town, court | `inner_heaven` | 6 of 7 |
+| [The Peach Garden](peach_garden.md) | Wilds, walled | `inner_heaven` | Not required |
+| [The Hall of Judgment](hall_of_judgment.md) and [its isle](judgment_isle.md) | Lair, boss | `inner_heaven`, `hall_of_judgment` | 6 of 7 |
+| [The Ministry of Rain](ministry_of_rain.md) | Town, office | `inner_heaven` | Not required |
+| [The Heavenly Stables](heavenly_stables.md) | Small | `inner_heaven` | Not required |
+| [The Clans' Hunters](clan_hunters.md) | Encounters | `hunt_widow`, `hunt_twins` | Not required |
+| [The Ash Road and the Lava Fields](ash_road.md) | Wilds | `burning_west` | 4 of 7 |
+| [Banana Leaf Market](banana_leaf_market.md) | Town | `burning_west` | 4 of 7 |
+| [The Palace of the Iron Fan](iron_fan_palace.md) | Lair, boss | `burning_west`, `iron_fan_palace` | 6 of 7 |
+| [The Furnace](the_furnace.md) | Lair, elite | `burning_west`, `the_furnace` | 4 of 7 |
+| [The Ten Thousand Graves](ten_thousand_graves.md) | Wilds, hub | `ten_thousand_graves` | 6 of 7 |
+| [The Gate of Shadows](gate_of_shadows.md) | Lair, boss | `gate_of_shadows` | 6 of 7 |
+| [The Last Stand on the Mountain](mountain_siege.md) | Finale | `flower_fruit_mountain`, `water_curtain_cave` | 5 of 7 |
 
-The ground now has all 3 of the plan's regions, all 3 towns and all 4 minion types, with 5 of its 8 quests and 2 of its 3 bosses. The third boss is the finale, [The Siege of the Mountain](mountain_siege.md).
+The ground now has all 3 of the plan's regions, all 3 towns and all 4 minion types, with 5 of its 8 quests and 2 of its 3 bosses. The Reckoning, the last act, adds the Burning West and the Yellow Plains (the Cracked Plain after the sky) with their bosses (the Bull Demon King or the Iron Fan Widow, and Judge Cui of the Underworld), and the finale, [the last stand on the mountain](mountain_siege.md) against the Six-Eared Macaque. How it fits together is in [The Reckoning](../the_reckoning.md).
 
 The sea world now holds all 6 of the plan's sea quests, both of its sea bosses and all 3 of its sea enemy types across the Upper Sea and Deep Sea.
+
+The sky now has Outer and Inner Heaven, the arrest and its three ways up, *The Withheld Rain* with its three endings, both sky bosses (the Thunder General and Erlang Shen) and its minions: celestial guards, storm spirits and cloud cranes. How it fits together is in [The Ascent](../the_ascent.md) and [Patrons and Their Price](../patrons_and_price.md).
 
 The plan asks the checklist of every *major* location. Which ones count as major is my reading, not something the plan says.
 
@@ -69,12 +90,7 @@ The two later ground regions:
 
 Designed as an idea, not built: [The Siege of the Mountain](mountain_siege.md), the ground finale.
 
-Named in the plan, not built, and without a document:
-
-| Region | Locations |
-| --- | --- |
-| Outer Heaven | Southern Gate and Cloud Market, Drifting Isles, Rogue Camp, Thunder Ministry |
-| Inner Heaven | Peach Garden, Celestial Court, Hall of Judgment |
+Every location the plan names in the sky is now built.
 
 The plan gives the later ground regions no names. The Cracked Plain and White Bone Ridge are my answer to that.
 
@@ -90,6 +106,6 @@ python3 tools/make_maps.py <Jianghu folder> <preview folder>
 python3 tools/make_location_pictures.py <preview folder>
 ```
 
-**Map colors:** red enemy, yellow character, white chest, pink incense burner, blue thing to read, green exit or landing, purple barrier or gap. Outlined boxes are trigger areas. Every enemy and character is shown, even those who appear only at one point in the story. Built walls are missing from these pictures but present in the game.
+**Map colors:** red enemy, yellow character, white chest, pink incense burner, blue thing to read, green exit or landing, purple barrier or gap. Outlined boxes are trigger areas. Every enemy and character is shown, even those who appear only at one point in the story. Built walls are rendered directly onto the previews.
 
 The pictures contain art from both packs, so they must stay out of public repositories, like `assets/`.

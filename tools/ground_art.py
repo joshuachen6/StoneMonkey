@@ -8,7 +8,7 @@ from sea_art import FINE, INK, Pen, outline, ramp, rgb, swap
 T = 32                                                   # pixels in a tile
 GRASS = "9bb07a 80995f 68834e 557046 46603f"
 STRAW = "d2c4a8 b8aa8f 9d9079 9a7352 6e5039"
-FOOTPRINT = dict(green_hall=[4, 2], green_quarters=[4, 1], pagoda=[3, 2], cliff_shrine=[3, 1], thatch_hut=[3, 1], pass_gate=[4, 1], bone_gate=[4, 1])
+FOOTPRINT = dict(green_hall=[4, 2], green_quarters=[4, 1], pagoda=[3, 2], cliff_shrine=[3, 1], thatch_hut=[3, 1], pass_gate=[4, 1], bone_gate=[4, 1], bone_hall_ext=[4, 2])
 
 # ---------------------------------------------------------------- terrain: free cells of the shared sheet hold the new tiles
 def terrain(pack, peaks, tiles):
@@ -118,11 +118,47 @@ def bones(seed):
     p.blob(6, 4, 2.4, 2.2, (c[0], c[0], c[1])); p.dot(5, 4, INK); p.dot(7, 4, INK)
     return p.done()
 
+def third_door(variant):
+    """Freestanding upright doors set into stone plinths inside White Bone Hall."""
+    p = Pen(24, 32)
+    stone = [rgb(v) for v in ("bcc5c8", "8f9ca6", "5b5e68")]
+    # Stone plinth base
+    p.rect(2, 27, 20, 4, stone[1]); p.rect(3, 27, 18, 1, stone[0]); p.rect(2, 30, 20, 1, stone[2])
+    if variant == "house":
+        wood = [rgb(v) for v in ("9a7352", "6e5039", "40424c")]
+        # Upright timber frame & planked wooden door
+        p.rect(4, 5, 16, 22, wood[2]); p.rect(6, 7, 12, 20, wood[1])
+        for x in (9, 12, 15): p.line((x, 7), (x, 26), wood[2])
+        # Horizontal door bar & iron brackets
+        p.rect(5, 15, 14, 3, wood[0]); p.rect(6, 15, 2, 3, stone[2]); p.rect(16, 15, 2, 3, stone[2])
+        # Worn pale cup where she knocked
+        p.blob(12, 12, 2.0, 1.8, (rgb("e8dcc4"), rgb("d2c4a8"), wood[0]))
+    elif variant == "waxed":
+        wood = [rgb(v) for v in ("837665", "6b5f52", "40424c")]
+        p.rect(4, 5, 16, 22, stone[2]); p.rect(6, 7, 12, 20, wood[1])
+        for x in (10, 14): p.line((x, 7), (x, 26), wood[2])
+        p.rect(6, 7, 12, 2, wood[0]); p.rect(6, 24, 12, 2, wood[0])
+        # Brass-rimmed peephole stopped up with pale wax
+        p.rect(10, 11, 4, 4, rgb("a8772f")); p.rect(11, 12, 2, 2, rgb("f0cf7c"))
+        p.dot(12, 14, rgb("e8dcc4")); p.dot(12, 15, rgb("d2c4a8"))
+    else:  # temple door
+        red = [rgb(v) for v in ("c8483a", "8e2f2a", "5f2126")]
+        gold = rgb("d8a84a")
+        p.rect(3, 3, 18, 24, stone[2]); p.rect(2, 2, 20, 3, stone[1]); p.rect(3, 2, 18, 1, stone[0])
+        p.rect(5, 6, 14, 21, red[1]); p.line((12, 6), (12, 26), red[2])
+        # Brass temple studs
+        for y in (9, 13, 17):
+            for x in (7, 10, 14, 17): p.dot(x, y, gold)
+        # Child-shoulder height worn patch low down on the paint
+        p.blob(14, 21, 2.6, 2.0, (rgb("e8dcc4"), rgb("d2c4a8"), red[0]))
+    return p.done()
+
 def props(pack, peaks, out):
     P = lambda n: Image.open(peaks / "32x32/props" / f"{n}.png").convert("RGBA")
     here = lambda n: Image.open(out / f"{n}.png").convert("RGBA")
     made = {"dry_stalks_a": stalks(1), "dry_stalks_b": stalks(2), "dry_stalks_c": stalks(3, lying=True), "plough": plough(), "horse_bell": bell(), "bones_a": bones(1), "bones_b": bones(4),
             "dry_willow": dead(here("willow_tree"), 1), "dry_shrub": dead(here("shrub_round"), 2), "dry_shrub_wide": dead(here("shrub_wide"), 3),
+            "third_door_house": third_door("house"), "third_door_waxed": third_door("waxed"), "third_door_temple": third_door("temple"),
             "unlit_lamp": swap(here("stone_lantern"), ramp("fff0b8 f0cf7c f5a95b d8a84a e07b5f a8772f", "5b5e68 5b5e68 40424c 40424c 40424c 3a3440"))}
     for n in ("peak/dead_tree", "peak/sword_grave_a", "peak/sword_grave_b", "peak/sword_grave_c", "peak/pine_twisted", "peak/pine_leaning", "peak/cloud_stele", "peak/cairn", "peak/beast_skull", "peak/giant_sword", "peak/wind_chime_post",
               "peak/boulder_a", "peak/boulder_b", "peak/rock_spire_small", "peak/rock_spire_medium", "peak/rock_spire_tall", "peak/shrub_juniper", "peak/shrub_tall_grass", "peak/chain_bridge_v_mid", "peak/chain_bridge_v_end_n", "peak/chain_bridge_v_end_s",
@@ -133,7 +169,9 @@ def props(pack, peaks, out):
 def buildings(peaks, out):
     B = lambda n: Image.open(peaks / "32x32/buildings" / f"{n}.png").convert("RGBA")
     for dst, src in (("green_hall", "scripture_pavilion"), ("green_quarters", "disciple_quarters"), ("pagoda", "pagoda"), ("cliff_shrine", "cliff_shrine"), ("thatch_hut", "hermit_hut"), ("pass_gate", "mountain_gate")): B(src).save(out / f"{dst}.png")
-    swap(B("mountain_gate"), ramp("90c6aa 5fa58c 3f7a68", "e8dcc4 b8aa8f 837665") | ramp("e07b5f c8483a 8e2f2a 5f2126", "bcc5c8 8f9ca6 5b5e68 40424c") | ramp("f0cf7c d8a84a a8772f", "e4e6e0 bcc5c8 8f9ca6")).save(out / "bone_gate.png")
+    bone_tab = ramp("90c6aa 5fa58c 3f7a68", "e8dcc4 b8aa8f 837665") | ramp("e07b5f c8483a 8e2f2a 5f2126", "bcc5c8 8f9ca6 5b5e68 40424c") | ramp("f0cf7c d8a84a a8772f", "e4e6e0 bcc5c8 8f9ca6")
+    swap(B("mountain_gate"), bone_tab).save(out / "bone_gate.png")
+    swap(B("scripture_pavilion"), bone_tab).save(out / "bone_hall_ext.png")
 
 def build(pack, peaks, out, index):
     characters(pack, peaks, out / "sprites", index); terrain(pack, peaks, out / "tiles"); props(pack, peaks, out / "props"); buildings(peaks, out / "buildings")

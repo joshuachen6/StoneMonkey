@@ -13,5 +13,12 @@
     "attacks": ["collector_shove", "collector_stamp", "collector_rush"] },
   { "id": "ghost_admiral", "name": "enemy.ghost_admiral", "sprite": "ghost_admiral", "role": "boss", "hp": 540, "defense": 14, "speed": 1.28, "sight": 230, "leash": 420,
     "radius": 11, "half_width": 7, "keep_distance": 52, "stagger": 200, "rest": 34, "essence": 700, "pearls": [100, 100], "phases": [0.5],
-    "attacks": ["saber_cut", "double_cut", "anchor_swing", "boarding_charge", "ghost_volley", "broadside", "turn_of_the_tide"] }
+    "attacks": ["saber_cut", "double_cut", "anchor_swing", "boarding_charge", "ghost_volley", "broadside", "turn_of_the_tide"] },
+  { "id": "reef_raider", "name": "enemy.reef_raider", "sprite": "reef_raider", "role": "minion", "hp": 34, "defense": 5, "speed": 1.15, "sight": 135, "leash": 240,
+    "radius": 7, "keep_distance": 36, "stagger": 26, "rest": 48, "essence": 30, "pearls": [4, 10], "peach_chance": 0.1, "attacks": ["raider_cut", "raider_shoulder"] },
+  { "id": "raider_harpooner", "name": "enemy.raider_harpooner", "sprite": "raider_harpooner", "role": "minion", "hp": 26, "defense": 2, "speed": 1.0, "sight": 170, "leash": 260,
+    "radius": 6, "keep_distance": 105, "stagger": 20, "rest": 60, "essence": 28, "pearls": [4, 9], "peach_chance": 0.1, "attacks": ["harpoon"] },
+  { "id": "raider_chief", "name": "enemy.raider_chief", "sprite": "raider_chief", "role": "elite", "hp": 150, "defense": 10, "speed": 1.05, "sight": 170, "leash": 320,
+    "radius": 9, "half_width": 7, "keep_distance": 42, "stagger": 65, "rest": 44, "essence": 160, "pearls": [28, 42], "peach_chance": 0.15,
+    "attacks": ["chief_backhand", "chief_stamp", "chief_rush"] }
 ]

@@ -5,7 +5,8 @@
     "faction": "towns",
     "max_upgrade": 3,
     "stock": [
-      {"item": "peach"},
+      {"item": "peach", "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 24, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
       {"item": "offering_basket", "if": [{"flag": "river.catfish.outcome", "op": "==", "value": 0}, {"item": "offering_basket", "op": "<"}]},
       {"item": "iron_staff"},
       {"item": "travel_cloak"},
@@ -20,14 +21,21 @@
     "max_upgrade": 3,
     "discount": 0.1,
     "discount_if": [{"flag": "sea.tax.outcome"}],
-    "stock": [{"item": "peach", "price": 14}, {"item": "coral_cloak"}, {"item": "reef_staff"}, {"item": "turtle_armor"}]
+    "stock": [
+      {"item": "peach", "price": 14, "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 28, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
+      {"item": "coral_cloak"},
+      {"item": "reef_staff"},
+      {"item": "turtle_armor"}
+    ]
   },
   {
     "id": "night_market",
     "name": "shop.night_market.name",
     "max_upgrade": 3,
     "stock": [
-      {"item": "peach", "price": 15},
+      {"item": "peach", "price": 15, "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 30, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
       {"item": "forged_pass", "if": [{"flag": "sea.deserter.outcome", "op": "==", "value": 0}, {"item": "forged_pass", "op": "<"}]},
       {"item": "deep_sea_cloak"},
       {"item": "sea_jade_beads"}
@@ -38,20 +46,73 @@
     "name": "shop.palace_forge.name",
     "faction": "dragon",
     "max_upgrade": 5,
-    "stock": [{"item": "peach", "price": 16}, {"item": "dragon_armor"}, {"item": "dragon_bracer"}]
+    "stock": [
+      {"item": "peach", "price": 16, "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 32, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
+      {"item": "dragon_armor"},
+      {"item": "dragon_bracer"}
+    ]
   },
   {
     "id": "millet_smithy",
     "name": "shop.millet_smithy.name",
     "faction": "towns",
     "max_upgrade": 3,
-    "stock": [{"item": "peach", "price": 18}, {"item": "iron_staff"}, {"item": "scythe_staff"}, {"item": "field_mail"}, {"item": "prayer_beads"}]
+    "stock": [
+      {"item": "peach", "price": 18, "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 36, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
+      {"item": "iron_staff"},
+      {"item": "scythe_staff"},
+      {"item": "field_mail"},
+      {"item": "prayer_beads"}
+    ]
   },
   {
     "id": "pass_inn",
     "name": "shop.pass_inn.name",
     "faction": "towns",
     "max_upgrade": 3,
-    "stock": [{"item": "peach"}, {"item": "temple_staff"}, {"item": "quilted_coat"}, {"item": "incense_pouch"}, {"item": "red_beads", "if": [{"level": 3}]}]
-  }
+    "stock": [
+      {"item": "peach", "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 24, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
+      {"item": "temple_staff"},
+      {"item": "quilted_coat"},
+      {"item": "incense_pouch"},
+      {"item": "red_beads", "if": [{"level": 3}]}
+    ]
+  },
+  {
+    "id": "cloud_market",
+    "name": "shop.cloud_market.name",
+    "faction": "heaven",
+    "max_upgrade": 5,
+    "stock": [
+      {"item": "peach", "price": 18, "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 36, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
+      {"item": "immortal_peach"},
+      {"item": "storm_ward"},
+      {"item": "star_iron_staff"},
+      {"item": "cloud_silk_robe"}
+    ]
+  },
+  {
+    "id": "blessings",
+    "name": "shop.blessings.name",
+    "faction": "heaven",
+    "max_upgrade": 0,
+    "stock": [{"item": "blessing_vigor"}, {"item": "blessing_breath"}, {"item": "blessing_insight"}]
+  },
+  {
+    "id": "banana_market",
+    "name": "shop.banana_market.name",
+    "faction": "demons",
+    "max_upgrade": 4,
+    "stock": [
+      {"item": "peach", "price": 20, "if": [{"flag": "reck.refugees", "op": "!=", "value": 1}]},
+      {"item": "peach", "price": 40, "if": [{"flag": "reck.refugees", "op": "==", "value": 1}]},
+      {"item": "fire_fruit"},
+      {"item": "ash_cloak"}
+    ]
+  },
+  {"id": "furnace_forge", "name": "shop.furnace_forge.name", "max_upgrade": 5, "stock": [{"item": "furnace_lamellar"}]}
 ]

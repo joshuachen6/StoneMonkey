@@ -11,6 +11,8 @@
   {
     "id": "old_ape",
     "starts": [
+      {"if": [{"stage": ["stolen_river", "mountain_safe"], "op": "=="}], "node": "safe"},
+      {"if": [{"flag": "reck.list", "op": ">=", "value": 1}], "node": "reck"},
       {"if": [{"stage": ["stolen_river", "complete"]}, {"stage": ["pearl_tax", "tide_pearl"], "op": "<"}], "node": "cave"},
       {"if": [{"stage": ["stolen_river", "complete"]}], "node": "after"},
       {"if": [{"stage": ["stolen_river", "mountain_safe"]}], "node": "safe"},
@@ -61,7 +63,149 @@
         "next": ""
       },
       "after": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.after", "next": ""},
-      "cave": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.cave", "effects": [{"stage": ["pearl_tax", "salt_water"]}], "next": ""}
+      "cave": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.cave", "effects": [{"stage": ["pearl_tax", "salt_water"]}], "next": ""},
+      "reck": {
+        "speaker": "speaker.old_ape",
+        "text": "dialogue.old_ape.reck",
+        "choices": [
+          {
+            "text": "dialogue.old_ape.reck.letter_heaven1",
+            "if": [
+              {"flag": "reck.mark", "op": "==", "value": 1},
+              {"flag": "fate.young_monkey", "op": "==", "value": 0},
+              {"flag": "reck.saved.young_monkey", "op": "==", "value": 0},
+              {"flag": "heaven.enemy", "op": "==", "value": 0},
+              {"flag": "reck.letter.heaven", "op": "==", "value": 0}
+            ],
+            "effects": [
+              {"add": ["heaven.debt", 3, 0, 10]},
+              {"add": ["demons.infamy", 15, 0, 100]},
+              {"flag": ["reck.garrison", 1]},
+              {"flag": ["reck.letter.heaven", 1]},
+              {"signal": "save_marked"},
+              {"message": "message.patron_garrison"}
+            ],
+            "next": "letter"
+          },
+          {
+            "text": "dialogue.old_ape.reck.letter_heaven2",
+            "if": [
+              {"flag": "reck.mark", "op": "==", "value": 2},
+              {"flag": "fate.scout", "op": "==", "value": 0},
+              {"flag": "reck.saved.scout", "op": "==", "value": 0},
+              {"flag": "heaven.enemy", "op": "==", "value": 0},
+              {"flag": "reck.letter.heaven", "op": "==", "value": 0}
+            ],
+            "effects": [
+              {"add": ["heaven.debt", 3, 0, 10]},
+              {"add": ["demons.infamy", 15, 0, 100]},
+              {"flag": ["reck.garrison", 1]},
+              {"flag": ["reck.letter.heaven", 1]},
+              {"signal": "save_marked"},
+              {"message": "message.patron_garrison"}
+            ],
+            "next": "letter"
+          },
+          {
+            "text": "dialogue.old_ape.reck.letter_heaven3",
+            "if": [
+              {"flag": "reck.mark", "op": "==", "value": 3},
+              {"flag": "fate.grandmother_mo", "op": "==", "value": 0},
+              {"flag": "reck.saved.grandmother_mo", "op": "==", "value": 0},
+              {"flag": "heaven.enemy", "op": "==", "value": 0},
+              {"flag": "reck.letter.heaven", "op": "==", "value": 0}
+            ],
+            "effects": [
+              {"add": ["heaven.debt", 3, 0, 10]},
+              {"add": ["demons.infamy", 15, 0, 100]},
+              {"flag": ["reck.garrison", 1]},
+              {"flag": ["reck.letter.heaven", 1]},
+              {"signal": "save_marked"},
+              {"message": "message.patron_garrison"}
+            ],
+            "next": "letter"
+          },
+          {
+            "text": "dialogue.old_ape.reck.letter_dragon1",
+            "if": [
+              {"flag": "reck.mark", "op": "==", "value": 1},
+              {"flag": "fate.young_monkey", "op": "==", "value": 0},
+              {"flag": "reck.saved.young_monkey", "op": "==", "value": 0},
+              {"flag": "dragon.enemy", "op": "==", "value": 0},
+              {"flag": "reck.letter.dragon", "op": "==", "value": 0}
+            ],
+            "effects": [
+              {"add": ["dragon.debt", 3, 0, 10]},
+              {"add": ["demons.infamy", 15, 0, 100]},
+              {"flag": ["reck.garrison", 1]},
+              {"flag": ["reck.letter.dragon", 1]},
+              {"signal": "save_marked"},
+              {"message": "message.patron_garrison"}
+            ],
+            "next": "letter"
+          },
+          {
+            "text": "dialogue.old_ape.reck.letter_dragon2",
+            "if": [
+              {"flag": "reck.mark", "op": "==", "value": 2},
+              {"flag": "fate.scout", "op": "==", "value": 0},
+              {"flag": "reck.saved.scout", "op": "==", "value": 0},
+              {"flag": "dragon.enemy", "op": "==", "value": 0},
+              {"flag": "reck.letter.dragon", "op": "==", "value": 0}
+            ],
+            "effects": [
+              {"add": ["dragon.debt", 3, 0, 10]},
+              {"add": ["demons.infamy", 15, 0, 100]},
+              {"flag": ["reck.garrison", 1]},
+              {"flag": ["reck.letter.dragon", 1]},
+              {"signal": "save_marked"},
+              {"message": "message.patron_garrison"}
+            ],
+            "next": "letter"
+          },
+          {
+            "text": "dialogue.old_ape.reck.letter_dragon3",
+            "if": [
+              {"flag": "reck.mark", "op": "==", "value": 3},
+              {"flag": "fate.grandmother_mo", "op": "==", "value": 0},
+              {"flag": "reck.saved.grandmother_mo", "op": "==", "value": 0},
+              {"flag": "dragon.enemy", "op": "==", "value": 0},
+              {"flag": "reck.letter.dragon", "op": "==", "value": 0}
+            ],
+            "effects": [
+              {"add": ["dragon.debt", 3, 0, 10]},
+              {"add": ["demons.infamy", 15, 0, 100]},
+              {"flag": ["reck.garrison", 1]},
+              {"flag": ["reck.letter.dragon", 1]},
+              {"signal": "save_marked"},
+              {"message": "message.patron_garrison"}
+            ],
+            "next": "letter"
+          },
+          {
+            "text": "dialogue.old_ape.reck.watch",
+            "if": [{"flag": "reck.watchtower", "op": "==", "value": 0}, {"pearls": 600}, {"flag": "reck.mountain_overrun", "op": "==", "value": 0}],
+            "effects": [{"pearls": -600}, {"flag": ["reck.watchtower", 1]}, {"message": "message.watchtower"}],
+            "next": "tower"
+          },
+          {
+            "text": "dialogue.old_ape.reck.huts",
+            "if": [
+              {"flag": "reck.refugees", "op": ">=", "value": 1},
+              {"flag": "reck.refugees", "op": "<=", "value": 2},
+              {"flag": "reck.treehouses", "op": "==", "value": 0},
+              {"pearls": 300},
+              {"flag": "reck.mountain_overrun", "op": "==", "value": 0}
+            ],
+            "effects": [{"pearls": -300}, {"flag": ["reck.treehouses", 1]}],
+            "next": "huts"
+          },
+          {"text": "dialogue.old_ape.reck.other", "next": "after"}
+        ]
+      },
+      "letter": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.letter"},
+      "tower": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.tower"},
+      "huts": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.huts"}
     }
   },
   {

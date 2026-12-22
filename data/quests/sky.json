@@ -1,0 +1,560 @@
+[
+  {
+    "id": "the_arrest",
+    "name": "quest.the_arrest.name",
+    "act": 3,
+    "stages": [
+      {"id": "lei_waits", "text": "quest.the_arrest.lei_waits", "next": ["refused", "complete"]},
+      {"id": "refused", "text": "quest.the_arrest.refused", "next": ["complete"]},
+      {"id": "complete", "text": "quest.the_arrest.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "sky.arrival", "op": "==", "value": 0},
+          {"stage": ["the_arrest", "lei_waits"], "op": "<"}
+        ],
+        "effects": [{"stage": ["the_arrest", "lei_waits"]}, {"message": "message.arrest_waits"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "lei_arrest",
+        "effects": [
+          {"flag": ["sky.arrival", 2]},
+          {"flag": ["sky.warrant", 2]},
+          {"flag": ["sky.arrest_fight", 0]},
+          {"power": "cloud"},
+          {"flag": ["place.southern_gate", 1]},
+          {"stage": ["the_arrest", "complete"]},
+          {"message": "message.lei_beaten"}
+        ]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "sky.arrest_fight", "op": ">=", "value": 1}, {"flag": "sky.arrival", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["sky.arrest_fight", 0]},
+          {"flag": ["sky.arrival", 1]},
+          {"flag": ["sky.confiscated", 1]},
+          {"confiscate": true},
+          {"add": ["heaven.debt", 1, 0, 10]},
+          {"add": ["demons.infamy", 5, 0, 100]},
+          {"signal": "after_confiscation"},
+          {"stage": ["the_arrest", "complete"]},
+          {"travel": ["outer_heaven", "prison"]}
+        ]
+      },
+      {"event": "map_entered", "id": "outer_heaven", "effects": [{"flag": ["sky.seen_stolen", 0]}]},
+      {
+        "event": "signal",
+        "id": "after_confiscation",
+        "if": [{"flag": "sky.vault.ebb_tide_staff", "op": ">=", "value": 1}],
+        "effects": [{"stage": ["regalia_four_seas", "confiscated"]}]
+      },
+      {
+        "event": "signal",
+        "id": "after_confiscation",
+        "if": [{"flag": "sky.vault.golden_chain_mail", "op": ">=", "value": 1}],
+        "effects": [{"stage": ["regalia_four_seas", "confiscated"]}]
+      },
+      {
+        "event": "signal",
+        "id": "after_confiscation",
+        "if": [{"flag": "sky.vault.cloud_boots", "op": ">=", "value": 1}],
+        "effects": [{"stage": ["regalia_four_seas", "confiscated"]}]
+      },
+      {
+        "event": "signal",
+        "id": "after_confiscation",
+        "if": [{"flag": "sky.vault.phoenix_cap", "op": ">=", "value": 1}],
+        "effects": [{"stage": ["regalia_four_seas", "confiscated"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 2}
+        ],
+        "effects": [{"add": ["dragon.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 4}
+        ],
+        "effects": [{"add": ["dragon.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 6}
+        ],
+        "effects": [{"add": ["dragon.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 2}
+        ],
+        "effects": [{"add": ["heaven.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 4}
+        ],
+        "effects": [{"add": ["heaven.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 6}
+        ],
+        "effects": [{"add": ["heaven.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "dragon.demand_pending", "op": ">=", "value": 1}
+        ],
+        "effects": [{"message": "message.demand_hint"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sea_throne", "complete"], "op": "=="},
+          {"flag": "patron.chapter1", "op": "==", "value": 0},
+          {"flag": "dragon.demand_pending", "op": "==", "value": 0},
+          {"flag": "heaven.demand_pending", "op": ">=", "value": 1}
+        ],
+        "effects": [{"message": "message.demand_hint"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [{"stage": ["sea_throne", "complete"], "op": "=="}, {"flag": "patron.chapter1", "op": "==", "value": 0}],
+        "effects": [{"flag": ["patron.chapter1", 1]}]
+      },
+      {
+        "event": "signal",
+        "id": "patron_refused",
+        "if": [{"flag": "patron.any_met", "op": ">=", "value": 1}],
+        "effects": [{"add": ["demons.infamy", -10, 20, 100]}]
+      },
+      {
+        "event": "signal",
+        "id": "patron_refused",
+        "if": [{"flag": "patron.any_met", "op": "==", "value": 0}],
+        "effects": [{"add": ["demons.infamy", -10, 0, 100]}]
+      },
+      {
+        "event": "signal",
+        "id": "patron_refused",
+        "if": [{"flag": "dragon.refusals", "op": ">=", "value": 3}, {"flag": "dragon.enemy", "op": "==", "value": 0}],
+        "effects": [{"flag": ["dragon.enemy", 1]}, {"message": "message.dragon_enemy"}]
+      },
+      {
+        "event": "signal",
+        "id": "patron_refused",
+        "if": [{"flag": "heaven.refusals", "op": ">=", "value": 3}, {"flag": "heaven.enemy", "op": "==", "value": 0}],
+        "effects": [{"flag": ["heaven.enemy", 1]}, {"message": "message.heaven_enemy"}]
+      }
+    ]
+  },
+  {
+    "id": "withheld_rain",
+    "name": "quest.withheld_rain.name",
+    "act": 3,
+    "main": true,
+    "stages": [
+      {"id": "arrived", "text": "quest.withheld_rain.arrived", "next": ["queue_seen", "decree_found", "trial", "settled", "complete"]},
+      {"id": "queue_seen", "text": "quest.withheld_rain.queue_seen", "next": ["decree_found", "trial", "settled", "complete"]},
+      {"id": "decree_found", "text": "quest.withheld_rain.decree_found", "next": ["trial", "settled", "complete"]},
+      {"id": "trial", "text": "quest.withheld_rain.trial", "next": ["settled", "complete"]},
+      {"id": "settled", "text": "quest.withheld_rain.settled", "next": ["complete"]},
+      {"id": "complete", "text": "quest.withheld_rain.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "outer_heaven",
+        "if": [{"stage": ["withheld_rain", "arrived"], "op": "<"}],
+        "effects": [{"stage": ["withheld_rain", "arrived"]}]
+      },
+      {
+        "event": "location_entered",
+        "id": "rain_ministry",
+        "if": [{"stage": ["withheld_rain", "queue_seen"], "op": "<"}],
+        "effects": [{"stage": ["withheld_rain", "queue_seen"]}]
+      },
+      {
+        "event": "item_gained",
+        "id": "rain_decree",
+        "if": [{"stage": ["withheld_rain", "decree_found"], "op": "<"}],
+        "effects": [{"stage": ["withheld_rain", "decree_found"]}]
+      },
+      {"event": "group_cleared", "id": "thunder_general", "effects": [{"flag": ["sky.general.beaten", 1]}, {"message": "message.general_beaten"}]},
+      {
+        "event": "group_cleared",
+        "id": "champion",
+        "effects": [
+          {"flag": ["sky.champion.beaten", 1]},
+          {"flag": ["sky.champion.fighting", 0]},
+          {"flag": ["sky.trial.held", 1]},
+          {"flag": ["sky.trial.result", 1]},
+          {"restore": true},
+          {"flag": ["sky.confiscated", 0]},
+          {"flag": ["sky.warrant", 0]},
+          {"stage": ["withheld_rain", "trial"]},
+          {"message": "message.champion_beaten"}
+        ]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "sky.champion.fighting", "op": ">=", "value": 1},
+          {"flag": "sea.treasury.trial_won", "op": ">=", "value": 1},
+          {"flag": "sky.champion.rematch", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["sky.champion.fighting", 0]}, {"flag": ["sky.champion.rematch", 1]}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "sky.champion.fighting", "op": ">=", "value": 1},
+          {"flag": "sky.champion.rematch", "op": "<", "value": 2},
+          {"flag": "sea.treasury.trial_won", "op": "==", "value": 0}
+        ],
+        "effects": [
+          {"flag": ["sky.champion.fighting", 0]},
+          {"flag": ["sky.trial.held", 1]},
+          {"flag": ["sky.trial.result", 2]},
+          {"flag": ["sky.warrant", 3]},
+          {"stage": ["withheld_rain", "trial"]},
+          {"message": "message.thrown_out"}
+        ]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "sky.champion.fighting", "op": ">=", "value": 1}, {"flag": "sky.champion.rematch", "op": ">=", "value": 2}],
+        "effects": [
+          {"flag": ["sky.champion.fighting", 0]},
+          {"flag": ["sky.trial.held", 1]},
+          {"flag": ["sky.trial.result", 2]},
+          {"flag": ["sky.warrant", 3]},
+          {"stage": ["withheld_rain", "trial"]},
+          {"message": "message.thrown_out"}
+        ]
+      },
+      {"event": "item_gained", "id": "blessing_vigor", "effects": [{"add": ["heaven.debt", 1, 0, 10]}, {"add": ["demons.infamy", 5, 0, 100]}]},
+      {"event": "item_gained", "id": "blessing_breath", "effects": [{"add": ["heaven.debt", 1, 0, 10]}, {"add": ["demons.infamy", 5, 0, 100]}]},
+      {"event": "item_gained", "id": "blessing_insight", "effects": [{"add": ["heaven.debt", 1, 0, 10]}, {"add": ["demons.infamy", 5, 0, 100]}]},
+      {"event": "group_cleared", "id": "inner_gate", "effects": [{"flag": ["sky.inner_gate.forced", 1]}]},
+      {"event": "group_cleared", "id": "isle_spirits", "effects": [{"flag": ["sky.isles.cleared", 1]}]},
+      {
+        "event": "reputation_changed",
+        "id": "heaven",
+        "if": [{"reputation": "heaven", "op": "<=", "value": -50}, {"flag": "sky.warrant", "op": "<", "value": 3}],
+        "effects": [{"flag": ["sky.warrant", 3]}]
+      },
+      {"event": "group_cleared", "id": "hunt_widow", "effects": [{"flag": ["hunt.widow.beaten", 1]}, {"message": "message.hunter_beaten"}]},
+      {"event": "group_cleared", "id": "hunt_twins", "effects": [{"flag": ["hunt.twins.beaten", 1]}, {"message": "message.hunter_beaten"}]},
+      {"event": "signal", "id": "trial_tally", "effects": [{"flag": ["sky.trial.net", 1]}]},
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"wearing": "ebb_tide_staff"}, {"flag": "sea.treasury.ebb_tide_staff", "op": "==", "value": 3}],
+        "effects": [{"add": ["sky.trial.net", 1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"wearing": "golden_chain_mail"}, {"flag": "sea.treasury.golden_chain_mail", "op": "==", "value": 3}],
+        "effects": [{"add": ["sky.trial.net", 1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"wearing": "cloud_boots"}, {"flag": "sea.treasury.cloud_boots", "op": "==", "value": 3}],
+        "effects": [{"add": ["sky.trial.net", 1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"wearing": "phoenix_cap"}, {"flag": "sea.treasury.phoenix_cap", "op": "==", "value": 3}],
+        "effects": [{"add": ["sky.trial.net", 1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"flag": "sky.warrant", "op": ">=", "value": 2}],
+        "effects": [{"add": ["sky.trial.net", 1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"flag": "sky.peaches", "op": ">=", "value": 1}],
+        "effects": [{"add": ["sky.trial.net", 1, -9]}]
+      },
+      {"event": "signal", "id": "trial_tally", "if": [{"item": "herding_orders"}], "effects": [{"add": ["sky.trial.net", -1, -9]}]},
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"flag": "sky.star.testify", "op": ">=", "value": 1}],
+        "effects": [{"add": ["sky.trial.net", -1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"flag": "sky.ma.testify", "op": ">=", "value": 1}],
+        "effects": [{"add": ["sky.trial.net", -1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"flag": "sky.arrival", "op": "==", "value": 1}],
+        "effects": [{"add": ["sky.trial.net", -1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "trial_tally",
+        "if": [{"wearing": "phoenix_cap"}, {"flag": "sea.treasury.phoenix_cap", "op": "==", "value": 1}],
+        "effects": [{"add": ["sky.trial.net", -1, -9]}]
+      },
+      {
+        "event": "signal",
+        "id": "reclaim_trust",
+        "if": [{"item": "ebb_tide_staff"}, {"flag": "sea.treasury.ebb_tide_staff", "op": "==", "value": 1}],
+        "effects": [{"item": ["ebb_tide_staff", -1]}, {"flag": ["sea.treasury.ebb_tide_staff", 5]}]
+      },
+      {
+        "event": "signal",
+        "id": "reclaim_trust",
+        "if": [{"item": "golden_chain_mail"}, {"flag": "sea.treasury.golden_chain_mail", "op": "==", "value": 1}],
+        "effects": [{"item": ["golden_chain_mail", -1]}, {"flag": ["sea.treasury.golden_chain_mail", 5]}]
+      },
+      {
+        "event": "signal",
+        "id": "reclaim_trust",
+        "if": [{"item": "cloud_boots"}, {"flag": "sea.treasury.cloud_boots", "op": "==", "value": 1}],
+        "effects": [{"item": ["cloud_boots", -1]}, {"flag": ["sea.treasury.cloud_boots", 5]}]
+      },
+      {
+        "event": "signal",
+        "id": "reclaim_trust",
+        "if": [{"item": "phoenix_cap"}, {"flag": "sea.treasury.phoenix_cap", "op": "==", "value": 1}],
+        "effects": [{"item": ["phoenix_cap", -1]}, {"flag": ["sea.treasury.phoenix_cap", 5]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "heaven.rebels_fooled", "op": "==", "value": 1}
+        ],
+        "effects": [{"add": ["heaven.debt", 2, 0, 10]}, {"flag": ["heaven.rebels_fooled", 2]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 2}
+        ],
+        "effects": [{"add": ["dragon.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 4}
+        ],
+        "effects": [{"add": ["dragon.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 6}
+        ],
+        "effects": [{"add": ["dragon.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 2}
+        ],
+        "effects": [{"add": ["heaven.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 4}
+        ],
+        "effects": [{"add": ["heaven.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 6}
+        ],
+        "effects": [{"add": ["heaven.demand_pending", 1, 0, 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "dragon.demand_pending", "op": ">=", "value": 1}
+        ],
+        "effects": [{"message": "message.demand_hint"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "patron.chapter2", "op": "==", "value": 0},
+          {"flag": "dragon.demand_pending", "op": "==", "value": 0},
+          {"flag": "heaven.demand_pending", "op": ">=", "value": 1}
+        ],
+        "effects": [{"message": "message.demand_hint"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [{"stage": ["withheld_rain", "complete"], "op": "=="}, {"flag": "patron.chapter2", "op": "==", "value": 0}],
+        "effects": [{"flag": ["patron.chapter2", 1]}]
+      },
+      {
+        "event": "location_entered",
+        "id": "rain_ministry",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "inner_heaven",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}, {"flag": "plain.met_fang", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "inner_heaven",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}, {"flag": "sky.rain_receipts", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "inner_heaven",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}, {"flag": "sky.stele_read", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "inner_heaven",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}, {"stage": ["withheld_rain", "queue_seen"], "op": ">="}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "outer_heaven",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}, {"flag": "plain.met_fang", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "outer_heaven",
+        "if": [{"flag": "know.rain", "op": "==", "value": 0}, {"flag": "sky.rain_receipts", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["know.rain", 1]}]
+      }
+    ]
+  },
+  {
+    "id": "regalia_four_seas",
+    "name": "quest.regalia_four_seas.name",
+    "act": 3,
+    "stages": [
+      {"id": "heard", "text": "quest.regalia_four_seas.heard", "next": ["confiscated", "recovered", "complete"]},
+      {"id": "confiscated", "text": "quest.regalia_four_seas.confiscated", "next": ["recovered", "complete"]},
+      {"id": "recovered", "text": "quest.regalia_four_seas.recovered", "next": ["complete"]},
+      {"id": "complete", "text": "quest.regalia_four_seas.complete", "end": true}
+    ],
+    "on": []
+  },
+  {
+    "id": "misfiled_village",
+    "name": "quest.misfiled_village.name",
+    "act": 3,
+    "stages": [
+      {"id": "heard", "text": "quest.misfiled_village.heard", "next": ["found", "complete"]},
+      {"id": "found", "text": "quest.misfiled_village.found", "next": ["complete"]},
+      {"id": "complete", "text": "quest.misfiled_village.complete", "end": true}
+    ],
+    "on": []
+  },
+  {
+    "id": "retired_star",
+    "name": "quest.retired_star.name",
+    "act": 3,
+    "stages": [
+      {"id": "asked", "text": "quest.retired_star.asked", "next": ["complete"]},
+      {"id": "complete", "text": "quest.retired_star.complete", "end": true}
+    ],
+    "on": []
+  },
+  {
+    "id": "groom_remembers",
+    "name": "quest.groom_remembers.name",
+    "act": 3,
+    "stages": [
+      {"id": "asked", "text": "quest.groom_remembers.asked", "next": ["complete"]},
+      {"id": "complete", "text": "quest.groom_remembers.complete", "end": true}
+    ],
+    "on": []
+  }
+]

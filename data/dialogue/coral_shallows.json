@@ -52,22 +52,38 @@
           },
           {
             "text": "dialogue.giant_clam.offer.choice2",
-            "if": [{"flag": "sea.keel_tunnel", "op": "==", "value": 0}],
+            "if": [{"flag": "sea.keel_tunnel", "op": "==", "value": 0}, {"flag": "know.fleet", "op": ">=", "value": 1}],
             "effects": [{"flag": ["sea.keel_tunnel", 1]}, {"flag": ["sea.clam.owes", 0]}],
             "next": "tunnel"
           },
           {
             "text": "dialogue.giant_clam.offer.choice3",
-            "if": [{"flag": "sea.fleet.knows_name", "op": "==", "value": 0}, {"flag": "sea.fleet.outcome", "op": "==", "value": 0}],
+            "if": [
+              {"flag": "sea.fleet.knows_name", "op": "==", "value": 0},
+              {"flag": "sea.fleet.outcome", "op": "==", "value": 0},
+              {"flag": "know.admiral", "op": ">=", "value": 1}
+            ],
             "effects": [{"flag": ["sea.fleet.knows_name", 1]}, {"flag": ["sea.clam.owes", 0]}],
             "next": "name"
+          },
+          {"text": "dialogue.giant_clam.offer.choice_sample", "if": [{"flag": "know.fleet", "op": "==", "value": 0}], "next": "sample"},
+          {
+            "text": "dialogue.giant_clam.offer.choice_sample",
+            "if": [{"flag": "know.fleet", "op": ">=", "value": 1}, {"flag": "know.admiral", "op": "==", "value": 0}],
+            "next": "sample"
           },
           {"text": "dialogue.giant_clam.offer.choice4"}
         ]
       },
       "pearls": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.pearls"},
       "tunnel": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.tunnel"},
-      "name": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.name"}
+      "name": {"speaker": "speaker.the_old_clam", "text": "dialogue.giant_clam.name"},
+      "sample": {
+        "speaker": "speaker.the_old_clam",
+        "text": "dialogue.giant_clam.sample",
+        "effects": [{"flag": ["know.fleet", 1]}, {"flag": ["know.admiral", 1]}],
+        "next": "offer"
+      }
     }
   },
   {
@@ -81,7 +97,7 @@
             "text": "dialogue.pillar_east.still.choice1",
             "if": [{"power": "growing_staff"}],
             "locked": "dialogue.pillar_east.still.locked1",
-            "effects": [{"flag": ["sea.pillar.east", 1]}, {"move": ["shallows_crab_1", "crab_post"]}],
+            "effects": [{"flag": ["sea.pillar.east", 1]}, {"move": ["shallows_raider_1", "raider_post"]}],
             "next": "turn"
           },
           {"text": "dialogue.pillar_east.still.choice2"}
@@ -110,6 +126,14 @@
       },
       "turn": {"text": "dialogue.pillar_west.turn"},
       "done": {"text": "dialogue.pillar_west.done"}
+    }
+  },
+  {
+    "id": "shallows_patrol",
+    "starts": [{"if": [{"flag": "sea.steadied"}], "node": "calm"}, {"node": "hello"}],
+    "nodes": {
+      "calm": {"speaker": "speaker.crab_soldier", "text": "dialogue.shallows_patrol.calm"},
+      "hello": {"speaker": "speaker.crab_soldier", "text": "dialogue.shallows_patrol.hello"}
     }
   }
 ]

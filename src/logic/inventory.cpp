@@ -23,8 +23,40 @@ float Game::charms(float ItemDef::*field) const {
     };
     for (auto& c : character_.charm) add(c);
     add(character_.weapon);
+    for (auto& s : character_.items)   // blessings work while carried, until their giver takes them back
+        if (auto it = content_->items.find(s.id); it != content_->items.end() && it->second.kind == "blessing" && !world_.flag(it->second.faction + ".blessings_suspended")) sum += it->second.*field;
     if (field != &ItemDef::defense) add(character_.armor);   // armor defense is already counted with upgrades in defense()
     return sum;
+}
+
+bool Game::wearing(const std::string& id) const {
+    return !id.empty() && (character_.weapon == id || character_.armor == id || character_.charm[0] == id || character_.charm[1] == id);
+}
+
+// Prisoners are searched. Regalia goes to the evidence vault (sky.vault.<id>), except from a dragon envoy wearing the cap
+// given in trust; stolen pieces are taken whatever is worn. back: the vault gives everything back.
+void Game::confiscate(bool back) {
+    bool envoy = wearing("phoenix_cap") && world_.flag("sea.treasury.phoenix_cap") == 1;
+    for (auto& [id, def] : content_->items) {
+        if (!def.regalia) continue;
+        std::string kept = "sky.vault." + id;
+        if (back) {   // the flag holds the upgrade level plus one
+            if (int level = world_.flag(kept)) { world_.flags[kept] = 0; give(id, 1); for (auto& s : character_.items) if (s.id == id) s.upgrade = level - 1; }
+            continue;
+        }
+        auto* stack = character_.find(id);
+        if (!stack || (envoy && world_.flag("sea.treasury." + id) != 3)) continue;
+        world_.flags[kept] = stack->upgrade + 1;
+        give(id, -stack->count);
+        emit("confiscated", id, player_.pos);
+    }
+}
+
+// A patron owed tribute takes its share of every pearl the player gains (patron.tithe, in percent).
+int Game::tithe(int pearls) {
+    int share = pearls * std::clamp(world_.flag("patron.tithe"), 0, 100) / 100;
+    if (share > 0) emit("tithe", "", player_.pos, (float)share);
+    return pearls - share;
 }
 
 float Game::maxHealth() const { return 100 + 10.f * character_.vitality + charms(&ItemDef::health); }
@@ -155,9 +187,16 @@ bool Game::buy(const std::string& id) {
 
 bool Game::upgrade(const std::string& id) {
     int cost = upgradePrice(id);
+    bool oreOnly = upgradeNeedsOre(id);
     auto* metal = ore();
-    if (mode() != Mode::Shop || cost == 0 || (upgradeNeedsOre(id) && !metal) || (!metal && character_.pearls < cost)) return false;
-    if (metal) give(std::string(metal->id), -1); else character_.pearls -= cost;
+    if (mode() != Mode::Shop || cost == 0) return false;
+    if (oreOnly) {
+        if (!metal) return false;
+        give(std::string(metal->id), -1);
+    } else {
+        if (character_.pearls < cost) return false;
+        character_.pearls -= cost;
+    }
     for (auto& s : character_.items) if (s.id == id) s.upgrade++;
     emit("upgraded", id);
     return true;

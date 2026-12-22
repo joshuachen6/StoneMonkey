@@ -56,6 +56,16 @@ The waterfall, pool and stream fill as soon as the river is freed. The raid then
 | Talk | 3: three tigers | Old Whisker called all his river folk home, so only beasts come |
 | Trick | 5: two tigers, two archers and Old Whisker, Deceived | He found out |
 
+### In the Reckoning
+
+- **The list.** Once the rain is settled, Bailiff Hei waits on the south path (`bailiff_reads`) and reads the Underworld's list: *The Hundred Nights*. Every rest is a night. Marked monkeys who are taken leave a grave by the pool.
+- **Old Ape** can write to Heaven or the Dragon King to cross off the next name (3 debt, and the patron's soldiers move in: `garrison_heaven_*` or `garrison_dragon_*`), and builds on the two plots: a watchtower over the south path (600 pearls) and treehouses for refugees (300).
+- **The great hall** stands on the west side below the huts: one of the three places to hold in [the last stand](mountain_siege.md). The war drum (`war_drum`) is at the path fork.
+- **The Burning Night.** Defending the mountain spawns the attackers here. If the player defends Stone Ferry instead, the mountain holds alone with a watchtower, a garrison or four fighting residents; otherwise it is overrun: the treehouses burn and Old Whisker is carried off.
+- **Overrun.** If the mountain falls that night, the treehouses burn, and the ground around them is ash with the trees there charred. The falls and the pool are untouched.
+- **The last stand.** Each wave begins at the war drum at the fork in the south path. The quest says so at every wave, and a message after each wave says to strike it again.
+- Newcomers live here: refugees, Wagoner Ruo, and Grandfather Jiao if the west burned.
+
 ## Plan checklist
 
 | Requirement | Met? | How |

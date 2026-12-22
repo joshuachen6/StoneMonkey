@@ -278,6 +278,10 @@ SEA_GENERAL = (ramp("e4e6e0 bcc5c8 8f9ca6 5b5e68", "e07b5f c8483a 8e2f2a 5f2126"
                | ramp("a9c4c6 8aaeb3 6f97a0 456b78", "5d668a 414968 2d3149 24283c"))
 WARDEN_COL = (ramp("e4e6e0 bcc5c8 8f9ca6 5b5e68 40424c", "90c6aa 5fa58c 3f7a68 456b78 2d3149")
               | ramp("9a7352 6e5039 837665 6b5f52", "f0cf7c d8a84a a8772f 6e5039"))
+# Reef raiders: bandits with grey-blue skin and dark red rags. Nothing they wear is palace jade, so nobody takes them for guards.
+RAIDER = ramp("d29f79 a5705a", "a9c4c6 6f97a0") | ramp("9a7352 6e5039 837665 6b5f52", "c8483a 8e2f2a 9d9079 5f2126") | ramp("8e2f2a", "d8a84a")
+RAIDER_CHIEF = (ramp("f0c9a2 d29f79 a5705a", "a9c4c6 8aaeb3 6f97a0") | ramp("e4e6e0 bcc5c8 8f9ca6 5b5e68", "f5a95b d8a84a a8772f 6e5039")
+                | ramp("40424c", "5f2126") | ramp("e07b5f c8483a 8e2f2a 5f2126", "e8dcc4 d2c4a8 9d9079 6b5f52"))
 PALACE_GUARD = (ramp("e07b5f c8483a 8e2f2a 5f2126", "90c6aa 5fa58c 3f7a68 2d3149")
                 | ramp("9a7352 6e5039", "d8a84a a8772f"))
 TRENCH_CAP = (ramp("e07b5f c8483a 8e2f2a 5f2126", "8aaeb3 6f97a0 456b78 2d3149")
@@ -305,6 +309,10 @@ def characters(pack, peaks, out, index):
     for name, table in (("drowned_sailor", SAILOR), ("sailor_shen", SHEN)):
         for anim, cell, foot, n in (("idle", 20, (10, 18), 4), ("walk", 20, (10, 18), 6), ("attack", 32, (16, 24.5), 10), ("hurt", 32, (16, 24.5), 5), ("death", 32, (16, 24.5), 9)):
             add(name, anim, swap(Image.open(pack / "enemies/bandit" / f"{anim}_sheet.png"), table), cell, foot, n)
+    def from_pack(name, src, table):
+        for anim, a in json.loads((pack / "enemies/characters.json").read_text())[src]["anims"].items():
+            add(name, anim, swap(Image.open(pack / "enemies" / src / f"{anim}_sheet.png"), table), a["cell"][0] / FINE, [v / FINE for v in a["foot_px"]], a["frames"])
+    from_pack("reef_raider", "bandit", RAIDER); from_pack("raider_harpooner", "archer", RAIDER); from_pack("raider_chief", "boss", RAIDER_CHIEF)
     info = json.loads((peaks / "32x32/enemies/characters.json").read_text())["tribulation_elder"]["anims"]
     names = dict(idle="idle", walk="walk", hurt="hurt", death="death", attack_palm="attack_thunder_palm", attack_dash="attack_dash", attack_slam="attack_call_lightning")
     for anim, src in names.items():
@@ -347,7 +355,8 @@ def characters(pack, peaks, out, index):
     peaks_enemy("trench_hermit", "rogue_cultivator", dict(idle="idle"), HERMIT_SEA)
     add("dragon_heir", "idle", swap(Image.open(peaks / "32x32/heroes/sword_immortal/idle_sheet.png"), DRAGON_HEIR), 20, (10, 19), 4)
     add("treasury_keeper", "idle", swap(Image.open(peaks / "32x32/heroes/talisman_maiden/idle_sheet.png"), KEEPER_COL), 20, (10, 19), 4)
-    for name, table in (("palace_guard", PALACE_GUARD), ("trench_captain", TRENCH_CAP)):
+    HONOR_GUARD = ramp("e07b5f c8483a 8e2f2a 5f2126", "f0cf7c d8a84a a8772f 6e5039") | ramp("9a7352 6e5039", "c8483a 8e2f2a")
+    for name, table in (("palace_guard", PALACE_GUARD), ("trench_captain", TRENCH_CAP), ("imperial_guard", HONOR_GUARD)):
         for anim, cell, foot, n in (("idle", 22, (11, 20), 4), ("walk", 22, (11, 20), 6), ("attack", 40, (20, 28), 10), ("hurt", 40, (20, 28), 5), ("death", 40, (20, 28), 9)):
             add(name, anim, swap(Image.open(pack / "enemies/guard" / f"{anim}_sheet.png"), table), cell, foot, n)
     add("palace_smith", "idle", swap(Image.open(pack / "enemies/poison/idle_sheet.png"), SMITH_COL), 20, (10, 18), 4)
@@ -356,12 +365,10 @@ def characters(pack, peaks, out, index):
     MINISTER_COL = ramp("e4e6e0 bcc5c8 8f9ca6 5b5e68", "e07b5f c8483a 8e2f2a 5f2126") | ramp("e07b5f c8483a 8e2f2a", "f0cf7c d8a84a a8772f")
     OFFICIAL_COL = ramp("90c6aa 5fa58c 3f7a68", "5d668a 414968 2d3149") | ramp("e8dcc4 d2c4a8", "f0cf7c d8a84a")
     LADY_COL = ramp("e07b5f c8483a 8e2f2a 5f2126", "90c6aa 5fa58c 3f7a68 2d3149") | ramp("f0cf7c d8a84a", "f4d4d6 e3a3b0")
-    HONOR_GUARD = ramp("e07b5f c8483a 8e2f2a 5f2126", "f0cf7c d8a84a a8772f 6e5039") | ramp("9a7352 6e5039", "c8483a 8e2f2a")
     folk("court_chancellor", "poison", "enemies", (10, 18), skin | robe("e07b5f c8483a 8e2f2a") | ramp("e8dcc4 d2c4a8", "f0cf7c d8a84a"), shell(R["gold"]))
     add("court_minister", "idle", swap(Image.open(peaks / "32x32/heroes/sword_immortal/idle_sheet.png"), MINISTER_COL), 20, (10, 19), 4)
     add("court_official", "idle", swap(Image.open(pack / "enemies/poison/idle_sheet.png"), OFFICIAL_COL), 20, (10, 18), 4)
     add("palace_lady", "idle", swap(Image.open(pack / "heroes/dancer/idle_sheet.png"), LADY_COL), 20, (10, 19), 4)
-    add("imperial_guard", "idle", swap(Image.open(pack / "enemies/guard/idle_sheet.png"), HONOR_GUARD), 22, (11, 20), 4)
 
 # ---------------------------------------------------------------- props
 def coral(seed, w, h, col, spread=.55, thick=3):
@@ -450,49 +457,537 @@ def shell_hut(col, seed):
     p.rect(7, 38, 36, 12, R["cream"][1]); p.rect(7, 38, 36, 2, R["cream"][2]); p.rect(7, 48, 36, 2, R["grey"][0])
     dx = 20 if seed else 26; p.rect(dx - 1, 39, 10, 11, INK); p.rect(dx, 40, 8, 10, R["wood"][1]); wx = 34 if seed else 13; p.rect(wx, 42, 5, 4, INK); p.rect(wx + 1, 43, 3, 2, R["gold"][0])
     return p.done()
-def wreck(seed, w=104, h=52, flip=False):
-    """A warship on her keel, planks torn off the ribs."""
-    r = random.Random(seed); p = Pen(w, h); c = R["wood"]
-    top = lambda x: 20 + 9 * math.sin(math.pi * (x - 4) / (w - 8)) - (10 if x > w - 22 else 5 if x < 14 else 0)
-    bot = lambda x: h - 3 - max(0, 10 - x) * 1.1 - max(0, x - (w - 14)) * 1.2
-    holes = [(r.uniform(18, w - 26), r.uniform(26, 42), r.uniform(6, 11)) for _ in range(3)]
-    for x in half(4, w - 4):
-        for y in half(int(top(x)), int(bot(x))):
-            if any(math.hypot((x - a) / 1.3, y - b) < q + math.sin(x * 1.7) for a, b, q in holes): p.fine(x, y, INK); continue
-            row = (y - int(top(x))) % 6; plank = int(y // 6); long = (x + plank * 11) % 27
-            g = speck(int(x * 2) // 7, int(y * 2), plank)
-            p.fine(x, y, INK if row == 5.5 or long == 0 else c[2] if row == 5 or g < .10 else c[0] if row == 0 or g > .93 else INK if long in (2, 25) and row == 2.5 else c[1])
-    for a, b, q in holes:
-        for x in range(int(a - q * 1.2), int(a + q * 1.2), 6): p.line((x, b - q), (x + 1, b + q), c[1], 2)
-    for x in range(8, w - 8, 3): p.dot(x, top(x), R["kelp"][r.randrange(2)]); p.dot(x, top(x) + 1, R["kelp"][1])
-    p.line((w * .42, top(w * .42)), (w * .36, 2), c[1], 3); p.line((w * .42, top(w * .42)), (w * .36, 2), c[0]); p.line((w * .3, 9), (w * .5, 13), c[1], 1)
-    im = p.done(); return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
-def mast(lit):
-    w, h = 64, 116; p = Pen(w, h); c = R["wood"]
-    for x in half(29, 35): p.hair((x, 10), (x, h - 3), c[0] if x < 30.5 else c[1] if x < 33.5 else c[2])
-    p.blob(32, h - 4, 7, 3, c)
-    for y, arm in ((34, 26), (66, 20)):
-        p.rect(32 - arm, y, arm * 2, 3, c[1]); p.rect(32 - arm, y, arm * 2, 1, c[0])
-        for x in half(32 - arm + 2, 32 + arm - 2):
-            n = int(14 + 7 * math.sin(x * .8) + 5 * math.sin(x * .33))
-            for j in half(0, n):
-                if not 28 < x < 36 and not (int(x) * 7 + int(j) * 3) % 23 < 2: p.fine(x, y + 3 + j, R["blue"][2] if x % 4 == 0 else rgb("58818c") if (x // 4) % 2 and x % 4 < 2.5 else R["blue"][1 if (x // 4) % 2 else 2] if speck(int(x * 2), int(j * 2) // 3) > .1 else R["navy"][1])
-    p.line((32, 24), (12, 34), c[2]); p.line((32, 24), (52, 34), c[2])
-    q = R["glow"] if lit else R["iron"]; p.rect(28, 2, 9, 2, R["gold"][2]); p.rect(27, 4, 11, 11, q[1]); p.rect(29, 5, 4, 7, q[0]); p.rect(27, 15, 11, 2, R["gold"][2])
-    return p.done()
+# ---------------------------------------------------------------- Sunken Imperial Armada (40-ship Ming/Song war-junk fleet)
+def _fleet_shadow(im, cx, cy, rx, ry, alpha=84):
+    """Elliptical seabed drop shadow beneath sunken hulls and naval props."""
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sq = sh.load(); W, H = im.size
+    for y in range(max(0, int(cy - ry - 1)), min(H, int(cy + ry + 2))):
+        for x in range(max(0, int(cx - rx - 1)), min(W, int(cx + rx + 2))):
+            d = ((x - cx) / max(1.0, rx)) ** 2 + ((y - cy) / max(1.0, ry)) ** 2
+            if d <= 1.0: sq[x, y] = (20, 22, 34, alpha if d < 0.72 else alpha // 2)
+    sh.alpha_composite(im)
+    return sh
+
+def _p1(px, W, H, x, y, c):
+    x, y = int(round(x)), int(round(y))
+    if 0 <= x < W and 0 <= y < H: px[x, y] = (c[0], c[1], c[2], 255 if len(c) == 3 else c[3])
+
+def _line1(px, W, H, x0, y0, x1, y1, c, thick=1):
+    n = max(1, int(max(abs(x1 - x0), abs(y1 - y0)) * 1.6))
+    for i in range(n + 1):
+        x = int(round(x0 + (x1 - x0) * i / n)); y = int(round(y0 + (y1 - y0) * i / n))
+        for dy in range(thick):
+            for dx in range(thick): _p1(px, W, H, x + dx, y + dy, c)
+
+def _rect1(px, W, H, x0, y0, w, h, c):
+    for y in range(max(0, int(y0)), min(H, int(y0 + h))):
+        for x in range(max(0, int(x0)), min(W, int(x0 + w))):
+            px[x, y] = (c[0], c[1], c[2], 255 if len(c) == 3 else c[3])
+
+def _hull_shade(x, y, yt, yb, seed, crimson=True, dark_silt=False):
+    """Authentic 1-pixel Chinese war-junk hull planking with crimson-gold sheer strake, oak grain, & seabed weathering."""
+    dy = y - yt; span = max(1.0, yb - yt); rel = dy / span
+    if dy < 2: return rgb("b8aa8f") if not dark_silt else rgb("5b5e68")  # rail cap highlight
+    if crimson and 2 <= dy < 8:
+        if dy == 7: return rgb("d8a84a") if (x + seed * 3) % 7 != 0 else rgb("f0cf7c")  # gilded trim bead
+        if dy == 2: return INK
+        g = speck(x // 3, y, seed + 19)
+        return rgb("5f2126") if g < .18 else rgb("8e2f2a") if g < .62 else rgb("c8483a")
+    row = int(dy) % 6; plank = int(dy) // 6; seam_x = (x + plank * 17 + seed * 11) % 34
+    g = speck(x // 4, y, seed + plank * 7)
+    # Waterlogged seabed moss & barnacle encrustation along lower strakes
+    if rel > 0.78 and speck(x // 2, y // 2, seed + 91) < 0.24:
+        return R["kelp"][1] if speck(x, y, seed + 5) < 0.65 else rgb("8aaeb3")
+    if row == 5 or seam_x == 0: return INK
+    if seam_x in (2, 32) and row == 2: return INK  # iron treenails
+    if dark_silt:
+        base = (rgb("5d668a"), rgb("414968"), rgb("2d3149"), rgb("24283c"))
+        return base[0] if row == 0 and rel < .45 else base[3] if rel > .72 or row == 4 else base[1] if g > .52 else base[2]
+    # Rich multi-tone oak planking curving from sunlit upper strakes to deep shadowed bilge
+    if rel < 0.35:
+        return rgb("a5705a") if row == 0 or g > .88 else rgb("9a7352") if g > .32 else rgb("6e5039")
+    if rel < 0.68:
+        return rgb("837665") if row == 0 else rgb("6e5039") if g > .22 else rgb("523c2c")
+    return rgb("523c2c") if row == 0 else rgb("40424c") if g > .3 else rgb("3a3440")
+
+def _junk_sail(px, W, H, mx, y0, y1, sw_l, sw_r, seed, ghostly=False, tilt=0.0):
+    """Crisp 1-pixel Chinese bamboo-batten lugsail (硬帆) with horizontal battens, torn wind-ripped edges & sea sheen."""
+    h = max(1, int(y1 - y0))
+    for j in range(h):
+        y = int(y0 + j); t = j / max(1.0, h)
+        cx = mx + tilt * j
+        # Gently curved sail belly wider toward lower half
+        xl = int(cx - sw_l * (0.76 + 0.28 * math.sin(t * math.pi * 0.85)))
+        xr = int(cx + sw_r * (0.76 + 0.28 * math.sin(t * math.pi * 0.85)))
+        batten = (j % 11) in (0, 1)
+        for x in range(xl, xr + 1):
+            # Ragged shredded lower fringe & storm tears
+            tear = h - int(11 + 8 * math.sin(x * 0.29 + seed) + 6 * math.cos(x * 0.61 - seed * 2))
+            if j > tear: continue
+            if speck(x // 3, y // 3, seed + 41) < 0.06 and j > h * 0.32 and not batten: continue
+            if x in (xl, xr) or j == 0:
+                _p1(px, W, H, x, y, INK); continue
+            if batten:
+                _p1(px, W, H, x, y, rgb("9a7352") if j % 11 == 0 else rgb("523c2c"))
+                continue
+            panel = ((x - xl) // 7) % 2; g = speck(x // 2, y // 2, seed + 13)
+            if ghostly:
+                c = R["glow"][1] if (x - xl < 3 or xr - x < 3) else rgb("8aaeb3") if (panel and g > .25) else rgb("6f97a0") if g > .2 else rgb("456b78")
+            else:
+                c = rgb("8aaeb3") if (panel and t < .45 and g > .35) else rgb("6f97a0") if panel else rgb("58818c") if g > .2 else rgb("456b78")
+            _p1(px, W, H, x, y, c)
+
+def _stern_castle(px, W, H, x0, y0, cw, ch, lit=False, flip=False):
+    """Ming warship stern gallery cabin (尾楼) with upturned curved roof tiles, crimson pillars & mullioned windows."""
+    # Curved upturned pagoda eaves
+    roof_h = max(10, ch // 3)
+    for j in range(roof_h):
+        t = j / max(1.0, roof_h - 1)
+        # upturned eaves flare wider at bottom
+        flare = int(5 * t)
+        rx0, rx1 = x0 - 3 - flare, x0 + cw + 3 + flare
+        for x in range(rx0, rx1 + 1):
+            lift = int(max(0, (abs(x - (x0 + cw / 2)) - cw * 0.36) * 0.35))
+            yy = y0 + j - lift
+            if x in (rx0, rx1) or j == 0 or j == roof_h - 1:
+                _p1(px, W, H, x, yy, INK)
+            else:
+                col = (x - rx0) % 5
+                c = rgb("2d3149") if col == 0 else rgb("5fa58c") if col == 1 and j < roof_h - 2 else rgb("3f7a68") if col in (2, 3) else rgb("456b78")
+                if j == 1: c = rgb("d8a84a")  # golden ridge crest
+                _p1(px, W, H, x, yy, c)
+    # Cabin wall & lacquered crimson corner/center pillars
+    wy0 = y0 + roof_h - 1; wh = ch - roof_h + 1
+    _rect1(px, W, H, x0, wy0, cw, wh, rgb("523c2c"))
+    for x in range(x0, x0 + cw):
+        _p1(px, W, H, x, wy0, INK); _p1(px, W, H, x, wy0 + wh - 1, INK)
+    for y in range(wy0, wy0 + wh):
+        _p1(px, W, H, x0, y, INK); _p1(px, W, H, x0 + cw - 1, y, INK)
+        for pcol in (x0 + 1, x0 + 2, x0 + cw - 3, x0 + cw - 2):
+            _p1(px, W, H, pcol, y, rgb("c8483a") if pcol % 2 == 0 else rgb("8e2f2a"))
+    # Mullioned stern windows (eerie spectral teal when lit, deep dark blue when derelict)
+    win_n = max(2, (cw - 8) // 11)
+    win_w = 7; win_h = max(7, wh - 7)
+    step = (cw - 8) // win_n
+    for i in range(win_n):
+        wx = x0 + 5 + i * step; wy = wy0 + 3
+        _rect1(px, W, H, wx, wy, win_w, win_h, rgb("d8a84a"))
+        _rect1(px, W, H, wx + 1, wy + 1, win_w - 2, win_h - 2, R["glow"][1] if lit else rgb("2d3149"))
+        if lit:
+            _rect1(px, W, H, wx + 2, wy + 2, 2, 2, R["glow"][0])
+        else:
+            _rect1(px, W, H, wx + 2, wy + 2, 2, 2, rgb("456b78"))
+        # lattice mullions
+        _line1(px, W, H, wx + win_w // 2, wy, wx + win_w // 2, wy + win_h - 1, rgb("8e2f2a"))
+        _line1(px, W, H, wx, wy + win_h // 2, wx + win_w - 1, wy + win_h // 2, rgb("8e2f2a"))
+
+def _kelp_drape(px, W, H, x0, y0, length, seed):
+    for j in range(length):
+        dx = int(round(math.sin(j * 0.42 + seed) * 1.6))
+        c = R["kelp"][0] if j < 3 else R["kelp"][1] if j < length - 3 else R["kelp"][2]
+        _p1(px, W, H, x0 + dx, y0 + j, c); _p1(px, W, H, x0 + dx + 1, y0 + j, R["kelp"][2])
+
+def wreck(seed, kind="a"):
+    """High-detail 1-pixel Ming/Song imperial war-junk shipwrecks in 7 distinct silhouettes."""
+    r = random.Random(seed)
+    if kind == "keel":
+        # Capsized overturned oak keel & arched skeletal hull ribs poking up out of seabed silt
+        W, H = 164, 94
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+        # Arched upturned hull spine & dark interior cavity
+        for x in range(14, W - 14):
+            u = (x - W / 2) / (W * 0.42)
+            if abs(u) > 1.0: continue
+            yt = int(26 + 34 * (u * u))
+            yb = int(H - 12 - 6 * (u * u))
+            for y in range(yt, yb):
+                if y == yt or y == yb - 1: _p1(px, W, H, x, y, INK); continue
+                # Broken gaps showing dark under-hull interior & ribs
+                rib_pos = (x - 16) % 13
+                broken = 48 < x < 122 and y > yt + 10 + int(6 * math.sin(x * 0.14))
+                if broken:
+                    if rib_pos in (0, 1, 2):
+                        _p1(px, W, H, x, y, rgb("9a7352") if rib_pos == 0 else rgb("6e5039") if rib_pos == 1 else rgb("3a3440"))
+                    elif rib_pos == 3:
+                        _p1(px, W, H, x, y, INK)
+                    elif y < yb - 4:
+                        _p1(px, W, H, x, y, rgb("24283c") if (x + y) % 3 else rgb("2d3149"))
+                else:
+                    _p1(px, W, H, x, y, _hull_shade(x, y, yt, yb, seed, crimson=False))
+        # Heavy upturned spine keel beam & pale coral / barnacle crust
+        for x in range(20, W - 20):
+            u = (x - W / 2) / (W * 0.42)
+            yt = int(26 + 34 * (u * u))
+            _rect1(px, W, H, x, yt - 3, 1, 4, rgb("837665") if x % 5 else rgb("5b5e68"))
+            if x % 19 == 0: _kelp_drape(px, W, H, x, yt + 1, r.randint(10, 22), x)
+            if x % 17 == 3: _rect1(px, W, H, x, yt - 4, 3, 2, rgb("e4e6e0"))
+        return _fleet_shadow(outline(im), W // 2, H - 11, W // 2 - 14, 9)
+
+    if kind == "prow":
+        # Snapped Dragon-Prow Half-Hull (断艏) buried in seabed silt, bow thrust skyward
+        W, H = 156, 120
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+        # Angled bowsprit & tattered crimson war pennant thrusting top-left
+        _line1(px, W, H, 58, 52, 10, 18, rgb("6e5039"), 4)
+        _line1(px, W, H, 58, 51, 11, 17, rgb("9a7352"), 2)
+        for j in range(18):
+            _line1(px, W, H, 16 + j, 24 + j // 3, 16 + j, 38 + int(4 * math.sin(j * 0.5)), rgb("c8483a") if j < 12 else rgb("8e2f2a"))
+        # Sweeping bow hull grounded deeply in the seabed, jagged fracture on the right
+        for x in range(24, W - 16):
+            t = (x - 24) / max(1.0, W - 40)
+            frac = int(10 * math.sin(x * 0.45 + seed)) if x > W - 34 else 0
+            if x > W - 22 + frac // 2: continue
+            yt = int(34 + t * 32 - (16 * (1 - t) ** 2))
+            yb = int(H - 12 - max(0, 44 - x) * 0.75)
+            if yt >= yb: continue
+            for y in range(yt, yb):
+                if x > W - 30 and (y + int(x * 0.7)) % 8 < 3: continue  # jagged splintered timbers
+                _p1(px, W, H, x, y, _hull_shade(x, y, yt, yb, seed, crimson=True))
+        # Carved golden Sea-Dragon prow figurehead & painted hull eye
+        _rect1(px, W, H, 20, 28, 12, 10, rgb("d8a84a")); _rect1(px, W, H, 15, 30, 7, 5, rgb("f0cf7c"))
+        _p1(px, W, H, 18, 31, rgb("c8483a")); _rect1(px, W, H, 24, 25, 6, 4, rgb("a8772f"))
+        _rect1(px, W, H, 40, 52, 6, 4, rgb("e4e6e0")); _rect1(px, W, H, 42, 53, 2, 2, INK)
+        # Dangling iron anchor chain & kelp
+        for i in range(16):
+            _p1(px, W, H, 32 + (i % 2), 50 + i * 3, rgb("8f9ca6")); _p1(px, W, H, 33 + (i % 2), 51 + i * 3, rgb("40424c"))
+        for kx in (48, 76, 108): _kelp_drape(px, W, H, kx, 56 + (kx - 48) // 3, r.randint(14, 24), kx)
+        return _fleet_shadow(outline(im), W // 2 + 8, H - 11, W // 2 - 18, 9)
+
+    if kind == "stern":
+        # Sunken Stern Castle Half-Hull (断艉) towering out of the seabed with stern gallery & snapped rudder
+        W, H = 160, 132
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+        # Snapped mizzen stub leaning left with shredded batten sail
+        _line1(px, W, H, 62, 68, 46, 12, rgb("6e5039"), 4); _line1(px, W, H, 61, 68, 45, 12, rgb("9a7352"), 1)
+        _junk_sail(px, W, H, 49, 18, 56, 20, 14, seed + 5, tilt=0.22)
+        # Towering stern castle perched on right half
+        _stern_castle(px, W, H, 76, 18, 52, 42, lit=False)
+        # Lower hull & jagged splintered forward fracture on the left
+        for x in range(24, W - 20):
+            t = (x - 24) / max(1.0, W - 44)
+            yt = int(72 - t * 22)
+            yb = int(H - 12 - max(0, (x - (W - 36)) * 1.4))
+            for y in range(yt, yb):
+                if x < 42 and (y + x) % 8 < 3: continue  # jagged snapped ribs on left
+                _p1(px, W, H, x, y, _hull_shade(x, y, yt, yb, seed, crimson=True))
+        # Shattered rudder post & gilded stern scroll
+        _rect1(px, W, H, W - 24, 62, 7, 46, rgb("523c2c")); _rect1(px, W, H, W - 22, 66, 3, 38, rgb("6e5039"))
+        for kx in (44, 84, 118): _kelp_drape(px, W, H, kx, 58, r.randint(16, 28), kx)
+        return _fleet_shadow(outline(im), W // 2 + 4, H - 11, W // 2 - 16, 9)
+
+    if kind == "distant":
+        # Half-Buried Deep-Silt Silhouette Hulk (半沉残船) for dense fleet formation depth
+        W, H = 128, 84
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+        # Tilted snapped mast + small tattered rag
+        _line1(px, W, H, 56, 44, 44, 6, rgb("40424c"), 3); _line1(px, W, H, 32, 16, 66, 24, rgb("5b5e68"), 2)
+        _junk_sail(px, W, H, 49, 16, 44, 14, 14, seed + 7, tilt=0.18)
+        for x in range(14, W - 14):
+            u = (x - W / 2) / (W * 0.42)
+            yt = int(42 + 8 * math.sin(math.pi * (x - 14) / (W - 28)) - (12 if x > W - 36 else 6 if x < 28 else 0))
+            yb = int(H - 11 - max(0, 22 - x) * 0.8 - max(0, x - (W - 24)) * 0.9)
+            for y in range(yt, yb):
+                _p1(px, W, H, x, y, _hull_shade(x, y, yt, yb, seed, crimson=False, dark_silt=True))
+        for kx in (30, 62, 92): _kelp_drape(px, W, H, kx, 44, r.randint(10, 18), kx)
+        return _fleet_shadow(outline(im), W // 2, H - 10, W // 2 - 12, 7, alpha=70)
+
+    # Full-size imperial warships: kind == "a" (Grand War Junk, 224x148), "b" (Heeled Patrol Junk, 204x140), "c" (Scout/Tax Cutter, 168x118)
+    cfg = dict(a=(224, 148, True, True, False), b=(204, 140, True, True, True), c=(168, 118, False, False, False))
+    W, H, has_castle, two_masts, flip = cfg[kind]
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    # --- Masts, rigging & bamboo-batten junk sails (drawn behind hull sheer)
+    mx = int(W * 0.44); my_top = 8 if kind == "a" else 14
+    tilt = -0.14 if kind == "b" else -0.08
+    # Mainmast + yardarm + rigging shrouds + tattered bamboo-batten sail
+    _line1(px, W, H, mx, H - 46, mx + tilt * (H - 46 - my_top), my_top, rgb("6e5039"), 5)
+    _line1(px, W, H, mx - 1, H - 46, mx - 1 + tilt * (H - 46 - my_top), my_top, rgb("9a7352"), 2)
+    _line1(px, W, H, mx - 24, my_top + 16, mx + 32, my_top + 22, rgb("6e5039"), 3)
+    _junk_sail(px, W, H, mx + 2, my_top + 18, H - 56, 26 if kind == "a" else 22, 30 if kind == "a" else 24, seed + 3, tilt=-tilt)
+    # Rigging shrouds
+    _line1(px, W, H, mx + tilt * (H - 60), my_top + 8, mx - 34, H - 54, rgb("40424c"), 1)
+    _line1(px, W, H, mx + tilt * (H - 60), my_top + 8, mx + 40, H - 56, rgb("40424c"), 1)
+    # Optional second (fore) mast stub + tattered crimson war pennant
+    if two_masts:
+        fx = int(W * 0.22); fy_top = 24
+        _line1(px, W, H, fx, H - 48, fx - 8, fy_top, rgb("6e5039"), 4)
+        _line1(px, W, H, fx - 9, fy_top, fx - 8, fy_top + 10, rgb("9a7352"), 1)
+        for j in range(18):
+            _line1(px, W, H, fx - 8 + j, fy_top + 2 + j // 5, fx - 8 + j, fy_top + 10 - j // 3 + int(2 * math.sin(j * 0.6)), rgb("c8483a") if j < 12 else rgb("d8a84a"))
+        _junk_sail(px, W, H, fx - 4, fy_top + 14, H - 62, 14, 16, seed + 17, tilt=0.14)
+    # --- High Stern Castle (尾楼) on right side for cruisers, or curved wicker/timber awning for cutter
+    if has_castle:
+        cw = 52 if kind == "a" else 46; ch = 42 if kind == "a" else 38
+        _stern_castle(px, W, H, W - cw - 16, H - 62 - ch + 2, cw, ch, lit=False)
+    else:
+        # Curved timber stern cabin awning on scout/tax cutter
+        ax0, ay0, aw, ah = W - 56, H - 72, 38, 22
+        for x in range(ax0, ax0 + aw):
+            arch = int(5 * math.sin(math.pi * (x - ax0) / aw))
+            for y in range(ay0 - arch, ay0 + ah):
+                c = INK if y == ay0 - arch or x in (ax0, ax0 + aw - 1) else rgb("8e2f2a") if y < ay0 - arch + 6 else rgb("523c2c")
+                _p1(px, W, H, x, y, c)
+        _rect1(px, W, H, ax0 + 8, ay0 + 6, 8, 8, rgb("2d3149")); _rect1(px, W, H, ax0 + 22, ay0 + 6, 8, 8, rgb("2d3149"))
+
+    # --- Sweeping Curved Chinese War-Junk Hull
+    top_y = lambda x: int((H - 64) + 12 * math.sin(math.pi * (x - 10) / (W - 20)) - (16 if x > W - 52 else 11 if x < 30 else 0) + (6 * (x / W - 0.5) if kind == "b" else 0))
+    bot_y = lambda x: int(H - 12 - max(0, 26 - x) * 1.15 - max(0, x - (W - 26)) * 1.25)
+    # Jagged storm breach(es) exposing curved oak ribs
+    breaches = [(int(W * 0.42), H - 36, 17, 13)] if kind == "a" else ([(int(W * 0.34), H - 35, 14, 12), (int(W * 0.62), H - 34, 12, 11)] if kind == "b" else [(int(W * 0.48), H - 31, 11, 9)])
+    for x in range(10, W - 10):
+        yt, yb = top_y(x), bot_y(x)
+        for y in range(yt, yb):
+            in_hole = any(((x - bx) / brx) ** 2 + ((y - by) / bry) ** 2 < 1.0 + 0.16 * math.sin(x * 0.4 + seed) for bx, by, brx, bry in breaches)
+            if in_hole:
+                rib = x % 9
+                if rib in (0, 1, 2): _p1(px, W, H, x, y, rgb("9a7352") if rib == 0 else rgb("6e5039") if rib == 1 else rgb("3a3440"))
+                elif rib == 3: _p1(px, W, H, x, y, INK)
+                else: _p1(px, W, H, x, y, rgb("24283c") if (x + y) % 3 else INK)
+                continue
+            _p1(px, W, H, x, y, _hull_shade(x, y, yt, yb, seed, crimson=True))
+    # Iron-rimmed gunports & red round war-shields along waist (for patrol junk)
+    for gx in range(int(W * 0.28), int(W * 0.72), 22):
+        gy = top_y(gx) + 14
+        if not any(abs(gx - bx) < brx + 3 for bx, _, brx, _ in breaches):
+            _rect1(px, W, H, gx, gy, 7, 6, INK); _rect1(px, W, H, gx + 1, gy + 1, 5, 4, rgb("2d3149")); _rect1(px, W, H, gx, gy - 1, 7, 1, rgb("d8a84a"))
+        if kind == "b":
+            sy = top_y(gx) - 2
+            _rect1(px, W, H, gx, sy, 8, 7, rgb("c8483a")); _rect1(px, W, H, gx + 2, sy + 2, 4, 3, rgb("d8a84a"))
+    # Painted Chinese warship eye emblem (船眼) near the bow & gilded prow horn
+    ex, ey = 24, top_y(24) + 12
+    _rect1(px, W, H, ex, ey, 7, 5, rgb("e4e6e0")); _rect1(px, W, H, ex + 2, ey + 1, 3, 3, INK); _p1(px, W, H, ex + 2, ey + 1, rgb("f0cf7c"))
+    _rect1(px, W, H, 10, top_y(12) - 4, 5, 6, rgb("d8a84a"))
+    # Draped kelp garlands & waterlogged moss along upper rails
+    for kx in range(22, W - 22, 24):
+        _kelp_drape(px, W, H, kx, top_y(kx) + 1, r.randint(10, 22), kx + seed)
+    im = _fleet_shadow(outline(im), W // 2, H - 11, W // 2 - 14, 9)
+    return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+
+def flagship_prow():
+    """Colossal curved Chinese Treasure-Ship bow (152x480) attaching flush to west edge of flagship main deck."""
+    W, H = 152, 480
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    cy = H // 2  # 240: centerline of the 14-tile-tall deck
+    # Tapered forecastle deck + curved thick outer hull bulwarks joining x=W-1 seamlessly
+    for y in range(16, H - 24):
+        rel = (y - cy) / (H * 0.45)  # -1 at north rail, +1 at south rail
+        if abs(rel) > 1.0: continue
+        # Parabolic ship-bow taper pointing west
+        x_tip = int(42 + 104 * (rel * rel) ** 0.9)
+        for x in range(x_tip, W):
+            dist_edge = x - x_tip
+            if dist_edge < 3:
+                _p1(px, W, H, x, y, INK)
+            elif dist_edge < 13:
+                # Heavy curved crimson-and-gold lacquered bulwark wall
+                if dist_edge in (3, 4): c = rgb("d8a84a")
+                elif dist_edge < 9: c = rgb("c8483a") if (y // 8) % 2 else rgb("8e2f2a")
+                else: c = rgb("523c2c") if dist_edge < 12 else INK
+                _p1(px, W, H, x, y, c)
+            else:
+                # Forecastle deck planking matching terrain.png PLANK tiles exactly
+                row = y % 8; plank = y // 8; long = (x + plank * 14) % 46; g = speck(x // 6, y, 7)
+                c = rgb("40424c") if row == 7 or long == 0 else rgb("6b5f52") if row == 0 or g < .09 else rgb("9a7352") if g > .96 else rgb("6e5039")
+                _p1(px, W, H, x, y, c)
+    # Tall south hull sheer wall along the lower curved bow edge (giving 3D vertical ship freeboard)
+    for x in range(42, W):
+        t = (x - 42) / max(1.0, W - 42)
+        y_rail = int(cy + (H * 0.44) * math.sqrt(min(1.0, t)))
+        for dy in range(0, 32):
+            yy = y_rail + dy
+            if yy >= H - 2: break
+            _p1(px, W, H, x, yy, _hull_shade(x, yy, y_rail, y_rail + 32, 31, crimson=True))
+    # Massive iron-banded bowsprit jutting far west + carved gilded Sea-Dragon figurehead
+    _line1(px, W, H, 78, cy - 6, 4, cy - 26, rgb("6e5039"), 10)
+    _line1(px, W, H, 78, cy - 8, 5, cy - 28, rgb("9a7352"), 4)
+    for bx in (20, 36, 52, 68):
+        by = int(cy - 22 + (bx - 20) * 0.28)
+        _rect1(px, W, H, bx, by, 3, 12, rgb("40424c"))
+    # Carved gilded dragon head & sweeping mane under the bowsprit
+    for y in range(cy - 18, cy + 20):
+        for x in range(14, 54):
+            dx, dy = (x - 36) / 18.0, (y - (cy + 1)) / 15.0
+            if dx * dx + dy * dy <= 1.0:
+                c = rgb("fff0b8") if dy < -0.5 else rgb("f0cf7c") if dy < 0.0 else rgb("d8a84a") if dy < 0.55 else rgb("a8772f")
+                _p1(px, W, H, x, y, c)
+    # Dragon snout, horns, glowing teal eye & flared crimson jaw
+    _rect1(px, W, H, 6, cy - 4, 14, 8, rgb("f0cf7c")); _rect1(px, W, H, 8, cy + 4, 12, 4, rgb("c8483a"))
+    _rect1(px, W, H, 18, cy - 7, 4, 4, R["glow"][0]); _rect1(px, W, H, 19, cy - 6, 2, 2, INK)
+    _line1(px, W, H, 32, cy - 16, 46, cy - 30, rgb("f0cf7c"), 3); _line1(px, W, H, 36, cy - 12, 52, cy - 22, rgb("d8a84a"), 2)
+    # Tattered crimson-and-gold imperial naval pennant hanging from bowsprit tip
+    for i in range(28):
+        sway = int(3 * math.sin(i * 0.35))
+        _line1(px, W, H, 12 + i, cy - 18 + i // 4, 12 + i, cy + 8 - i // 3 + sway, rgb("c8483a") if i < 20 else rgb("d8a84a"))
+    # Heavy hanging iron anchor chains & kelp drapes on bow hull
+    for i in range(22):
+        _p1(px, W, H, 54 + (i % 2), cy + 24 + i * 4, rgb("8f9ca6")); _p1(px, W, H, 55 + (i % 2), cy + 25 + i * 4, rgb("40424c"))
+    for ky in (86, 152, 340, 410): _kelp_drape(px, W, H, 76 + abs(ky - cy) // 3, ky, 18, ky)
+    out = outline(im)
+    # Keep right joining edge seamless against the flagship's main deck planks
+    opx = out.load()
+    for y in range(20, H - 24):
+        if opx[W - 1, y][:3] == INK and opx[W - 2, y][3] > 0: opx[W - 1, y] = opx[W - 2, y]
+    return out
+
+def flagship_stern_tower(south=False, lit=True):
+    """Ornate imperial Chinese stern quarter-tower (104x172) flanking the flagship's east stern gangway."""
+    W, H = 104, 172
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    # Lower curved hull wall matching HULL freeboard
+    for x in range(8, W - 12):
+        yt = 78; yb = H - 14 - max(0, (x - (W - 24)) * 1.4)
+        for y in range(yt, int(yb)):
+            _p1(px, W, H, x, y, _hull_shade(x, y, yt, yb, 77 if south else 71, crimson=True))
+    # Two-tiered Chinese naval stern gallery (upper lookout pavilion + lower windowed gallery)
+    _stern_castle(px, W, H, 12, 34, 72, 48, lit=lit)
+    _stern_castle(px, W, H, 22, 8, 52, 32, lit=lit)
+    # Hanging bronze stern lantern on the outer east eave
+    q = R["glow"] if lit else R["iron"]
+    _line1(px, W, H, 88, 44, 88, 54, rgb("d8a84a"), 2)
+    _rect1(px, W, H, 84, 54, 9, 12, q[1]); _rect1(px, W, H, 86, 56, 3, 7, q[0])
+    _rect1(px, W, H, 83, 52, 11, 2, rgb("a8772f")); _rect1(px, W, H, 83, 66, 11, 2, rgb("a8772f"))
+    # Gilded imperial transom plaque & draped sea-kelp
+    _rect1(px, W, H, 32, 92, 32, 12, rgb("8e2f2a")); _rect1(px, W, H, 33, 93, 30, 10, rgb("d8a84a")); _rect1(px, W, H, 35, 95, 26, 6, rgb("5f2126"))
+    for kx in (20, 52, 78): _kelp_drape(px, W, H, kx, 82, 22, kx + (9 if south else 1))
+    return _fleet_shadow(outline(im), W // 2, H - 12, W // 2 - 10, 8)
+
+def mast(lit, mizzen=False):
+    """Monumental Treasure-Ship mainmast (168x260) or companion mizzen mast (120x192) with bamboo-batten sails & ghost lantern."""
+    W, H = (120, 192) if mizzen else (168, 260)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    cx = W // 2
+    # Diagonal hemp rigging shrouds & stays
+    top_y = 34 if mizzen else 40
+    _line1(px, W, H, cx, top_y, 12, H - 24, rgb("40424c"), 1); _line1(px, W, H, cx, top_y, W - 12, H - 24, rgb("40424c"), 1)
+    _line1(px, W, H, cx, top_y + 38, 20, H - 20, rgb("5b5e68"), 1); _line1(px, W, H, cx, top_y + 38, W - 20, H - 20, rgb("5b5e68"), 1)
+    # Billowing tattered bamboo-batten junk sails (two tiers on mainmast, one grand lugsail on mizzen)
+    if mizzen:
+        _junk_sail(px, W, H, cx, 58, 134, 42, 46, 29, ghostly=lit)
+    else:
+        _junk_sail(px, W, H, cx, 64, 140, 62, 66, 11, ghostly=lit)
+        _junk_sail(px, W, H, cx, 148, 212, 52, 54, 19, ghostly=lit)
+    # Heavy iron-hooped central timber mast & octagonal mast-step base
+    mw = 9 if mizzen else 13
+    for y in range(top_y - 6, H - 12):
+        hoop = (y % 26) in (0, 1, 2)
+        for dx in range(-mw // 2, mw // 2 + 1):
+            if hoop:
+                c = rgb("8f9ca6") if dx < 0 else rgb("40424c")
+            else:
+                c = INK if abs(dx) == mw // 2 else rgb("9a7352") if dx < -mw // 6 else rgb("6e5039") if dx < mw // 4 else rgb("3a3440")
+            _p1(px, W, H, cx + dx, y, c)
+    # Octagonal timber & bronze mast-step collar at deck base
+    _rect1(px, W, H, cx - mw - 4, H - 20, mw * 2 + 8, 10, rgb("523c2c"))
+    _rect1(px, W, H, cx - mw - 2, H - 21, mw * 2 + 4, 3, rgb("9a7352"))
+    # Crow's nest lookout basket near top of mast
+    ny = 48 if mizzen else 54; nw = 24 if mizzen else 32
+    _rect1(px, W, H, cx - nw // 2, ny, nw, 10, rgb("6e5039"))
+    _rect1(px, W, H, cx - nw // 2 - 2, ny - 1, nw + 4, 3, rgb("d8a84a"))
+    for bx in range(cx - nw // 2 + 3, cx + nw // 2, 5): _line1(px, W, H, bx, ny + 2, bx, ny + 9, INK)
+    # Heavy horizontal bamboo yardarms
+    yards = [(58, 46)] if mizzen else [(64, 68), (148, 56)]
+    for yy, arm in yards:
+        _rect1(px, W, H, cx - arm, yy - 2, arm * 2, 5, rgb("6e5039"))
+        _rect1(px, W, H, cx - arm, yy - 2, arm * 2, 2, rgb("9a7352"))
+        _rect1(px, W, H, cx - arm, yy + 3, arm * 2, 1, INK)
+    # Fluttering crimson-and-gold imperial swallowtail war pennant below masthead lantern
+    py0 = 36 if mizzen else 40
+    for i in range(34 if not mizzen else 26):
+        w_ = max(2, 10 - i // 4); sy = int(2.5 * math.sin(i * 0.32))
+        if i > (26 if not mizzen else 19) and abs(sy) < 1: continue  # swallowtail notch
+        _line1(px, W, H, cx + mw // 2 + i, py0 + sy, cx + mw // 2 + i, py0 + w_ + sy, rgb("c8483a") if i % 6 else rgb("d8a84a"))
+    # Ornate bronze pagoda masthead ghost lantern
+    ly = 14 if mizzen else 16; lw = 16 if mizzen else 20; lh = 18 if mizzen else 22
+    q = R["glow"] if lit else R["iron"]
+    _rect1(px, W, H, cx - lw // 2 - 3, ly, lw + 6, 4, rgb("a8772f")); _rect1(px, W, H, cx - lw // 2 - 1, ly - 3, lw + 2, 3, rgb("d8a84a"))
+    _rect1(px, W, H, cx - 2, ly - 6, 4, 3, rgb("f0cf7c"))
+    _rect1(px, W, H, cx - lw // 2, ly + 4, lw, lh, q[1])
+    _rect1(px, W, H, cx - lw // 2 + 3, ly + 6, lw // 2 - 2, lh - 5, q[0])
+    _rect1(px, W, H, cx - lw // 2 - 2, ly + 4 + lh, lw + 4, 3, rgb("a8772f"))
+    for rx in (cx - lw // 2, cx, cx + lw // 2 - 1): _line1(px, W, H, rx, ly + 4, rx, ly + 4 + lh, rgb("523c2c"))
+    out = outline(im)
+    # Composite soft spectral lantern halo behind the outlined masthead (zero dark ring artifact!)
+    if lit:
+        halo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); hpx = halo.load()
+        gy = 24 if mizzen else 28; rad = 24 if mizzen else 32
+        for y in range(max(0, gy - rad), min(H, gy + rad)):
+            for x in range(max(0, cx - rad), min(W, cx + rad)):
+                d = math.hypot(x - cx, y - gy) / rad
+                if d < 1.0: hpx[x, y] = (127, 227, 204, int(82 * (1.0 - d) ** 1.8))
+        halo.alpha_composite(out); out = halo
+    return _fleet_shadow(out, cx, H - 10, mw + 10, 5)
+
 def lantern(lit):
-    p = Pen(14, 30); q = R["glow"] if lit else R["iron"]; p.line((3, 28), (3, 3), R["wood"][1], 2); p.line((3, 3), (9, 3), R["wood"][1])
-    p.rect(6, 5, 6, 1, R["gold"][2]); p.rect(6, 6, 6, 7, q[1]); p.rect(7, 7, 2, 4, q[0]); p.rect(6, 13, 6, 1, R["gold"][2]); p.blob(4, 28, 3, 1.2, R["grey"])
-    return p.done()
+    """Ornate Ming naval bronze-and-timber hanging ghost lantern (32x64)."""
+    W, H = 32, 64
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    # Weathered timber post, stone socket base & curved iron crane arm
+    _rect1(px, W, H, 6, 9, 5, 49, rgb("6e5039")); _rect1(px, W, H, 7, 9, 2, 48, rgb("9a7352"))
+    _rect1(px, W, H, 3, 55, 11, 5, rgb("5b5e68")); _rect1(px, W, H, 4, 54, 9, 2, rgb("8f9ca6"))
+    _rect1(px, W, H, 6, 7, 17, 3, rgb("523c2c")); _rect1(px, W, H, 7, 6, 15, 1, rgb("9a7352"))
+    _line1(px, W, H, 10, 16, 16, 10, rgb("40424c"), 2)
+    # Pagoda bronze hood & glowing spectral glass housing
+    q = R["glow"] if lit else R["iron"]
+    _rect1(px, W, H, 19, 10, 2, 3, rgb("a8772f"))
+    _rect1(px, W, H, 13, 13, 14, 3, rgb("a8772f")); _rect1(px, W, H, 15, 11, 10, 2, rgb("d8a84a"))
+    _rect1(px, W, H, 15, 16, 10, 14, q[1]); _rect1(px, W, H, 17, 18, 4, 9, q[0])
+    _rect1(px, W, H, 14, 30, 12, 3, rgb("a8772f")); _rect1(px, W, H, 19, 33, 2, 3, rgb("d8a84a"))
+    out = outline(im)
+    if lit:
+        halo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); hpx = halo.load()
+        for y in range(2, 40):
+            for x in range(4, 32):
+                d = math.hypot(x - 20, y - 22) / 13.5
+                if d < 1.0: hpx[x, y] = (127, 227, 204, int(76 * (1.0 - d) ** 1.7))
+        halo.alpha_composite(out); out = halo
+    return _fleet_shadow(out, 9, 59, 7, 3)
+
 def anchor():
-    p = Pen(26, 32); c = R["iron"]; p.line((13, 6), (13, 27), c[1], 2); p.line((13, 6), (13, 27), c[0]); p.line((7, 10), (19, 10), c[0], 1); p.blob(13, 4, 2.6, 2.6, c); p.dot(13, 4, INK)
-    for a in range(20, 161, 2): t = math.radians(a); p.dot(13 + math.cos(t) * 10, 18 + math.sin(t) * 10, c[1]); p.dot(13 + math.cos(t) * 9, 18 + math.sin(t) * 9, c[2])
-    p.line((3, 21), (1, 17), c[0]); p.line((23, 21), (25, 17), c[0]); return p.done()
+    """Heavy wrought-iron fluke anchor (56x68) with timber cross-stock, coiled rope & barnacles."""
+    W, H = 56, 68
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    cx = W // 2
+    # Iron ring at top
+    for a in range(0, 360, 8):
+        t = math.radians(a); _rect1(px, W, H, cx + math.cos(t) * 5 - 1, 9 + math.sin(t) * 5 - 1, 3, 3, rgb("8f9ca6") if math.sin(t) < 0 else rgb("40424c"))
+    # Timber cross-stock banded in iron
+    _rect1(px, W, H, 10, 17, 36, 6, rgb("6e5039")); _rect1(px, W, H, 10, 17, 36, 2, rgb("9a7352"))
+    for bx in (14, 24, 32, 41): _rect1(px, W, H, bx, 17, 2, 6, rgb("40424c"))
+    # Central iron shank
+    _rect1(px, W, H, cx - 3, 14, 6, 42, rgb("5b5e68")); _rect1(px, W, H, cx - 2, 14, 2, 41, rgb("8f9ca6"))
+    # Curved heavy iron arms & broad triangular flukes
+    for a in range(18, 163, 2):
+        t = math.radians(a)
+        ax, ay = cx + math.cos(t) * 20, 38 + math.sin(t) * 19
+        _rect1(px, W, H, ax - 2, ay - 2, 5, 5, rgb("5b5e68") if a < 90 else rgb("40424c"))
+        _p1(px, W, H, ax - 1, ay - 2, rgb("8f9ca6"))
+    # Broad arrow flukes
+    for i in range(9):
+        _line1(px, W, H, 8 + i, 44 - i, 4 + i, 48 - i // 2, rgb("8f9ca6") if i < 4 else rgb("40424c"), 2)
+        _line1(px, W, H, 48 - i, 44 - i, 52 - i, 48 - i // 2, rgb("8f9ca6") if i < 4 else rgb("40424c"), 2)
+    # Coiled hemp rope around shank & barnacle flecks
+    for ry in (28, 34, 40): _line1(px, W, H, cx - 4, ry, cx + 4, ry + 3, rgb("d2c4a8"), 2)
+    for bx, by in ((18, 52), (38, 50), (26, 46)): _rect1(px, W, H, bx, by, 3, 2, rgb("bcc5c8"))
+    return _fleet_shadow(outline(im), cx, H - 8, 20, 5)
+
 def crate(pearls):
-    p = Pen(20, 18); c = R["wood"]; p.rect(2, 6, 16, 10, c[1]); p.rect(2, 6, 16, 1, c[0]); p.rect(2, 11, 16, 1, c[2]); p.rect(9, 6, 1, 10, c[2])
+    """Iron-bound nautical cargo crate (40x36) with weathered oak planking and glistening pearls."""
+    W, H = 40, 36
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    _rect1(px, W, H, 5, 12, 30, 19, rgb("6e5039"))
+    for y in (12, 18, 24, 30): _rect1(px, W, H, 5, y, 30, 1, INK)
+    for y in (13, 19, 25): _rect1(px, W, H, 6, y, 28, 2, rgb("9a7352"))
+    # Corner timber braces & iron corner straps
+    _rect1(px, W, H, 5, 12, 4, 19, rgb("523c2c")); _rect1(px, W, H, 31, 12, 4, 19, rgb("3a3440"))
+    _rect1(px, W, H, 18, 12, 3, 19, rgb("523c2c"))
+    for cx_ in (6, 32):
+        for cy_ in (14, 27): _rect1(px, W, H, cx_, cy_, 2, 2, rgb("8f9ca6"))
     if pearls:
-        for x, y in ((4, 5), (7, 4), (10, 5), (13, 4), (15, 5), (9, 3)): p.blob(x, y, 1.4, 1.4, R["white"]); p.dot(x, y - 1, (255, 255, 255))
-    return p.done()
+        for px_, py_ in ((10, 11), (15, 9), (20, 10), (25, 9), (29, 11), (18, 7), (23, 7)):
+            _rect1(px, W, H, px_ - 2, py_ - 2, 5, 5, rgb("bcc5c8"))
+            _rect1(px, W, H, px_ - 1, py_ - 1, 3, 3, rgb("e4e6e0"))
+            _p1(px, W, H, px_ - 1, py_ - 1, (255, 255, 255))
+    return _fleet_shadow(outline(im), W // 2, H - 5, 16, 4)
+
 def pearl_lamp():
     p = Pen(12, 22); p.line((6, 20), (6, 9), R["wood"][1], 1); p.blob(6, 20, 3, 1.2, R["grey"]); p.blob(6, 6, 4, 4, R["white"]); p.dot(5, 4, (255, 255, 255)); p.line((3, 10), (9, 10), R["gold"][1]); return p.done()
 def chair():
@@ -518,7 +1013,21 @@ def stairs():
         y = 34 - i * 6; w = 44 - i * 3; p.rect(24 - w // 2, y - 5, w, 6, R["cream"][1]); p.rect(24 - w // 2, y - 5, w, 2, R["cream"][0]); p.rect(24 - w // 2, y, w, 1, R["cream"][2])
     p.rect(16, 0, 16, 5, INK); return p.done()
 def rail():
-    p = Pen(16, 14); c = R["wood"]; p.rect(0, 3, 16, 2, c[0]); p.rect(0, 5, 16, 1, c[2]); p.rect(2, 4, 3, 9, c[1]); p.rect(10, 4, 3, 9, c[1]); return p.done(False)
+    """Ornate imperial flagship bulwark railing (32x32, seamlessly tileable horizontally)."""
+    W, H = 32, 32
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    # Continuous crimson-lacquered upper rail & gilded trim
+    _rect1(px, W, H, 0, 5, W, 1, INK)
+    _rect1(px, W, H, 0, 6, W, 3, rgb("c8483a")); _rect1(px, W, H, 0, 6, W, 1, rgb("e07b5f"))
+    _rect1(px, W, H, 0, 9, W, 2, rgb("8e2f2a")); _rect1(px, W, H, 0, 11, W, 1, INK)
+    # Lower horizontal timber stringer
+    _rect1(px, W, H, 0, 21, W, 4, rgb("6e5039")); _rect1(px, W, H, 0, 21, W, 1, rgb("9a7352")); _rect1(px, W, H, 0, 25, W, 1, INK)
+    # Heavy carved balusters with brass bosses
+    for bx in (4, 14, 24):
+        _rect1(px, W, H, bx, 11, 5, 18, rgb("6e5039")); _rect1(px, W, H, bx + 1, 11, 2, 17, rgb("9a7352"))
+        _rect1(px, W, H, bx, 11, 1, 18, INK); _rect1(px, W, H, bx + 4, 11, 1, 18, INK); _rect1(px, W, H, bx, 28, 5, 1, INK)
+        _rect1(px, W, H, bx + 1, 7, 3, 2, rgb("f0cf7c"))
+    return im
 def toll_gate():                                        # seen along its length: a striped bar between two posts
     p = Pen(16, 46)
     for y in range(8, 42): p.rect(6, y, 4, 1, R["red"][1] if y // 5 % 2 else (228, 230, 224))
@@ -535,9 +1044,22 @@ def vault_gate():                                       # seen from the front: t
     p.rect(25, 8, 2, 25, INK); p.blob(26, 20, 5, 5, R["gold"]); p.blob(26, 20, 2, 2, R["glow"])
     return p.done()
 def hatch():
-    p = Pen(34, 30); c = R["wood"]; p.rect(1, 1, 32, 28, c[1]); p.rect(1, 1, 32, 2, c[0]); p.rect(5, 6, 24, 23, INK)
-    for i in range(4): p.rect(7, 10 + i * 5, 20, 2, c[1]); p.rect(7, 10 + i * 5, 20, 1, c[0])
-    return p.done()
+    """Iron-bound flagship companionway hatch (72x64) descending into the dark hold."""
+    W, H = 72, 64
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = im.load()
+    # Heavy raised oak coaming frame with iron corner brackets
+    _rect1(px, W, H, 4, 4, W - 8, H - 8, rgb("6e5039"))
+    _rect1(px, W, H, 4, 4, W - 8, 5, rgb("9a7352")); _rect1(px, W, H, 4, H - 9, W - 8, 5, rgb("523c2c"))
+    for bx, by in ((5, 5), (W - 13, 5), (5, H - 13), (W - 13, H - 13)):
+        _rect1(px, W, H, bx, by, 8, 8, rgb("40424c")); _rect1(px, W, H, bx + 2, by + 2, 3, 3, rgb("8f9ca6"))
+    # Deep shadowed hold opening + heavy oak companionway ladder rungs
+    _rect1(px, W, H, 13, 13, W - 26, H - 20, rgb("1d1924"))
+    _rect1(px, W, H, 13, 13, W - 26, 4, rgb("2d3149"))
+    _rect1(px, W, H, 16, 17, 4, H - 25, rgb("523c2c")); _rect1(px, W, H, W - 20, 17, 4, H - 25, rgb("523c2c"))
+    for i in range(4):
+        ry = 21 + i * 10
+        _rect1(px, W, H, 18, ry, W - 36, 4, rgb("6e5039")); _rect1(px, W, H, 18, ry, W - 36, 2, rgb("9a7352"))
+    return outline(im)
 def shells(k):
     p = Pen(10, 8)
     if k == 0:
@@ -622,15 +1144,79 @@ def drain_culvert_w():
     p.line((18, 14), (22, 25), R["iron"][0], 1)
     p.rect(24, 36, 12, 4, R["blue"][2])
     return p.done()
-def weapon_pedestal(kind):
-    p = Pen(24, 34); p.rect(4, 22, 16, 10, R["jade"][1]); p.rect(4, 22, 16, 2, R["jade"][0]); p.rect(2, 30, 20, 3, R["gold"][1])
-    if kind == "halberd":
-        p.line((12, 4), (12, 23), R["iron"][0], 2); p.rect(13, 5, 5, 8, R["glow"][0]); p.line((9, 9), (12, 6), R["gold"][0])
-    elif kind == "staff":
-        p.line((12, 4), (12, 23), R["jade"][0], 2); p.rect(10, 4, 4, 3, R["gold"][0]); p.rect(10, 20, 4, 3, R["gold"][0]); p.dot(12, 12, R["glow"][0])
-    elif kind == "cudgel":
-        p.line((12, 5), (12, 23), R["iron"][1], 3); p.rect(10, 6, 4, 2, R["gold"][0]); p.rect(10, 14, 4, 2, R["gold"][0]); p.rect(10, 20, 4, 2, R["gold"][0])
-    return p.done()
+def weapon_pedestal(kind, pack=None, peaks=None):
+    """Ornate jade-and-gold Dragon Vault weapon rack displaying the actual legendary weapon sprite."""
+    p = Pen(26, 36)
+    # Stepped golden base & carved sea-jade plinth
+    p.rect(2, 31, 22, 4, R["gold"][1]); p.rect(2, 31, 22, 1, R["gold"][0]); p.rect(2, 34, 22, 1, R["gold"][2])
+    p.rect(4, 25, 18, 6, R["jade"][1]); p.rect(4, 25, 18, 2, R["jade"][0]); p.rect(4, 30, 18, 1, R["jade"][2])
+    # Gold corner clasps on the jade plinth
+    for cx in (4, 20): p.rect(cx, 25, 2, 6, R["gold"][1]); p.rect(cx, 25, 2, 1, R["gold"][0])
+    # Central ward inlay gem on plinth front (lit when holding a weapon, dim when empty)
+    gem = R["glow"][0] if kind != "empty" else R["iron"][2]
+    p.rect(11.5, 27, 3, 2.5, R["gold"][2]); p.rect(12, 27.5, 2, 1.5, gem)
+    # Twin carved bronze/iron rack posts (left lower, right higher to cradle a 45-degree displayed weapon)
+    # Horizontal decorative crossbar & center gold medallion
+    p.rect(7, 21, 12, 2, R["navy"][1]); p.rect(7, 21, 12, .5, R["jade"][0])
+    p.rect(11.5, 20.5, 3, 3, R["gold"][1]); p.rect(12, 21, 2, 2, R["gold"][0])
+    # Left post (x=6..8, y=16..25) & Right post (x=18..20, y=10..25)
+    p.rect(6, 16, 2, 9, R["iron"][2]); p.rect(6.5, 16, 1, 9, R["iron"][1])
+    p.rect(18, 10, 2, 15, R["iron"][2]); p.rect(18.5, 10, 1, 15, R["iron"][1])
+    # Gold base collars where posts meet plinth
+    p.rect(5.5, 24, 3, 1.5, R["gold"][1]); p.rect(17.5, 24, 3, 1.5, R["gold"][1])
+    # Back horns of the golden U-shaped weapon cradles
+    p.rect(5.5, 14.5, 3, 2, R["gold"][1]); p.rect(5.5, 14.5, 1, 1.5, R["gold"][0]); p.rect(7.5, 14.5, 1, 1.5, R["gold"][0])
+    p.rect(17.5, 8.5, 3, 2, R["gold"][1]); p.rect(17.5, 8.5, 1, 1.5, R["gold"][0]); p.rect(19.5, 8.5, 1, 1.5, R["gold"][0])
+    base = p.done()
+    if kind == "empty":
+        return base
+
+    # Soft translucent ward aura behind the displayed legendary weapon
+    glow_col = {"halberd": rgb("e07b5f"), "staff": rgb("90c6aa"), "cudgel": rgb("f0cf7c")}[kind]
+    aura = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    aq = aura.load()
+    cx, cy = 26, 24
+    for y in range(4, 46):
+        for x in range(4, 48):
+            d = math.hypot((x - cx) / 18.0, (y - cy) / 17.0)
+            if d < 1.0:
+                a = int((1.0 - d) ** 1.8 * 85)
+                aq[x, y] = glow_col + (a,)
+    base.alpha_composite(aura)
+
+    # Composite the actual crisp 32x32 item icon onto the twin golden cradles
+    icon_paths = {
+        "halberd": pack / "icons/weapons/guandao.png" if pack else None,
+        "staff": pack / "icons/weapons/jade_blade_sword.png" if pack else None,
+        "cudgel": peaks / "32x32/icons/artifacts/ruyi_sceptre.png" if peaks else None,
+    }
+    ip = icon_paths.get(kind)
+    if ip and ip.exists():
+        ic = Image.open(ip).convert("RGBA")
+        # Extend the Tide-Splitter Halberd's iron-and-gold polearm haft down-left past the cradle
+        if kind == "halberd":
+            haft = Image.new("RGBA", base.size, (0, 0, 0, 0))
+            hq = haft.load()
+            for t in range(11):
+                hx, hy = 15 - t, 31 + t
+                for dx, dy, c in ((0, -1, INK), (1, 0, INK), (-1, 0, INK), (0, 1, INK), (0, 0, R["gold"][1] if t in (0, 1, 9, 10) else R["iron"][1])):
+                    if 0 <= hx + dx < base.width and 0 <= hy + dy < base.height:
+                        if c != INK or hq[hx + dx, hy + dy][3] == 0:
+                            hq[hx + dx, hy + dy] = c + (255,)
+            base.alpha_composite(haft)
+        # Position icon cleanly spanning left cradle (14,31) to right cradle (38,19)
+        ox, oy = {"halberd": (11, 5), "staff": (10, 7), "cudgel": (10, 7)}[kind]
+        base.alpha_composite(ic, (ox, oy))
+        # Draw crisp front golden cradle clasps overlapping the shaft so the weapon sits IN the rack
+        clasp = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        cq = clasp.load()
+        for fx, fy in ((12, 31), (36, 19)):
+            for dy in range(3):
+                for dx in range(4):
+                    col = R["gold"][0] if dy == 0 else R["gold"][1] if dy == 1 else INK
+                    cq[fx + dx, fy + dy] = col + (255,)
+        base.alpha_composite(clasp)
+    return base
 def sky_chart():
     p = Pen(32, 40); p.rect(4, 6, 24, 28, R["gold"][1]); p.rect(6, 8, 20, 24, R["navy"][1])
     p.blob(16, 17, 6, 6, R["glow"]); p.blob(16, 17, 4, 4, R["navy"]); p.dot(16, 17, R["gold"][0])
@@ -715,7 +1301,7 @@ REEF = ramp("bcc5c8 8f9ca6 5b5e68 40424c", "8aaeb3 6f97a0 456b78 2d3149") | ramp
 PALACE_BLDG = (ramp("e07b5f c8483a 8e2f2a 5f2126", "90c6aa 5fa58c 3f7a68 2d3149")
                | ramp("9a7352 6e5039 837665 6b5f52", "8aaeb3 6f97a0 58818c 456b78")
                | ramp("e8dcc4 d2c4a8 b8aa8f", "e4e6e0 bcd0c8 8aaeb3"))
-def props(peaks, out):
+def props(peaks, out, pack=None):
     P = lambda n: Image.open(peaks / "32x32/props/peak" / f"{n}.png")
     def tint(name, col): im = P(name); return swap(im, {c: rgb(col.split()[min(3, i)]) for i, c in enumerate(rgb(h) for h in "9a7352 6e5039 6b5f52 40424c".split())} | ramp("9bb07a 80995f 68834e 557046 46603f", "9d9079 837665 6b5f52 6b5f52 40424c"))
     def tree(light, mid, dark):                         # the pack's dead tree is mostly ink: colour the branches, then draw a new ink line round them
@@ -728,15 +1314,12 @@ def props(peaks, out):
             "coral_red_a": coral(1, 24, 26, R["red"]), "coral_red_b": coral(7, 30, 30, R["red"]), "coral_white_a": coral(2, 24, 26, R["white"]), "coral_white_b": coral(9, 30, 30, R["white"]),
             "coral_gold": coral(3, 20, 20, R["gold"]), "coral_pink": coral(12, 20, 18, R["pink"]), "coral_fan_red": fan(R["red"]), "coral_fan_white": fan(R["white"]), "coral_fan_pink": fan(R["pink"], 18, 18),
             "kelp_tall": kelp(1, 20, 44, 3), "kelp_mid": kelp(2, 18, 30, 3), "kelp_short": kelp(3, 14, 14, 3), "coral_arch": arch(), "giant_clam": clam(),
-            "iron_pillar": pillar(False), "iron_pillar_turned": pillar(True), "wreck_a": wreck(1), "wreck_b": wreck(5, 92, 48, True), "wreck_c": wreck(8, 74, 44), "flagship_mast": mast(True), "flagship_mast_dark": mast(False),
-            "green_lantern": lantern(True), "green_lantern_dark": lantern(False), "anchor": anchor(), "pearl_crate": crate(True), "empty_crate": crate(False), "pearl_lamp": pearl_lamp(),
-            "stone_chair": chair(), "cave_mural": mural(), "tide_stairs": stairs(), "deck_rail": rail(), "hold_hatch": hatch(), "starfish": shells(0), "sea_shell": shells(1), "sea_snail": shells(2),
+            "iron_pillar": pillar(False), "iron_pillar_turned": pillar(True), **fleet_props(), "pearl_lamp": pearl_lamp(),
+            "stone_chair": chair(), "cave_mural": mural(), "tide_stairs": stairs(), "starfish": shells(0), "sea_shell": shells(1), "sea_snail": shells(2),
             "heart_pillar": heart_pillar(False), "heart_pillar_lit": heart_pillar(True), "abyssal_vent": abyssal_vent(), "jade_lantern": jade_lantern(),
             "ruin_arch": ruin_arch(), "vault_door": vault_door(), "vault_stairs_s": vault_stairs_s(), "sluice_tunnel_e": sluice_tunnel_e(), "drain_culvert_w": drain_culvert_w(), "sky_chart_stele": sky_chart(),
             "treasure_pile": treasure_pile(), "empty_socket": empty_socket(), "armor_stand": armor_stand(), "coral_planter": coral_planter(),
-            "dragon_throne": dragon_throne(), "throne_carpet": throne_carpet(), "bookshelf_jade": bookshelf_jade(), "war_table": war_table(),
-            "weapon_pedestal_halberd": weapon_pedestal("halberd"), "weapon_pedestal_staff": weapon_pedestal("staff"),
-            "weapon_pedestal_cudgel": weapon_pedestal("cudgel"), "weapon_pedestal_empty": weapon_pedestal("empty")}
+            "dragon_throne": dragon_throne(), "throne_carpet": throne_carpet(), "bookshelf_jade": bookshelf_jade(), "war_table": war_table()}
     for n in ("boulder_a", "boulder_b", "rock_spire_small", "rock_spire_medium", "rock_spire_tall", "beast_skull", "giant_sword", "cliff_altar", "cairn"):
         made["reef_" + n.replace("rock_", "")] = swap(P(n), REEF)
     for n in ("boulder_a", "boulder_b", "boulder_mossy", "rock_spire_small", "rock_spire_medium", "rock_spire_tall"): made["cave_" + n.replace("rock_", "")] = P(n).convert("RGBA")
@@ -917,3 +1500,30 @@ def terrain(path):
                     if (x // 2, y // 2) in damp: q = wet
                 out.putpixel((t * 32 + x, h * 2 + y), q + (255,))
     out.save(path)
+
+def fleet_props():
+    """All high-detail Sunken Imperial Armada props (7 wreck archetypes + flagship prow/stern/masts + naval gear)."""
+    return {
+        "wreck_a": wreck(1, "a"), "wreck_b": wreck(5, "b"), "wreck_c": wreck(8, "c"),
+        "wreck_prow": wreck(11, "prow"), "wreck_stern": wreck(14, "stern"),
+        "wreck_keel": wreck(17, "keel"), "wreck_distant": wreck(21, "distant"),
+        "flagship_prow": flagship_prow(),
+        "flagship_stern_n": flagship_stern_tower(False, True), "flagship_stern_n_dark": flagship_stern_tower(False, False),
+        "flagship_stern_s": flagship_stern_tower(True, True), "flagship_stern_s_dark": flagship_stern_tower(True, False),
+        "flagship_mast": mast(True, False), "flagship_mast_dark": mast(False, False),
+        "flagship_mizzen": mast(True, True), "flagship_mizzen_dark": mast(False, True),
+        "green_lantern": lantern(True), "green_lantern_dark": lantern(False),
+        "anchor": anchor(), "pearl_crate": crate(True), "empty_crate": crate(False),
+        "deck_rail": rail(), "hold_hatch": hatch(),
+    }
+
+if __name__ == "__main__":
+    import sys
+    out = Path(__file__).resolve().parent.parent / "assets/props"
+    out.mkdir(parents=True, exist_ok=True)
+    if "--fleet" in sys.argv:
+        fp = fleet_props()
+        for n, im in fp.items(): im.save(out / f"{n}.png")
+        print(f"sea_art: installed {len(fp)} sunken fleet props into {out}")
+    else:
+        print("usage: python tools/sea_art.py --fleet")

@@ -1,0 +1,105 @@
+[
+  {"id": "trial_summons", "kind": "key", "icon": "peaks_manuals_sealed_letter", "name": "item.trial_summons.name", "text": "item.trial_summons.text"},
+  {
+    "id": "celestial_pass",
+    "kind": "key",
+    "icon": "peaks_manuals_sect_token_star",
+    "name": "item.celestial_pass.name",
+    "text": "item.celestial_pass.text"
+  },
+  {"id": "archive_key", "kind": "key", "icon": "materials_bronze_key", "name": "item.archive_key.name", "text": "item.archive_key.text"},
+  {"id": "herding_orders", "kind": "key", "icon": "manuals_scroll_sealed", "name": "item.herding_orders.name", "text": "item.herding_orders.text"},
+  {"id": "rain_decree", "kind": "key", "icon": "manuals_imperial_edict", "name": "item.rain_decree.name", "text": "item.rain_decree.text"},
+  {"id": "millet_petition", "kind": "key", "icon": "manuals_letter", "name": "item.millet_petition.name", "text": "item.millet_petition.text"},
+  {"id": "star_chart", "kind": "key", "icon": "peaks_manuals_star_chart", "name": "item.star_chart.name", "text": "item.star_chart.text"},
+  {
+    "id": "celestial_title",
+    "kind": "key",
+    "icon": "peaks_manuals_command_tablet_gold",
+    "name": "item.celestial_title.name",
+    "text": "item.celestial_title.text"
+  },
+  {
+    "id": "storm_ward",
+    "kind": "charm",
+    "icon": "peaks_talismans_talisman_thunder",
+    "lightning_resist": 0.25,
+    "defense": 6,
+    "price": 320,
+    "name": "item.storm_ward.name",
+    "text": "item.storm_ward.text"
+  },
+  {
+    "id": "thunder_stone",
+    "kind": "ore",
+    "icon": "peaks_stones_thunder_stone",
+    "upgrade_ore": true,
+    "max": 9,
+    "name": "item.thunder_stone.name",
+    "text": "item.thunder_stone.text"
+  },
+  {
+    "id": "immortal_peach",
+    "kind": "consumable",
+    "icon": "peaks_pills_peach_of_immortality",
+    "heal": 200,
+    "max": 3,
+    "price": 90,
+    "name": "item.immortal_peach.name",
+    "text": "item.immortal_peach.text"
+  },
+  {
+    "id": "star_iron_staff",
+    "kind": "weapon",
+    "icon": "weapons_staff_iron",
+    "multiplier": 1.68,
+    "price": 640,
+    "name": "item.star_iron_staff.name",
+    "text": "item.star_iron_staff.text"
+  },
+  {
+    "id": "cloud_silk_robe",
+    "kind": "armor",
+    "icon": "armour_robe_white",
+    "defense": 50,
+    "stamina": 10,
+    "price": 560,
+    "name": "item.cloud_silk_robe.name",
+    "text": "item.cloud_silk_robe.text"
+  },
+  {
+    "id": "blessing_vigor",
+    "kind": "blessing",
+    "icon": "talismans_talisman_yellow",
+    "health": 30,
+    "faction": "heaven",
+    "price": 250,
+    "max": 1,
+    "name": "item.blessing_vigor.name",
+    "text": "item.blessing_vigor.text"
+  },
+  {
+    "id": "blessing_breath",
+    "kind": "blessing",
+    "icon": "talismans_talisman_blue",
+    "stamina": 30,
+    "stamina_regen": 0.1,
+    "faction": "heaven",
+    "price": 250,
+    "max": 1,
+    "name": "item.blessing_breath.name",
+    "text": "item.blessing_breath.text"
+  },
+  {
+    "id": "blessing_insight",
+    "kind": "blessing",
+    "icon": "talismans_talisman_white",
+    "spirit": 20,
+    "essence_bonus": 0.1,
+    "faction": "heaven",
+    "price": 250,
+    "max": 1,
+    "name": "item.blessing_insight.name",
+    "text": "item.blessing_insight.text"
+  }
+]

@@ -54,11 +54,25 @@ void View::onEvent(const Game& g, const Event& e) {
     else if (e.type == "phase_changed") { burst(e.pos + Vec2{0, -16}, 40, pal::water, 3.2f); shake(6); }
     else if (e.type == "projectile_gone") {
         auto& spr = g.content().attacks.at(e.id).projectileSprite;
-        burst(e.pos + Vec2{0, -8}, spr == "jade" ? 6 : 4, spr == "jade" ? pal::jade : spr == "water" ? pal::water : pal::paper2, .9f, spr == "jade" ? 2 : 1);
+        Color c = spr == "jade" ? pal::jade : spr == "water" ? pal::water : spr == "petal" ? pal::coral : spr == "bolt" ? pal::ochre : spr == "ember" ? pal::red : pal::paper2;
+        burst(e.pos + Vec2{0, -8}, spr == "jade" || spr == "petal" ? 6 : 4, c, .9f, spr == "jade" ? 2 : 1);
     }
     else if (e.type == "landed") { burst(e.pos, 10, pal::paper2, 1.4f); shake(2); }
     else if (e.type == "chest_opened") burst(e.pos + Vec2{0, -6}, 14, pal::gold, 1.4f);
     else if (e.type == "emerged") { burst(e.pos, 16, pal::paper2, 1.6f); burst(e.pos + Vec2{0, -6}, 6, pal::white, .8f, 1); }
+    else if (e.type == "wave") {   // a crest of water runs out along the lane
+        Vec2 d = g.player().facing;
+        for (float k = -e.value / 2; k <= e.value / 2; k += 6) burst(e.pos + d * k + Vec2{0, -6}, 3, k > 0 ? pal::water2 : pal::water, 1.4f, 2);
+    }
+    else if (e.type == "fizzled") burst(e.pos + Vec2{0, -8}, 10, pal::grey, 1.2f, 2);
+    else if (e.type == "doused") { burst(e.pos, 24, pal::water, 1.8f, 2); burst(e.pos, 10, pal::paper2, 1, 3); }
+    else if (e.type == "teleported") { burst(e.pos + Vec2{0, -10}, 14, pal::ochre, 2.2f, 1); burst(e.pos + Vec2{0, -10}, 6, pal::white, 1, 2); }
+    else if (e.type == "stunned") { burst(e.pos + Vec2{0, -14}, 16, pal::ochre, 2.4f, 1); shake(3); }
+    else if (e.type == "fell") burst(e.pos, 18, pal::white, 1.6f, 3);
+    else if (e.type == "cloud_dash") burst(e.pos, 12, pal::white, 1.2f, 3);
+    else if (e.type == "lava_flowed") { burst(e.pos, 20, pal::coral, 1.8f, 2); shake(2); }
+    else if (e.type == "burned") { burst(e.pos + Vec2{0, -8}, 18, pal::red, 2, 1); burst(e.pos + Vec2{0, -8}, 8, pal::ochre, 1.2f, 2); shake(4); }
+    else if (e.type == "sidestep") burst(e.pos, 8, pal::slate, 1.1f, 3);
     else if (e.type == "tide_turned") { burst(e.pos + Vec2{0, -10}, 50, pal::water, 4); shake(6); }
     else if (e.type == "enemy_swing") {
         auto& a = g.content().attacks.at(e.id);
@@ -143,13 +157,15 @@ void View::drawPlayer(const Game& g, Vec2 pos) {
         case Player::Attack: anim = p.attack->anim; frame = attackFrame(*p.attack, p.t, res_.sheet("stone_monkey", anim).frames); break;
         case Player::Dodge: anim = "qinggong"; frame = 3 + p.t * 8 / 24; break;
         case Player::Eat: if (p.moving) { anim = "walk"; frame = clock_ / 12 % 6; } break;
-        case Player::Hurt: anim = "hurt"; frame = p.t * 6 / Game::HURT_TICKS; break;
+        case Player::Hurt: anim = "hurt"; frame = std::min(p.t, Game::HURT_TICKS - 1) * 6 / Game::HURT_TICKS; break;
         case Player::Vault: anim = "qinggong"; frame = 3 + p.t * 8 / 34; lift = std::sin(std::min(1.f, p.t / 34.f) * PI_F) * 34; break;
         case Player::Dead: anim = "death"; frame = p.t / 8; break;
     }
     Vector2 s = screen(pos);
-    for (auto& h : ghosts_) drawCharacter("stone_monkey", "qinggong", h.frame, h.dir, screen(h.pos), Fade(pal::gold, .35f * (1 - h.t / 12.f)));
+    bool riding = p.state == Player::Dodge && p.cloudDash;
+    for (auto& h : ghosts_) drawCharacter("stone_monkey", "qinggong", h.frame, h.dir, screen(h.pos), Fade(riding ? pal::white : pal::gold, .35f * (1 - h.t / 12.f)));
     shadow(s, 6);
+    if (riding) { lift = 6; puff({s.x, s.y - 2}, 26, 9, 7, std::min(1.f, (Game::CLOUD_TICKS + 6 - p.t) / 6.f)); }   // the cloud under the monkey's feet
     if (p.state == Player::Vault) {   // the staff grows across the gap
         Vector2 a = screen(p.from + Vec2{0, -4}), b = screen(p.to + Vec2{0, -4});
         float k = std::min(1.f, p.t / 10.f);
@@ -159,6 +175,11 @@ void View::drawPlayer(const Game& g, Vec2 pos) {
     bool blink = p.mercy > 0 && p.state != Player::Dead && p.state != Player::Hurt && clock_ / 3 % 2;
     s.y -= lift;
     if (!blink) drawCharacter("stone_monkey", anim, frame, dir, s, playerFlash_ > 5 ? pal::coral : WHITE);
+    if (p.state == Player::Hurt && p.stun > 0 && p.t < p.stun) for (int i = 0; i < 4; i++) {   // stunned: sparks circle the head
+        float a = clock_ * .2f + i * PI_F / 2;
+        Vector2 q{snap(s.x + std::cos(a) * 9), snap(s.y - 30 + std::sin(a) * 3)};
+        DrawRectangleV({q.x - 1, q.y - 1}, {4, 4}, pal::ink); DrawRectangleV(q, {2, 2}, i % 2 ? pal::white : pal::ochre);
+    }
     if (p.state == Player::Eat) drawArt(res_.tex("icons/food_immortal_peach"), s.x - 8, s.y - 38 + (p.t < Game::EAT_WINDUP ? 0 : (p.t - Game::EAT_WINDUP) * 2));
     if (p.state == Player::Attack && p.t > p.attack->windup && p.t <= p.attack->windup + p.attack->strike()) {
         if (p.attack->shape == AttackDef::Circle) {   // the growing staff
@@ -197,7 +218,8 @@ void View::drawEnemy(const Game& g, const Enemy& e, Vec2 pos) {
         DrawTexturePro(t, {0, 0, (float)t.width, (float)t.height}, {snap(c.x - 6), snap(c.y - 6), 13, 13}, {0, 0}, 0, WHITE);
     };
     if (shielded && e.facing.y < -.3f) drawShield();
-    Color tint = e.flash > 4 ? pal::coral : e.def->id == "catfish_deceived" ? Color{255, 205, 205, 255} : WHITE;
+    Color tint = e.flash > 4 ? pal::coral : e.def->id == "catfish_deceived" ? Color{255, 205, 205, 255} : e.wet > 0 ? Color{175, 205, 255, 255} : WHITE;
+    if (e.wet > 0 && e.state != Enemy::Dead && (clock_ + e.handle.index * 5) % 18 == 0) sparks_.push_back({pos + Vec2{(float)GetRandomValue(-5, 5), -10}, {0, .5f}, 22, 22, 2, .03f, pal::water});
     drawCharacter(who, anim, frame, dir, s, Fade(tint, alpha));
     if (shielded && e.facing.y >= -.3f) drawShield();
 
@@ -211,7 +233,7 @@ void View::drawEnemy(const Game& g, const Enemy& e, Vec2 pos) {
         for (int i = 1; i * 5 < r; i++) DrawCircleV({o.x + (tip.x - o.x) * i * 5 / r, o.y + (tip.y - o.y) * i * 5 / r}, 1.4f, i % 2 ? pal::ink : pal::grey);
         DrawTexturePro(w, {0, 0, (float)w.width, (float)w.height}, {tip.x, tip.y, artW(w), artH(w)}, {artW(w) / 2, artH(w) / 2}, ang * 180 / PI_F + 90, WHITE);
     }
-    float top = e.def->boss() ? 44 : who == "tiger" ? 24 : 27;
+    float top = e.def->boss() ? 44 : (who == "iron_horse" || who == "sea_general" || who == "crab_collector" || who == "raider_chief") ? 36 : who == "tiger" ? 24 : 27;
     if (e.state == Enemy::Attack && e.t <= e.attack->windup) {   // the warning is a shape as well as a colour
         float k = std::min(1.f, e.t / 8.f);
         Vector2 c{s.x, s.y - top - 5};
@@ -246,6 +268,15 @@ void View::drawTiles(const Game& g) {
         }
     }
     if (m.sea) return;
+    // wisps drift across the cloud sea, so that nobody mistakes it for a floor
+    if (m.gaps) for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) {
+        if (g.cell(x, y) != Cell::Gap) continue;
+        int phase = (int)(clock_ * .6f + hash01(x, y) * 500) % 500;
+        if (phase > 150) continue;
+        float a = std::sin(phase / 150.f * PI_F) * .55f;
+        Vector2 p{snap(x * 16 - cam_.x + phase / 10.f - 4), snap(y * 16 - cam_.y + 3 + hash01(y, x) * 10)};
+        DrawRectangleV(p, {9, 1}, Fade(pal::white, a)); DrawRectangleV({p.x + 3, p.y - 1}, {4, 1}, Fade(pal::white, a * .7f));
+    }
     // small glints drift over deep water
     for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) {
         if (g.cell(x, y) != Cell::Water) continue;
@@ -282,6 +313,62 @@ void View::drawCurrents(const Game& g) {
     }
 }
 
+// A soft cloud: an ink rim, then white puffs with a shadowed underside. The seed keeps each cloud's lumps its own.
+void View::puff(Vector2 c, float w, float h, int seed, float alpha) {
+    int n = std::max(3, (int)(w / 9));
+    auto lump = [&](int k, float grow, Color col, float dy) {
+        float t = (float)k / (n - 1), r = h * (.55f + hash01(seed, k) * .4f) + grow;
+        float bob = std::sin(clock_ * .03f + k + seed) * .8f;
+        DrawEllipseV({snap(c.x - w / 2 + r * .8f + t * (w - r * 1.6f)), snap(c.y - h / 2 + dy + bob - hash01(k, seed) * h * .35f + h / 2)}, r * 1.15f, r * .75f, Fade(col, alpha));
+    };
+    for (int k = 0; k < n; k++) lump(k, 1.5f, pal::ink, 0);
+    for (int k = 0; k < n; k++) lump(k, 0, Color{196, 206, 222, 255}, 1);
+    for (int k = 0; k < n; k++) lump(k, -1.2f, pal::white, -.5f);
+}
+
+// The drifting clouds of the sky maps: drawn where the logic says they are, under everything that stands on them.
+void View::drawClouds(const Game& g) {
+    auto& m = g.map();
+    for (size_t i = 0; i < m.objects.size(); i++) {
+        if (m.objects[i].type != "cloud" || !g.objectActive(i)) continue;
+        Rect r = g.cloudRect(i);
+        if (!visible({r.x + r.w / 2, r.y + r.h / 2}, std::max(r.w, r.h) + 40)) continue;
+        Vector2 a = screen({r.x, r.y});
+        DrawEllipseV({snap(a.x + r.w / 2), snap(a.y + r.h + 6)}, r.w * .45f, r.h * .22f, Fade(pal::ink, .18f));   // its shadow on the sea below
+        puff({a.x + r.w / 2, a.y + r.h / 2}, r.w + 6, r.h * .55f + 4, (int)i);
+    }
+}
+
+// Lava across the Ash Road: a dark crust while it is cool, cracks that brighten as it is about to flow, then a moving river of fire.
+void View::drawLava(const Game& g) {
+    auto& m = g.map();
+    for (size_t i = 0; i < m.objects.size(); i++) {
+        auto& o = m.objects[i];
+        if (o.type != "lava" || !g.objectActive(i)) continue;
+        Rect r = o.rect;
+        if (!visible({r.x + r.w / 2, r.y + r.h / 2}, std::max(r.w, r.h) + 20)) continue;
+        Vector2 a = screen({r.x, r.y});
+        bool hot = g.lavaFlowing(i);
+        float warn = g.lavaWarning(i);
+        DrawRectangleRec({snap(a.x), snap(a.y), r.w, r.h}, hot ? Color{200, 72, 58, 255} : Color{58, 48, 52, 235});
+        int n = (int)(r.w * r.h / 90) + 3;
+        for (int k = 0; k < n; k++) {   // the same cracks every frame, from the object's index
+            uint32_t h = (uint32_t)(i * 2654435761u + k * 40503u);
+            float x = a.x + (h % 1000) / 1000.f * r.w, y = a.y + ((h / 1000) % 1000) / 1000.f * r.h, len = 3 + (h % 7);
+            if (hot) {
+                float drift = std::fmod(clock_ * .4f + k * 5.f, r.w > r.h ? r.w : r.h);
+                Vector2 c = r.w > r.h ? Vector2{a.x + std::fmod(x - a.x + drift, r.w), y} : Vector2{x, a.y + std::fmod(y - a.y + drift, r.h)};
+                DrawRectangleRec({snap(c.x), snap(c.y), len, 2}, k % 3 ? pal::ochre : pal::cream);
+            } else {
+                Color crack = warn > 0 ? Fade(pal::coral, .25f + .75f * warn) : Color{90, 64, 60, 255};
+                DrawRectangleRec({snap(x), snap(y), len, 1}, crack);
+                if (warn > .5f && k % 2) DrawRectangleRec({snap(x + 1), snap(y), 1, 1}, Fade(pal::cream, warn));
+            }
+        }
+        if (hot) DrawRectangleLinesEx({snap(a.x) - 1, snap(a.y) - 1, r.w + 2, r.h + 2}, 1, Fade(pal::ink, .6f));
+    }
+}
+
 void View::drawProp(const Game& g, const Prop& p, Vec2 player) {
     if (!visible(p.pos, 110) || !g.test(p.conditions)) return;
     Vector2 s = screen(p.pos);
@@ -308,7 +395,8 @@ void View::drawObject(const Game& g, size_t i) {
     if (o.type == "npc") {
         Vec2 to = g.player().pos - pos;
         int dir = to.len() < 40 ? direction8(to) : o.dir;
-        shadow(s, o.sprite == "catfish" || o.sprite == "vault_warden" || o.sprite == "dragon_king" ? 12 : 6);
+        bool big = o.sprite == "catfish" || o.sprite == "vault_warden" || o.sprite == "dragon_king" || o.sprite == "iron_horse" || o.sprite == "sea_general" || o.sprite == "bone_lady" || o.sprite == "ghost_admiral";
+        shadow(s, big ? 12 : 6);
         drawCharacter(o.sprite, "idle", (int)(clock_ + i * 11) / 13 % 4, dir, s);
     } else if (o.type == "chest") {
         auto& t = res_.tex(g.objectChanged(i) ? "props/chest_open" : "props/chest_closed");
@@ -341,6 +429,19 @@ void View::drawWarnings(const Game& g, float alpha) {
                 DrawLineEx({o.x, o.y - 34}, {o.x, o.y + 4}, 4, pal::ink); DrawLineEx({o.x, o.y - 34}, {o.x, o.y + 4}, 2, pal::gold);
                 return;
             }
+            if (a.fx == "bone") {   // spectral bone/shadow summoning sigil
+                float k = (float)(e.t - a.windup) / a.strike();
+                float r = a.reach;
+                DrawCircleV(o, r, Fade(pal::ink, .55f * (1.15f - k)));
+                DrawRing(o, r * .72f, r, 0, 360, 36, Fade(pal::paper, .85f * (1.2f - k)));
+                for (int q = 0; q < 6; q++) {
+                    float ang = clock_ * .1f + q * PI_F / 3;
+                    DrawLineEx({o.x + std::cos(ang) * r * .25f, o.y + std::sin(ang) * r * .25f},
+                               {o.x + std::cos(ang) * r * .92f, o.y + std::sin(ang) * r * .92f}, 2, Fade(pal::cream, .75f * (1.2f - k)));
+                }
+                circle(o, r * (.45f + .55f * k), Fade(pal::white, .9f * (1.1f - k)));
+                return;
+            }
             float r = a.reach;
             DrawCircleV(o, r, Fade(pal::deepWater, .75f));
             for (int k = 0; k < 4; k++) for (int q = 0; q < 9; q++) {
@@ -353,8 +454,16 @@ void View::drawWarnings(const Game& g, float alpha) {
         if (a.shape == AttackDef::Ring && active) {
             float k = (float)(e.t - a.windup) / a.strike();
             float r0 = a.innerReach, r1 = a.innerReach + (a.reach - a.innerReach) * std::min(1.f, k * 1.4f);
-            DrawRing(o, r0, r1, 0, 360, 48, Fade(pal::jade, .55f * (1.2f - k)));
-            DrawRing(o, std::max(r0, r1 - 12), r1, 0, 360, 48, Fade(pal::gold, .85f * (1.2f - k)));
+            Color body = a.fx == "snow" ? pal::white : pal::jade;
+            Color rim = a.fx == "snow" ? pal::paper2 : pal::gold;
+            DrawRing(o, r0, r1, 0, 360, 48, Fade(body, .55f * (1.2f - k)));
+            DrawRing(o, std::max(r0, r1 - 12), r1, 0, 360, 48, Fade(rim, .85f * (1.2f - k)));
+            if (a.fx == "snow") {
+                for (int q = 0; q < 12; q++) {
+                    float ang = clock_ * .09f + q * (2 * PI_F / 12), rr = r0 + (r1 - r0) * ((q % 3 + 1) / 3.5f);
+                    DrawRectangleV({o.x + std::cos(ang) * rr - 1, o.y + std::sin(ang) * rr - 1}, {2.5f, 2.5f}, Fade(WHITE, .9f * (1.2f - k)));
+                }
+            }
             return;
         }
         if (a.shape == AttackDef::Cross && active) {
@@ -368,13 +477,23 @@ void View::drawWarnings(const Game& g, float alpha) {
             }
             return;
         }
-        if (a.shape == AttackDef::Lanes && active) {   // ghostly shot, one ball to a lane
+        if (a.shape == AttackDef::Lanes && active) {   // broadside shot or spectral door-wind lanes
             Vec2 f = e.facing, n{-f.y, f.x};
             float k = (float)(e.t - a.windup) / a.strike();
             for (int i = 0; i < a.lanes; i++) {
                 Vec2 from = n * ((i - (a.lanes - 1) / 2.f) * a.spacing), tip = from + f * (a.reach * k);
-                DrawLineEx({o.x + from.x, o.y + from.y}, {o.x + tip.x, o.y + tip.y}, a.width * .7f, Fade(pal::water, .45f)); DrawLineEx({o.x + from.x, o.y + from.y}, {o.x + tip.x, o.y + tip.y}, a.width * .3f, Fade(pal::white, .5f));
-                DrawCircleV({o.x + tip.x, o.y + tip.y}, 8, pal::ink); DrawCircleV({o.x + tip.x - 2, o.y + tip.y - 2}, 3, pal::water);
+                if (a.fx == "bone") {
+                    DrawLineEx({o.x + from.x, o.y + from.y}, {o.x + tip.x, o.y + tip.y}, a.width * .85f, Fade(pal::paper, .42f * (1.15f - k * .5f)));
+                    DrawLineEx({o.x + from.x, o.y + from.y}, {o.x + tip.x, o.y + tip.y}, a.width * .34f, Fade(WHITE, .75f * (1.15f - k * .5f)));
+                    Vector2 head{o.x + tip.x, o.y + tip.y};
+                    DrawLineEx({head.x - n.x * (a.width * .45f), head.y - n.y * (a.width * .45f)},
+                               {head.x + n.x * (a.width * .45f), head.y + n.y * (a.width * .45f)}, 3, Fade(pal::ink, .85f));
+                    DrawLineEx({head.x - n.x * (a.width * .4f), head.y - n.y * (a.width * .4f)},
+                               {head.x + n.x * (a.width * .4f), head.y + n.y * (a.width * .4f)}, 1.5f, pal::cream);
+                } else {
+                    DrawLineEx({o.x + from.x, o.y + from.y}, {o.x + tip.x, o.y + tip.y}, a.width * .7f, Fade(pal::water, .45f)); DrawLineEx({o.x + from.x, o.y + from.y}, {o.x + tip.x, o.y + tip.y}, a.width * .3f, Fade(pal::white, .5f));
+                    DrawCircleV({o.x + tip.x, o.y + tip.y}, 8, pal::ink); DrawCircleV({o.x + tip.x - 2, o.y + tip.y - 2}, 3, pal::water);
+                }
             }
             return;
         }
@@ -498,6 +617,8 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
     ClearBackground(pal::ink);
     drawTiles(g);
     drawCurrents(g);
+    drawClouds(g);
+    drawLava(g);
     for (auto& p : m.props) if (p.flat && !p.overhead) drawProp(g, p, {-999, -999});
     drawWarnings(g, alpha);
     for (auto& e : effects_) {
@@ -508,7 +629,7 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
     // characters and tall objects are drawn from back to front
     std::vector<Item> items;
     for (size_t i = 0; i < m.props.size(); i++) if (!m.props[i].flat && !m.props[i].overhead && visible(m.props[i].pos, 110)) items.push_back({m.props[i].pos.y, 0, (int)i});
-    for (size_t i = 0; i < m.objects.size(); i++) if (g.objectActive(i)) items.push_back({g.objectPosition(i).y, 1, (int)i});
+    for (size_t i = 0; i < m.objects.size(); i++) if (g.objectActive(i) && m.objects[i].type != "cloud") items.push_back({g.objectPosition(i).y, 1, (int)i});
     std::vector<const Enemy*> foes;
     g.enemies().each([&](const Enemy& e) { if (visible(e.pos)) { items.push_back({e.state == Enemy::Dead ? e.pos.y - 10 : e.pos.y, 2, (int)foes.size()}); foes.push_back(&e); } });
     std::vector<const Pickup*> drops;
@@ -549,6 +670,20 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
             DrawLineEx(tail, tip, 6, pal::ink); DrawLineEx(l, r, 4, pal::ink);
             DrawTriangle(tip, l, tail, pal::jade); DrawTriangle(tip, tail, r, pal::deepJade);
             DrawCircleV({s.x + d.x * 2, s.y - 8 + d.y * 2}, 1.8f, pal::white);
+        } else if (p.attack->projectileSprite == "petal") {   // fluttering pale blossom petals
+            float ang = clock_ * .28f + p.handle.index;
+            Vector2 d{std::cos(ang) * 4.5f, std::sin(ang) * 3.f};
+            DrawLineEx({s.x - d.x, s.y - 8 - d.y}, {s.x + d.x, s.y - 8 + d.y}, 5, pal::ink);
+            DrawLineEx({s.x - d.x * .85f, s.y - 8 - d.y * .85f}, {s.x + d.x * .85f, s.y - 8 + d.y * .85f}, 3, pal::coral);
+            DrawCircleV({s.x + d.x * .35f, s.y - 8 + d.y * .35f}, 1.8f, pal::cream);
+        } else if (p.attack->projectileSprite == "bolt") {   // a jagged spear of lightning, flickering as it flies
+            Vec2 d = p.vel.norm(), n{-d.y, d.x};
+            float j = (int)(clock_ * .5f + p.handle.index) % 2 ? 2.5f : -2.5f;
+            Vector2 a{s.x - d.x * 10, s.y - 8 - d.y * 10}, b{s.x - d.x * 3 + n.x * j, s.y - 8 - d.y * 3 + n.y * j}, c{s.x + d.x * 3 - n.x * j, s.y - 8 + d.y * 3 - n.y * j}, e{s.x + d.x * 9, s.y - 8 + d.y * 9};
+            for (auto [w, col] : {std::pair{5.f, pal::ink}, std::pair{3.f, pal::ochre}, std::pair{1.5f, pal::white}}) { DrawLineEx(a, b, w, col); DrawLineEx(b, c, w, col); DrawLineEx(c, e, w, col); }
+        } else if (p.attack->projectileSprite == "ember") {   // a red paper lantern's coal, trailing sparks
+            float f = std::sin(clock_ * .4f + p.handle.index) * .8f;
+            DrawCircleV({s.x, s.y - 8}, 5.5f + f, pal::ink); DrawCircleV({s.x, s.y - 8}, 4.f + f, pal::red); DrawCircleV({s.x, s.y - 8}, 2.f, pal::ochre); DrawCircleV({s.x - 1, s.y - 9}, 1.f, pal::white);
         } else {
             DrawCircleV({s.x, s.y - 8}, 5, pal::deepWater); DrawCircleV({s.x, s.y - 8}, 3.6f, pal::water2); DrawCircleV({s.x - 1, s.y - 9}, 1.6f, pal::white);
         }

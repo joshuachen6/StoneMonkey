@@ -1,0 +1,2190 @@
+[
+  {
+    "id": "hundred_nights",
+    "name": "quest.hundred_nights.name",
+    "act": 4,
+    "main": true,
+    "stages": [
+      {"id": "called", "text": "quest.hundred_nights.called", "next": ["listed"]},
+      {"id": "listed", "text": "quest.hundred_nights.listed", "next": ["settled", "collected"]},
+      {"id": "settled", "text": "quest.hundred_nights.settled", "end": true},
+      {"id": "collected", "text": "quest.hundred_nights.collected", "end": true}
+    ],
+    "on": [
+      {"event": "night", "id": "", "if": [{"flag": "reck.list", "op": "==", "value": 1}], "effects": [{"add": ["reck.nights", 1, 0, 100]}]},
+      {
+        "event": "night",
+        "id": "",
+        "if": [{"flag": "reck.list", "op": "==", "value": 1}, {"flag": "reck.nights", "op": "==", "value": 10}],
+        "effects": [{"signal": "chapter_end"}]
+      },
+      {
+        "event": "night",
+        "id": "",
+        "if": [{"flag": "reck.list", "op": "==", "value": 1}, {"flag": "reck.nights", "op": "==", "value": 60}],
+        "effects": [{"signal": "chapter_end"}]
+      },
+      {
+        "event": "night",
+        "id": "",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.nights", "op": ">=", "value": 100},
+          {"flag": "fate.young_monkey", "op": "==", "value": 0},
+          {"flag": "reck.saved.young_monkey", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.young_monkey", 1]}]
+      },
+      {
+        "event": "night",
+        "id": "",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.nights", "op": ">=", "value": 100},
+          {"flag": "fate.scout", "op": "==", "value": 0},
+          {"flag": "reck.saved.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.scout", 1]}]
+      },
+      {
+        "event": "night",
+        "id": "",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.nights", "op": ">=", "value": 100},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0},
+          {"flag": "reck.saved.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.grandmother_mo", 1]}]
+      },
+      {
+        "event": "night",
+        "id": "",
+        "if": [{"flag": "reck.list", "op": "==", "value": 1}, {"flag": "reck.nights", "op": ">=", "value": 100}],
+        "effects": [{"flag": ["reck.list", 3]}, {"stage": ["hundred_nights", "collected"]}, {"message": "message.collected"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 1},
+          {"flag": "fate.young_monkey", "op": "==", "value": 0},
+          {"flag": "reck.saved.young_monkey", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.young_monkey", 1]}, {"message": "message.taken_young_monkey"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 1},
+          {"flag": "reck.saved.young_monkey", "op": ">=", "value": 1}
+        ],
+        "effects": [{"message": "message.spared"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 2},
+          {"flag": "fate.scout", "op": "==", "value": 0},
+          {"flag": "reck.saved.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.scout", 1]}, {"message": "message.taken_scout"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 2},
+          {"flag": "reck.saved.scout", "op": ">=", "value": 1}
+        ],
+        "effects": [{"message": "message.spared"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 3},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0},
+          {"flag": "reck.saved.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.grandmother_mo", 1]}, {"message": "message.taken_grandmother_mo"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 3},
+          {"flag": "reck.saved.grandmother_mo", "op": ">=", "value": 1}
+        ],
+        "effects": [{"message": "message.spared"}]
+      },
+      {"event": "signal", "id": "chapter_end", "if": [{"flag": "reck.list", "op": "==", "value": 1}], "effects": [{"add": ["reck.mark", 1, 0, 4]}]},
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 2},
+          {"flag": "fate.scout", "op": "==", "value": 0},
+          {"flag": "reck.saved.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"message": "message.marked_scout"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [
+          {"flag": "reck.list", "op": "==", "value": 1},
+          {"flag": "reck.mark", "op": "==", "value": 3},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0},
+          {"flag": "reck.saved.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"message": "message.marked_grandmother_mo"}]
+      },
+      {
+        "event": "signal",
+        "id": "save_marked",
+        "if": [{"flag": "reck.mark", "op": "==", "value": 1}],
+        "effects": [{"flag": ["reck.saved.young_monkey", 1]}, {"message": "message.saved"}]
+      },
+      {
+        "event": "signal",
+        "id": "save_marked",
+        "if": [{"flag": "reck.mark", "op": "==", "value": 2}],
+        "effects": [{"flag": ["reck.saved.scout", 1]}, {"message": "message.saved"}]
+      },
+      {
+        "event": "signal",
+        "id": "save_marked",
+        "if": [{"flag": "reck.mark", "op": "==", "value": 3}],
+        "effects": [{"flag": ["reck.saved.grandmother_mo", 1]}, {"message": "message.saved"}]
+      },
+      {
+        "event": "signal",
+        "id": "chapter_end",
+        "if": [{"flag": "ruo.safe", "op": "==", "value": 0}, {"flag": "fate.ruo", "op": "==", "value": 0}, {"flag": "ruo.met", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["fate.ruo", 1]}, {"message": "message.ruo_died"}]
+      },
+      {
+        "event": "signal",
+        "id": "register_settled",
+        "if": [{"flag": "reck.list", "op": "==", "value": 1}],
+        "effects": [{"flag": ["reck.list", 2]}, {"stage": ["hundred_nights", "settled"]}]
+      },
+      {
+        "event": "signal",
+        "id": "register_settled",
+        "if": [{"flag": "fate.auntie_sui", "op": "==", "value": 0}, {"flag": "siege.state", "op": "==", "value": 1}],
+        "effects": [{"flag": ["fate.auntie_sui", 1]}, {"message": "message.sui_died"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "outer_heaven",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "inner_heaven",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "hall_of_judgment",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "thunder_hall",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "stone_ferry",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "white_bone_ridge",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "upper_sea",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "deep_sea",
+        "if": [
+          {"stage": ["withheld_rain", "complete"], "op": "=="},
+          {"flag": "reck.list", "op": "==", "value": 0},
+          {"flag": "reck.called", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["reck.called", 1]}, {"stage": ["hundred_nights", "called"]}]
+      }
+    ]
+  },
+  {
+    "id": "sworn_brother",
+    "name": "quest.sworn_brother.name",
+    "act": 4,
+    "main": true,
+    "stages": [
+      {"id": "rumours", "text": "quest.sworn_brother.rumours", "next": ["proof", "decided", "shadow", "complete"]},
+      {"id": "proof", "text": "quest.sworn_brother.proof", "next": ["decided", "shadow", "complete"]},
+      {"id": "decided", "text": "quest.sworn_brother.decided", "next": ["shadow", "complete"]},
+      {"id": "shadow", "text": "quest.sworn_brother.shadow", "next": ["complete"]},
+      {"id": "complete", "text": "quest.sworn_brother.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "burning_west",
+        "if": [{"flag": "reck.list", "op": ">=", "value": 1}],
+        "effects": [{"stage": ["sworn_brother", "rumours"]}]
+      },
+      {"event": "group_cleared", "id": "bull_duel", "effects": [{"flag": ["west.bull_beaten", 1]}, {"stage": ["sworn_brother", "decided"]}]},
+      {"event": "group_cleared", "id": "fan_duel", "effects": [{"flag": ["west.fan_beaten", 1]}, {"stage": ["sworn_brother", "decided"]}]},
+      {
+        "event": "group_cleared",
+        "id": "macaque_first",
+        "effects": [
+          {"flag": ["reck.macaque_seen", 1]},
+          {"stage": ["sworn_brother", "shadow"]},
+          {"stage": ["sworn_brother", "complete"]},
+          {"flag": ["reck.burning", 1]},
+          {"stage": ["burning_night", "warned"]},
+          {"message": "message.burning_night"},
+          {"signal": "chapter_end"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "burning_night",
+    "name": "quest.burning_night.name",
+    "act": 4,
+    "main": true,
+    "stages": [
+      {"id": "warned", "text": "quest.burning_night.warned", "next": ["complete"]},
+      {"id": "complete", "text": "quest.burning_night.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [{"flag": "reck.burning", "op": "==", "value": 1}],
+        "effects": [{"flag": ["reck.burning", 2]}, {"flag": ["reck.defended", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [{"flag": "reck.burning", "op": "==", "value": 2}, {"flag": "reck.defended", "op": "==", "value": 1}],
+        "effects": [
+          {"spawn": ["clan_warrior", "night_1", 2, "burning_night"]},
+          {"spawn": ["fire_imp", "night_2", 2, "burning_night"]},
+          {"spawn": ["clan_warrior", "night_3", 1, "burning_night"]},
+          {"fight": "burning_night"}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "reck.burning", "op": "==", "value": 2},
+          {"flag": "reck.defended", "op": "==", "value": 1},
+          {"flag": "heaven.enemy", "op": ">=", "value": 1}
+        ],
+        "effects": [{"spawn": ["celestial_guard", "night_2", 2, "burning_night"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "reck.burning", "op": "==", "value": 2},
+          {"flag": "reck.defended", "op": "==", "value": 1},
+          {"flag": "dragon.enemy", "op": ">=", "value": 1},
+          {"flag": "heaven.enemy", "op": "==", "value": 0}
+        ],
+        "effects": [{"spawn": ["palace_guard", "night_3", 1, "burning_night"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "stone_ferry",
+        "if": [{"flag": "reck.burning", "op": "==", "value": 1}],
+        "effects": [{"flag": ["reck.burning", 2]}, {"flag": ["reck.defended", 2]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "stone_ferry",
+        "if": [{"flag": "reck.burning", "op": "==", "value": 2}, {"flag": "reck.defended", "op": "==", "value": 2}],
+        "effects": [
+          {"spawn": ["clan_warrior", "ferry_night_1", 2, "burning_night"]},
+          {"spawn": ["fire_imp", "ferry_night_2", 2, "burning_night"]},
+          {"spawn": ["clan_warrior", "ferry_night_3", 1, "burning_night"]},
+          {"fight": "burning_night"}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "stone_ferry",
+        "if": [
+          {"flag": "reck.burning", "op": "==", "value": 2},
+          {"flag": "reck.defended", "op": "==", "value": 2},
+          {"flag": "heaven.enemy", "op": ">=", "value": 1}
+        ],
+        "effects": [{"spawn": ["celestial_guard", "ferry_night_2", 2, "burning_night"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "stone_ferry",
+        "if": [
+          {"flag": "reck.burning", "op": "==", "value": 2},
+          {"flag": "reck.defended", "op": "==", "value": 2},
+          {"flag": "dragon.enemy", "op": ">=", "value": 1},
+          {"flag": "heaven.enemy", "op": "==", "value": 0}
+        ],
+        "effects": [{"spawn": ["palace_guard", "ferry_night_3", 1, "burning_night"]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [
+          {"flag": "reck.defended", "op": "==", "value": 2},
+          {"flag": "river.catfish.outcome", "op": "==", "value": 2},
+          {"flag": "demons.infamy", "op": "<", "value": 40},
+          {"stage": ["stolen_river", "complete"], "op": "=="},
+          {"flag": "fate.old_whisker", "op": "==", "value": 0}
+        ],
+        "effects": [{"add": ["mountain.fighters", 1, 0]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "reck.refugees", "op": "==", "value": 1}],
+        "effects": [{"add": ["mountain.fighters", 2, 0]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "reck.refugees", "op": "==", "value": 2}],
+        "effects": [{"add": ["mountain.fighters", 2, 0]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "sky.rogues.allied", "op": ">=", "value": 1}],
+        "effects": [{"add": ["mountain.fighters", 1, 0]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "mountain.fighters", "op": ">=", "value": 4}],
+        "effects": [{"flag": ["reck.mountain_held", 1]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "reck.watchtower", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["reck.mountain_held", 1]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "reck.garrison", "op": ">=", "value": 1}],
+        "effects": [{"flag": ["reck.mountain_held", 1]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 1}],
+        "effects": [{"flag": ["reck.ferry_burned", 1]}, {"flag": ["fate.bixi", 2]}, {"message": "message.ferry_burned"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [
+          {"flag": "reck.defended", "op": "==", "value": 1},
+          {"flag": "river.catfish.outcome", "op": "==", "value": 2},
+          {"flag": "fate.elder_qiao", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.elder_qiao", 1]}, {"message": "message.qiao_died"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [
+          {"flag": "reck.defended", "op": "==", "value": 1},
+          {"flag": "river.catfish.outcome", "op": "!=", "value": 2},
+          {"flag": "fate.widow_lan", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.widow_lan", 1]}, {"message": "message.lan_died"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "reck.mountain_held", "op": ">=", "value": 1}],
+        "effects": [{"message": "message.mountain_held"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.defended", "op": "==", "value": 2}, {"flag": "reck.mountain_held", "op": "==", "value": 0}],
+        "effects": [{"flag": ["reck.mountain_overrun", 1]}, {"message": "message.mountain_overrun"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [
+          {"flag": "reck.defended", "op": "==", "value": 2},
+          {"flag": "reck.mountain_held", "op": "==", "value": 0},
+          {"flag": "river.catfish.outcome", "op": "==", "value": 2},
+          {"flag": "demons.infamy", "op": "<", "value": 40},
+          {"stage": ["stolen_river", "complete"], "op": "=="},
+          {"flag": "fate.old_whisker", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.old_whisker", 3]}, {"message": "message.whisker_taken"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "burning_night",
+        "if": [{"flag": "reck.burning", "op": "==", "value": 2}],
+        "effects": [{"flag": ["reck.burning", 3]}, {"stage": ["burning_night", "complete"]}]
+      }
+    ]
+  },
+  {
+    "id": "register_of_death",
+    "name": "quest.register_of_death.name",
+    "act": 4,
+    "main": true,
+    "stages": [
+      {"id": "summoned", "text": "quest.register_of_death.summoned", "next": ["graves", "gate", "complete"]},
+      {"id": "graves", "text": "quest.register_of_death.graves", "next": ["gate", "complete"]},
+      {"id": "gate", "text": "quest.register_of_death.gate", "next": ["complete"]},
+      {"id": "complete", "text": "quest.register_of_death.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "ten_thousand_graves",
+        "if": [{"flag": "reck.list", "op": ">=", "value": 1}],
+        "effects": [{"stage": ["register_of_death", "graves"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "gate_of_shadows",
+        "if": [{"flag": "reck.list", "op": ">=", "value": 1}],
+        "effects": [{"stage": ["register_of_death", "gate"]}]
+      },
+      {"event": "group_cleared", "id": "gate_guards", "effects": [{"flag": ["gate.passed", 1]}, {"flag": ["gate.fought", 1]}]},
+      {
+        "event": "group_cleared",
+        "id": "judge",
+        "if": [{"flag": "reck.register", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["reck.register", 1]},
+          {"reputation": ["underworld", -60]},
+          {"message": "message.register_burned"},
+          {"stage": ["register_of_death", "complete"]},
+          {"signal": "register_settled"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lift_the_siege",
+    "name": "quest.lift_the_siege.name",
+    "act": 4,
+    "stages": [
+      {"id": "besieged", "text": "quest.lift_the_siege.besieged", "next": ["complete"]},
+      {"id": "complete", "text": "quest.lift_the_siege.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [
+          {"flag": "reck.list", "op": ">=", "value": 1},
+          {"flag": "siege.state", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 4},
+          {"flag": "heaven.enemy", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["siege.kind", 2]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [
+          {"flag": "reck.list", "op": ">=", "value": 1},
+          {"flag": "siege.state", "op": "==", "value": 0},
+          {"flag": "siege.kind", "op": "==", "value": 0},
+          {"flag": "demons.infamy", "op": ">=", "value": 60}
+        ],
+        "effects": [{"flag": ["siege.kind", 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [
+          {"flag": "reck.list", "op": ">=", "value": 1},
+          {"flag": "siege.state", "op": "==", "value": 0},
+          {"flag": "siege.kind", "op": "==", "value": 0},
+          {"flag": "reck.west", "op": "==", "value": 1}
+        ],
+        "effects": [{"flag": ["siege.kind", 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [
+          {"flag": "reck.list", "op": ">=", "value": 1},
+          {"flag": "siege.state", "op": "==", "value": 0},
+          {"flag": "siege.kind", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["siege.kind", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "cracked_plain",
+        "if": [{"flag": "reck.list", "op": ">=", "value": 1}, {"flag": "siege.state", "op": "==", "value": 0}],
+        "effects": [{"flag": ["siege.state", 1]}, {"stage": ["lift_the_siege", "besieged"]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "siege_bandits",
+        "if": [{"flag": "siege.state", "op": "==", "value": 1}],
+        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "siege_magistrate",
+        "if": [{"flag": "siege.state", "op": "==", "value": 1}],
+        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "siege_clans",
+        "if": [{"flag": "siege.state", "op": "==", "value": 1}],
+        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}]
+      }
+    ]
+  },
+  {
+    "id": "the_column",
+    "name": "quest.the_column.name",
+    "act": 4,
+    "stages": [{"id": "met", "text": "quest.the_column.met", "next": ["complete"]}, {"id": "complete", "text": "quest.the_column.complete", "end": true}],
+    "on": []
+  },
+  {
+    "id": "burned_caravan",
+    "name": "quest.burned_caravan.name",
+    "act": 4,
+    "stages": [
+      {"id": "met", "text": "quest.burned_caravan.met", "next": ["hounds", "complete"]},
+      {"id": "hounds", "text": "quest.burned_caravan.hounds", "next": ["complete"]},
+      {"id": "complete", "text": "quest.burned_caravan.complete", "end": true}
+    ],
+    "on": [{"event": "group_cleared", "id": "ash_hounds", "effects": [{"flag": ["west.sponsor", 1]}, {"stage": ["burned_caravan", "complete"]}]}]
+  },
+  {
+    "id": "the_furnace",
+    "name": "quest.the_furnace.name",
+    "act": 4,
+    "stages": [
+      {"id": "entered", "text": "quest.the_furnace.entered", "next": ["cleared", "complete"]},
+      {"id": "cleared", "text": "quest.the_furnace.cleared", "next": ["complete"]},
+      {"id": "complete", "text": "quest.the_furnace.complete", "end": true}
+    ],
+    "on": [
+      {"event": "map_entered", "id": "the_furnace", "effects": [{"stage": ["the_furnace", "entered"]}]},
+      {"event": "group_cleared", "id": "furnace_guards", "effects": [{"stage": ["the_furnace", "cleared"]}]}
+    ]
+  },
+  {
+    "id": "six_ears",
+    "name": "quest.six_ears.name",
+    "act": 4,
+    "stages": [
+      {"id": "rumour", "text": "quest.six_ears.rumour", "next": ["seen", "complete"]},
+      {"id": "seen", "text": "quest.six_ears.seen", "next": ["complete"]},
+      {"id": "complete", "text": "quest.six_ears.complete", "end": true}
+    ],
+    "on": [{"event": "group_cleared", "id": "macaque_first", "effects": [{"stage": ["six_ears", "seen"]}]}]
+  },
+  {
+    "id": "last_stand",
+    "name": "quest.last_stand.name",
+    "act": 4,
+    "main": true,
+    "stages": [
+      {"id": "gathering", "text": "quest.last_stand.gathering", "next": ["wave1", "wave2", "wave3", "complete"]},
+      {"id": "wave1", "text": "quest.last_stand.wave1", "next": ["wave2", "wave3", "complete"]},
+      {"id": "wave2", "text": "quest.last_stand.wave2", "next": ["wave3", "complete"]},
+      {"id": "wave3", "text": "quest.last_stand.wave3", "next": ["complete"]},
+      {"id": "complete", "text": "quest.last_stand.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"stage": ["sworn_brother", "complete"], "op": "=="},
+          {"stage": ["register_of_death", "complete"], "op": "=="},
+          {"flag": "finale.state", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.state", 1]}, {"stage": ["last_stand", "gathering"]}, {"message": "message.finale_begins"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.register", "op": "==", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.u", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "demons.infamy", "op": ">=", "value": 60}
+        ],
+        "effects": [{"flag": ["finale.c", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.west", "op": "==", "value": 2}
+        ],
+        "effects": [{"flag": ["finale.c", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "heaven.enemy", "op": ">=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.p", 1]}, {"flag": ["finale.heaven", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.west", "op": "==", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.p", 1]}, {"flag": ["finale.heaven", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "dragon.enemy", "op": ">=", "value": 1},
+          {"flag": "finale.heaven", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.p", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.u", "op": ">=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.force1", 2]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.c", "op": ">=", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.force1", 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.p", "op": ">=", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.force1", 4]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.force1", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.force1", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.c", "op": ">=", "value": 1},
+          {"flag": "finale.force1", "op": "<", "value": 3},
+          {"flag": "finale.force2", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.force2", 3]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.p", "op": ">=", "value": 1},
+          {"flag": "finale.force1", "op": "<", "value": 4},
+          {"flag": "finale.force2", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.force2", 4]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.force2", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["finale.force2", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "finale.u", "op": ">=", "value": 1},
+          {"flag": "finale.c", "op": ">=", "value": 1},
+          {"flag": "finale.p", "op": ">=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.merge", 1]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "river.catfish.outcome", "op": "==", "value": 2},
+          {"flag": "demons.infamy", "op": "<", "value": 40},
+          {"stage": ["stolen_river", "complete"], "op": "=="},
+          {"flag": "fate.old_whisker", "op": "==", "value": 0}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.refugees", "op": "==", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 3, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.refugees", "op": "==", "value": 2}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "siege.state", "op": "==", "value": 2},
+          {"flag": "reck.refugees", "op": "!=", "value": 3}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.west", "op": "==", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 3, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.west", "op": "==", "value": 2}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.garrison", "op": ">=", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 6},
+          {"flag": "heaven.enemy", "op": "==", "value": 0}
+        ],
+        "effects": [{"add": ["finale.allies", 4, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 6},
+          {"flag": "dragon.enemy", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": "<", "value": 6}
+        ],
+        "effects": [{"add": ["finale.allies", 4, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "heaven.debt", "op": ">=", "value": 1},
+          {"flag": "heaven.debt", "op": "<", "value": 6},
+          {"flag": "dragon.debt", "op": "<", "value": 6},
+          {"flag": "heaven.enemy", "op": "==", "value": 0}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "dragon.debt", "op": ">=", "value": 1},
+          {"flag": "dragon.debt", "op": "<", "value": 6},
+          {"flag": "heaven.debt", "op": "<", "value": 1},
+          {"flag": "dragon.enemy", "op": "==", "value": 0}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "sky.rogues.allied", "op": ">=", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.watchtower", "op": ">=", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "reck.name_cleared", "op": ">=", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "sea.ruler", "op": "==", "value": 2}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"flag": "ruo.safe", "op": ">=", "value": 1},
+          {"flag": "fate.ruo", "op": "==", "value": 0}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [{"flag": "finale.state", "op": "==", "value": 1}, {"flag": "finale.counted", "op": "==", "value": 0}],
+        "effects": [{"flag": ["finale.counted", 1]}, {"flag": ["finale.wave", 1]}, {"stage": ["last_stand", "wave1"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "falls_1", 2, "finale_wave"]},
+          {"spawn": ["plains_bandit", "falls_2", 2, "finale_wave"]},
+          {"spawn": ["plains_archer", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 2}
+        ],
+        "effects": [
+          {"spawn": ["risen_dead", "falls_1", 3, "finale_wave"]},
+          {"spawn": ["grave_wisp", "falls_2", 2, "finale_wave"]},
+          {"spawn": ["ox_head", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 3}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "falls_1", 3, "finale_wave"]},
+          {"spawn": ["fire_imp", "falls_2", 2, "finale_wave"]},
+          {"spawn": ["bull_guard", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": ">=", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["celestial_guard", "falls_1", 3, "finale_wave"]},
+          {"spawn": ["celestial_guard", "falls_2", 1, "finale_wave"]},
+          {"spawn": ["heaven_elite", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": "==", "value": 0}
+        ],
+        "effects": [
+          {"spawn": ["palace_guard", "falls_1", 2, "finale_wave"]},
+          {"spawn": ["crab_soldier", "falls_2", 3, "finale_wave"]},
+          {"spawn": ["sea_general", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "falls_1", 2, "finale_wave"]},
+          {"spawn": ["plains_bandit", "falls_2", 2, "finale_wave"]},
+          {"spawn": ["plains_archer", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 2}
+        ],
+        "effects": [
+          {"spawn": ["risen_dead", "falls_1", 3, "finale_wave"]},
+          {"spawn": ["grave_wisp", "falls_2", 2, "finale_wave"]},
+          {"spawn": ["ox_head", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 3}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "falls_1", 3, "finale_wave"]},
+          {"spawn": ["fire_imp", "falls_2", 2, "finale_wave"]},
+          {"spawn": ["bull_guard", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": ">=", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["celestial_guard", "falls_1", 3, "finale_wave"]},
+          {"spawn": ["celestial_guard", "falls_2", 1, "finale_wave"]},
+          {"spawn": ["heaven_elite", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": "==", "value": 0}
+        ],
+        "effects": [
+          {"spawn": ["palace_guard", "falls_1", 2, "finale_wave"]},
+          {"spawn": ["crab_soldier", "falls_2", 3, "finale_wave"]},
+          {"spawn": ["sea_general", "falls_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "hall_1", 2, "finale_wave"]},
+          {"spawn": ["plains_bandit", "hall_2", 2, "finale_wave"]},
+          {"spawn": ["plains_archer", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 2}
+        ],
+        "effects": [
+          {"spawn": ["risen_dead", "hall_1", 3, "finale_wave"]},
+          {"spawn": ["grave_wisp", "hall_2", 2, "finale_wave"]},
+          {"spawn": ["ox_head", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 3}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "hall_1", 3, "finale_wave"]},
+          {"spawn": ["fire_imp", "hall_2", 2, "finale_wave"]},
+          {"spawn": ["bull_guard", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": ">=", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["celestial_guard", "hall_1", 3, "finale_wave"]},
+          {"spawn": ["celestial_guard", "hall_2", 1, "finale_wave"]},
+          {"spawn": ["heaven_elite", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": "==", "value": 0}
+        ],
+        "effects": [
+          {"spawn": ["palace_guard", "hall_1", 2, "finale_wave"]},
+          {"spawn": ["crab_soldier", "hall_2", 3, "finale_wave"]},
+          {"spawn": ["sea_general", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "hall_1", 2, "finale_wave"]},
+          {"spawn": ["plains_bandit", "hall_2", 2, "finale_wave"]},
+          {"spawn": ["plains_archer", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 2}
+        ],
+        "effects": [
+          {"spawn": ["risen_dead", "hall_1", 3, "finale_wave"]},
+          {"spawn": ["grave_wisp", "hall_2", 2, "finale_wave"]},
+          {"spawn": ["ox_head", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 3}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "hall_1", 3, "finale_wave"]},
+          {"spawn": ["fire_imp", "hall_2", 2, "finale_wave"]},
+          {"spawn": ["bull_guard", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": ">=", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["celestial_guard", "hall_1", 3, "finale_wave"]},
+          {"spawn": ["celestial_guard", "hall_2", 1, "finale_wave"]},
+          {"spawn": ["heaven_elite", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": "==", "value": 0}
+        ],
+        "effects": [
+          {"spawn": ["palace_guard", "hall_1", 2, "finale_wave"]},
+          {"spawn": ["crab_soldier", "hall_2", 3, "finale_wave"]},
+          {"spawn": ["sea_general", "hall_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "cave_1", 2, "finale_wave"]},
+          {"spawn": ["plains_bandit", "cave_2", 2, "finale_wave"]},
+          {"spawn": ["plains_archer", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 2}
+        ],
+        "effects": [
+          {"spawn": ["risen_dead", "cave_1", 3, "finale_wave"]},
+          {"spawn": ["grave_wisp", "cave_2", 2, "finale_wave"]},
+          {"spawn": ["ox_head", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 3}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "cave_1", 3, "finale_wave"]},
+          {"spawn": ["fire_imp", "cave_2", 2, "finale_wave"]},
+          {"spawn": ["bull_guard", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": ">=", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["celestial_guard", "cave_1", 3, "finale_wave"]},
+          {"spawn": ["celestial_guard", "cave_2", 1, "finale_wave"]},
+          {"spawn": ["heaven_elite", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 1},
+          {"flag": "finale.force1", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": "==", "value": 0}
+        ],
+        "effects": [
+          {"spawn": ["palace_guard", "cave_1", 2, "finale_wave"]},
+          {"spawn": ["crab_soldier", "cave_2", 3, "finale_wave"]},
+          {"spawn": ["sea_general", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "cave_1", 2, "finale_wave"]},
+          {"spawn": ["plains_bandit", "cave_2", 2, "finale_wave"]},
+          {"spawn": ["plains_archer", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 2}
+        ],
+        "effects": [
+          {"spawn": ["risen_dead", "cave_1", 3, "finale_wave"]},
+          {"spawn": ["grave_wisp", "cave_2", 2, "finale_wave"]},
+          {"spawn": ["ox_head", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 3}
+        ],
+        "effects": [
+          {"spawn": ["clan_warrior", "cave_1", 3, "finale_wave"]},
+          {"spawn": ["fire_imp", "cave_2", 2, "finale_wave"]},
+          {"spawn": ["bull_guard", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": ">=", "value": 1}
+        ],
+        "effects": [
+          {"spawn": ["celestial_guard", "cave_1", 3, "finale_wave"]},
+          {"spawn": ["celestial_guard", "cave_2", 1, "finale_wave"]},
+          {"spawn": ["heaven_elite", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "finale.wave", "op": "==", "value": 2},
+          {"flag": "finale.force2", "op": "==", "value": 4},
+          {"flag": "finale.heaven", "op": "==", "value": 0}
+        ],
+        "effects": [
+          {"spawn": ["palace_guard", "cave_1", 2, "finale_wave"]},
+          {"spawn": ["crab_soldier", "cave_2", 3, "finale_wave"]},
+          {"spawn": ["sea_general", "cave_3", 1, "finale_wave"]}
+        ]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 3},
+          {"flag": "reck.register", "op": "!=", "value": 3}
+        ],
+        "effects": [{"spawn": ["six_eared_macaque", "macaque_point", 1, "finale_wave"]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "water_curtain_cave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "==", "value": 3},
+          {"flag": "reck.register", "op": "==", "value": 3}
+        ],
+        "effects": [{"spawn": ["macaque_ascendant", "macaque_point", 1, "finale_wave"]}, {"spawn": ["grave_wisp", "cave_2", 2, "finale_wave"]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 1}, {"flag": "finale.force1", "op": "==", "value": 1}],
+        "effects": [{"flag": ["finale.str", 2]}, {"flag": ["finale.str2", 4]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 1}, {"flag": "finale.force1", "op": "==", "value": 2}],
+        "effects": [{"flag": ["finale.str", 3]}, {"flag": ["finale.str2", 6]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 1}, {"flag": "finale.force1", "op": "==", "value": 3}],
+        "effects": [{"flag": ["finale.str", 4]}, {"flag": ["finale.str2", 8]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 1}, {"flag": "finale.force1", "op": "==", "value": 4}],
+        "effects": [{"flag": ["finale.str", 5]}, {"flag": ["finale.str2", 10]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 2}, {"flag": "finale.force2", "op": "==", "value": 1}],
+        "effects": [{"flag": ["finale.str", 2]}, {"flag": ["finale.str2", 4]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 2}, {"flag": "finale.force2", "op": "==", "value": 2}],
+        "effects": [{"flag": ["finale.str", 3]}, {"flag": ["finale.str2", 6]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 2}, {"flag": "finale.force2", "op": "==", "value": 3}],
+        "effects": [{"flag": ["finale.str", 4]}, {"flag": ["finale.str2", 8]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 2}, {"flag": "finale.force2", "op": "==", "value": 4}],
+        "effects": [{"flag": ["finale.str", 5]}, {"flag": ["finale.str2", 10]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 2}, {"flag": "finale.merge", "op": ">=", "value": 1}],
+        "effects": [{"add": ["finale.str", 1, 0]}, {"add": ["finale.str2", 2, 0]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 3}],
+        "effects": [{"flag": ["finale.str", 5]}, {"flag": ["finale.str2", 10]}]
+      },
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 3}, {"flag": "reck.register", "op": "==", "value": 3}],
+        "effects": [{"flag": ["finale.str", 6]}, {"flag": ["finale.str2", 12]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.main", "op": "==", "value": 1},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str", "value": 0}
+        ],
+        "effects": [{"message": "message.held_falls"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.main", "op": "!=", "value": 1},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str2", "value": 0}
+        ],
+        "effects": [{"message": "message.held_falls"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.main", "op": "==", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.scout", 1]}, {"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_falls"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.main", "op": "==", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.scout", "op": ">=", "value": 1},
+          {"flag": "finale.fell_falls", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_empty_falls"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.main", "op": "!=", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.scout", 1]}, {"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_falls"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.main", "op": "!=", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.scout", "op": ">=", "value": 1},
+          {"flag": "finale.fell_falls", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_empty_falls"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.main", "op": "==", "value": 2},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str", "value": 0}
+        ],
+        "effects": [{"message": "message.held_hall"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.main", "op": "!=", "value": 2},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str2", "value": 0}
+        ],
+        "effects": [{"message": "message.held_hall"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.main", "op": "==", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.old_ape", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.old_ape", 1]}, {"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_hall"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.main", "op": "==", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.old_ape", "op": ">=", "value": 1},
+          {"flag": "finale.fell_hall", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_empty_hall"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.main", "op": "!=", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.old_ape", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.old_ape", 1]}, {"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_hall"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.main", "op": "!=", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.old_ape", "op": ">=", "value": 1},
+          {"flag": "finale.fell_hall", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_empty_hall"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 3},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str", "value": 0}
+        ],
+        "effects": [{"message": "message.held_cave"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 3},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str2", "value": 0}
+        ],
+        "effects": [{"message": "message.held_cave"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.grandmother_mo", 1]}, {"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_cave"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": ">=", "value": 1},
+          {"flag": "finale.fell_cave", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_empty_cave"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.grandmother_mo", 1]}, {"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_cave"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": ">=", "value": 1},
+          {"flag": "finale.fell_cave", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_empty_cave"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.fell_falls", "op": "==", "value": 1}],
+        "effects": [{"add": ["finale.allies", -2, 0, 40]}, {"flag": ["finale.fell_falls", 2]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.fell_hall", "op": "==", "value": 1}],
+        "effects": [{"add": ["finale.allies", -2, 0, 40]}, {"flag": ["finale.fell_hall", 2]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.fell_cave", "op": "==", "value": 1}],
+        "effects": [{"add": ["finale.allies", -2, 0, 40]}, {"flag": ["finale.fell_cave", 2]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.wave", "op": "==", "value": 3}],
+        "effects": [{"flag": ["finale.done", 1]}, {"stage": ["last_stand", "complete"]}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.wave", "op": "==", "value": 2}],
+        "effects": [{"flag": ["finale.wave", 3]}, {"stage": ["last_stand", "wave3"]}, {"message": "message.wave_next"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.wave", "op": "==", "value": 1}],
+        "effects": [{"flag": ["finale.wave", 2]}, {"stage": ["last_stand", "wave2"]}, {"message": "message.wave_next"}]
+      },
+      {
+        "event": "group_cleared",
+        "id": "finale_wave",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}],
+        "effects": [{"flag": ["finale.fighting", 0]}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.you", "op": "==", "value": 1},
+          {"flag": "fate.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.scout", 1]}, {"message": "message.wave_lost"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.you", "op": "==", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_empty_falls"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.you", "op": "==", "value": 2},
+          {"flag": "fate.old_ape", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.old_ape", 1]}, {"message": "message.wave_lost"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.you", "op": "==", "value": 2}
+        ],
+        "effects": [{"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_empty_hall"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.you", "op": "==", "value": 3},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.grandmother_mo", 1]}, {"message": "message.wave_lost"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.you", "op": "==", "value": 3}
+        ],
+        "effects": [{"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_empty_cave"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 1},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str", "value": 0}
+        ],
+        "effects": [{"message": "message.held_falls"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 1},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str2", "value": 0}
+        ],
+        "effects": [{"message": "message.held_falls"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.scout", 1]}, {"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_falls"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.scout", "op": ">=", "value": 1},
+          {"flag": "finale.fell_falls", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_empty_falls"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.scout", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.scout", 1]}, {"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_falls"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 1},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 1},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.scout", "op": ">=", "value": 1},
+          {"flag": "finale.fell_falls", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_falls", 1]}, {"message": "message.fell_empty_falls"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 2},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str", "value": 0}
+        ],
+        "effects": [{"message": "message.held_hall"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 2},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str2", "value": 0}
+        ],
+        "effects": [{"message": "message.held_hall"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.old_ape", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.old_ape", 1]}, {"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_hall"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.old_ape", "op": ">=", "value": 1},
+          {"flag": "finale.fell_hall", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_empty_hall"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.old_ape", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.old_ape", 1]}, {"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_hall"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 2},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 2},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.old_ape", "op": ">=", "value": 1},
+          {"flag": "finale.fell_hall", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_hall", 1]}, {"message": "message.fell_empty_hall"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 3},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str", "value": 0}
+        ],
+        "effects": [{"message": "message.held_cave"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 3},
+          {"flag": "finale.allies", "op": ">=", "than": "finale.str2", "value": 0}
+        ],
+        "effects": [{"message": "message.held_cave"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.grandmother_mo", 1]}, {"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_cave"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "==", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": ">=", "value": 1},
+          {"flag": "finale.fell_cave", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_empty_cave"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": "==", "value": 0}
+        ],
+        "effects": [{"flag": ["fate.grandmother_mo", 1]}, {"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_cave"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [
+          {"flag": "finale.fighting", "op": "==", "value": 1},
+          {"flag": "finale.you", "op": "!=", "value": 3},
+          {"flag": "finale.wave", "op": "<", "value": 3},
+          {"flag": "finale.main", "op": "!=", "value": 3},
+          {"flag": "finale.allies", "op": "<", "than": "finale.str2", "value": 0},
+          {"flag": "fate.grandmother_mo", "op": ">=", "value": 1},
+          {"flag": "finale.fell_cave", "op": "!=", "value": 1}
+        ],
+        "effects": [{"flag": ["finale.fell_cave", 1]}, {"message": "message.fell_empty_cave"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.fell_falls", "op": "==", "value": 1}],
+        "effects": [{"add": ["finale.allies", -2, 0, 40]}, {"flag": ["finale.fell_falls", 2]}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.fell_hall", "op": "==", "value": 1}],
+        "effects": [{"add": ["finale.allies", -2, 0, 40]}, {"flag": ["finale.fell_hall", 2]}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.fell_cave", "op": "==", "value": 1}],
+        "effects": [{"add": ["finale.allies", -2, 0, 40]}, {"flag": ["finale.fell_cave", 2]}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.wave", "op": "==", "value": 2}],
+        "effects": [{"flag": ["finale.wave", 3]}, {"stage": ["last_stand", "wave3"]}, {"message": "message.wave_next"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.wave", "op": "==", "value": 1}],
+        "effects": [{"flag": ["finale.wave", 2]}, {"stage": ["last_stand", "wave2"]}, {"message": "message.wave_next"}]
+      },
+      {
+        "event": "player_died",
+        "id": "",
+        "if": [{"flag": "finale.fighting", "op": "==", "value": 1}, {"flag": "finale.wave", "op": "==", "value": 3}],
+        "effects": [{"message": "message.macaque_again"}]
+      },
+      {"event": "player_died", "id": "", "if": [{"flag": "finale.fighting", "op": "==", "value": 1}], "effects": [{"flag": ["finale.fighting", 0]}]},
+      {"event": "signal", "id": "wave_start", "if": [{"flag": "finale.wave", "op": "<", "value": 3}], "effects": [{"message": "message.wave_fight"}]},
+      {
+        "event": "signal",
+        "id": "wave_start",
+        "if": [{"flag": "finale.wave", "op": "==", "value": 3}],
+        "effects": [{"message": "message.wave_macaque"}]
+      }
+    ]
+  }
+]

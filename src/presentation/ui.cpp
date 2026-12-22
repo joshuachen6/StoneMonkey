@@ -76,11 +76,19 @@ int Ui::list(const std::string& id, Rectangle r, const std::vector<Row>& rows, b
     int before = at;
     if (nav.down) at = (at + 1) % n;
     if (nav.up) at = (at + n - 1) % n;
-    int fit = std::max(1, (int)(r.height / rh)), first = std::clamp(at - fit / 2, 0, std::max(0, n - fit));
+    // The list scrolls only to keep the selected row in view, or when the wheel turns. Pointing at a row selects it without
+    // scrolling, so the row under the mouse stays the row under the mouse.
+    int fit = std::max(1, (int)(r.height / rh));
+    int& first = firsts_[id];
+    bool wheel = CheckCollisionPointRec(nav.mouse, r) && nav.wheel != 0;
+    if (wheel) first -= (int)std::copysign(std::max(1.f, std::round(std::abs(nav.wheel))), nav.wheel);
+    else if (at != before || at < first || at >= first + fit) first = std::clamp(first, at - fit + 1, at);
+    first = std::clamp(first, 0, std::max(0, n - fit));
+    if (wheel) at = std::clamp(at, first, std::min(n, first + fit) - 1);   // the selection comes along, or the next frame would scroll back to it
     for (int i = first; i < std::min(n, first + fit); i++) {
         Rectangle row{r.x, r.y + (i - first) * rh, r.width, rh};
         bool over = CheckCollisionPointRec(nav.mouse, row);
-        if (over && nav.moved) at = i;
+        if (over && (nav.moved || nav.wheel != 0)) at = i;
         if (over && nav.click) { at = i; chosen = i; }
         if (i == at) {
             DrawRectangleRec({row.x, row.y, row.width, row.height - 1}, Fade(pal::red, light ? .55f : .2f));
@@ -209,6 +217,17 @@ void Ui::hud(const Game& g) {
     float lw = width(replaceAll(T("ui.level"), "{n}", std::to_string(c.level)), true);
     DrawRectangleRec({17 + lw, 65, 42, 4}, pal::ink); DrawRectangleRec({18 + lw, 66, 40.f * c.essence / std::max(1, g.essenceForNext()), 2}, pal::jade);
     if (c.points) outlined(replaceAll(T("ui.points_waiting"), "{key}", controls_.label(settings_, ActMenu)), 12, 73, pal::gold, true);
+    if (int w = g.warrant(); w > 0 && (g.map().sky || w >= 2)) {   // Heaven's warrant: one seal for each level, red when the guards will fight
+        float y = c.points ? 85 : 73;
+        outlined(T("ui.warrant"), 12, y, w >= 2 ? pal::coral : pal::paper2, true);
+        float x = 17 + width(T("ui.warrant"), true);
+        for (int i = 0; i < 3; i++) { DrawRectangleRec({x + i * 9.f, y + 1, 7, 7}, pal::ink); if (i < w) DrawRectangleRec({x + i * 9.f + 1, y + 2, 5, 5}, w >= 2 ? pal::red : pal::ochre); }
+    }
+    if (g.world().flag("reck.list") == 1 && g.mode() != Mode::Scroll) {   // the Underworld's list: the nights the monkeys have left
+        float y = (c.points ? 85 : 73) + (g.warrant() > 0 && (g.map().sky || g.warrant() >= 2) ? 12 : 0);
+        int left = std::max(0, 100 - g.world().flag("reck.nights"));
+        outlined(replaceAll(T("ui.nights"), "{n}", std::to_string(left)), 12, y, left <= 20 ? pal::coral : pal::paper2, true);
+    }
 
     // quest reminder
     std::string reminder = questFlash_ > 0 ? lastQuest_ : "";
@@ -356,8 +375,13 @@ std::string Ui::itemStats(const ItemDef& d, int up) const {
     if (d.kind == "armor") add(replaceAll(T("ui.stat_armor"), "{n}", num(d.defense + 3.f * up)));
     if (d.kind != "armor" && d.defense > 0) add("+" + num(d.defense) + " " + T("ui.defense"));
     if (d.health > 0) add("+" + num(d.health) + " " + T("ui.health"));
+    if (d.stamina > 0) add("+" + num(d.stamina) + " " + T("ui.stamina"));
     if (d.spirit > 0) add("+" + num(d.spirit) + " " + T("ui.spirit"));
+    if (d.damageBonus > 0) add("+" + num(d.damageBonus * 100) + "% " + T("ui.damage_bonus"));
     if (d.staminaRegen > 0) add("+" + num(d.staminaRegen * 100) + "% " + T("ui.stamina_regen"));
+    if (d.killSpirit > 0) add("+" + num(d.killSpirit) + " " + T("ui.kill_spirit"));
+    if (d.dodgeSaving > 0) add("-" + num(d.dodgeSaving * 100) + "% " + T("ui.dodge_cost"));
+    if (d.essenceBonus > 0) add("+" + num(d.essenceBonus * 100) + "% " + T("ui.essence_bonus"));
     if (d.currentResist > 0) add("-" + num(d.currentResist * 100) + "% " + T("ui.current"));
     return s;
 }
@@ -412,7 +436,7 @@ void Ui::characterTab(Game& g, Rectangle r) {
     line("ui.health", num(g.player().hp) + " / " + num(g.maxHealth()));
     line("ui.stamina", num(g.maxStamina()));
     line("ui.spirit", num(g.player().spiritPoints) + " / " + num(g.maxSpirit()));
-    line("ui.light_damage", num(Game::damage(g.content().attacks.at("player_light").damage, g.weaponMultiplier(), c.strength, 0)));
+    line("ui.light_damage", num(Game::damage(g.content().attacks.at("player_light").damage, g.weaponMultiplier() * (1 + g.charms(&ItemDef::damageBonus)), c.strength, 0)));
     line("ui.defense", num(g.defense()));
     y = r.y + 104; x += 184;
     text(T("ui.reputation"), x, y, pal::darkRed); y += 16;
@@ -430,7 +454,7 @@ void Ui::itemsTab(Game& g, Rectangle r) {
     auto& c = g.character();
     std::vector<std::string> ids;
     std::vector<Row> rows;
-    for (const char* kind : {"weapon", "armor", "charm", "consumable", "ore", "key"})
+    for (const char* kind : {"weapon", "armor", "charm", "blessing", "consumable", "ore", "key"})
         for (auto& s : c.items) {
             auto& d = g.content().items.at(s.id);
             if (d.kind != kind) continue;
@@ -449,41 +473,98 @@ void Ui::itemsTab(Game& g, Rectangle r) {
     text(T("ui.charm_note"), r.x + 248, r.y + r.height - 12, pal::brown, true);
 }
 
-// Unfinished quests, the main story first.
+// Unfinished quests: the main story first, and within it the latest act first, so that the reminder points onward
+// rather than back at an old loose end.
 std::vector<std::string> Ui::openQuests(const Game& g) const {
     std::vector<std::string> out;
-    for (bool wanted : {true, false}) for (auto& [id, stage] : g.world().stages) {
-        auto& q = g.content().quests.at(id);
-        auto* s = q.stage(stage);
-        if (q.main == wanted && s && !s->end) out.push_back(id);
+    for (bool wanted : {true, false}) {
+        size_t from = out.size();
+        for (auto& [id, stage] : g.world().stages) {
+            auto& q = g.content().quests.at(id);
+            auto* s = q.stage(stage);
+            if (q.main == wanted && s && !s->end) out.push_back(id);
+        }
+        std::stable_sort(out.begin() + from, out.end(), [&](auto& a, auto& b) { return g.content().quests.at(a).act > g.content().quests.at(b).act; });
     }
     return out;
 }
 
 void Ui::questTab(Game& g, Rectangle r) {
-    if (g.world().stages.empty()) { text(T("ui.no_quests"), r.x, r.y, pal::brown); }
-    float y = r.y;
-    auto open = openQuests(g);
-    for (size_t i = 0; i < open.size(); i++) {   // the first in full, the others smaller
-        auto& q = g.content().quests.at(open[i]);
-        text(T(q.name), r.x, y, pal::darkRed); y += i ? 15 : 18;
-        y = paragraph(T(q.stage(g.world().stage(open[i]))->text), r.x, y, r.width, pal::ink, i > 0) + 8;
+    const float listW = 200;
+    auto fit = [&](std::string s, const std::string& right) {   // a long name is cut short rather than run into its status
+        float room = listW - 24 - (right.empty() ? 0 : width(right) + 8);
+        if (width(s) <= room) return s;
+        while (!s.empty() && width(s + "..") > room) s.pop_back();
+        while (!s.empty() && s.back() == ' ') s.pop_back();
+        return s + "..";
+    };
+    // the powers sit under the list; they take the room their text needs
+    float powersH = 54;
+    if (!g.world().powers.empty()) {
+        powersH = 6;
+        for (auto& id : g.world().powers) powersH += 21 + 12.f * wrap(T(g.content().powers.at(id).text), r.width - 22, true).size();
+        powersH = std::max(54.f, powersH);
+    }
+    std::vector<std::string> ids = openQuests(g);
+    std::vector<Row> rows;
+    for (auto& id : ids) {
+        auto& q = g.content().quests.at(id);
+        std::string mark = q.main ? "*" : "";
+        rows.push_back({fit(T(q.name), mark), mark, true, "", pal::darkRed});
     }
     for (auto& [id, stage] : g.world().stages) {
         auto& q = g.content().quests.at(id);
         if (!q.stage(stage)->end) continue;
-        if (open.empty() && g.world().stages.size() == 1) { text(T(q.name), r.x, y, pal::darkRed); y = paragraph(T(q.stage(stage)->text), r.x, y + 18, r.width) + 8; continue; }
-        text(T(q.name), r.x, y, pal::brown, true); text(T("ui.done"), r.x + r.width, y, pal::deepJade, true, 2); y += 14;
+        ids.push_back(id);
+        rows.push_back({fit(T(q.name), T("ui.done")), T("ui.done"), true, "", pal::deepJade});
     }
-    // what the player has learned so far
-    static const std::pair<const char*, const char*> clues[] = {{"river.heard_of_promise", "ui.clue_promise"}, {"river.heard_of_seal", "ui.clue_seal"}, {"river.fisher.favor", "ui.clue_fisher"}};
-    if (!g.world().flag("river.catfish.outcome"))
-        for (auto& [flag, key] : clues) if (g.world().flag(flag)) { DrawRectangleRec({r.x + 2, y + 5, 3, 3}, pal::red); y = paragraph(T(key), r.x + 12, y, r.width - 12, pal::brown) + 3; }
-    y = std::max(y + 8, r.y + 150);
-    for (auto& id : g.world().powers) {
-        auto& p = g.content().powers.at(id);
-        icon(p.icon, r.x, y); text(T(p.name) + "  [" + controls_.label(settings_, ActPower) + "]", r.x + 22, y + 2, pal::darkRed);
-        y = paragraph(T(p.text), r.x + 22, y + 18, r.width - 22, pal::brown) + 6;
+    if (ids.empty()) {
+        text(T("ui.no_quests"), r.x, r.y, pal::brown);
+    } else {
+        list("quests", {r.x - 6, r.y, listW, r.height - powersH - 8}, rows, false, 18);
+        const std::string& sel = ids[std::clamp(cursors_["quests"], 0, (int)ids.size() - 1)];
+        auto& q = g.content().quests.at(sel);
+        auto* st = q.stage(g.world().stage(sel));
+        float dx = r.x + listW + 14, dw = r.width - listW - 14;
+        DrawRectangleRec({r.x + listW + 5, r.y, 1, r.height - powersH - 6}, Fade(pal::brown, .35f));
+        text(T(q.name), dx, r.y, pal::darkRed);
+        if (st && st->end) text(T("ui.done"), dx + dw, r.y, pal::deepJade, true, 2);
+        float y = paragraph(st ? T(st->text) : "", dx, r.y + 18, dw, pal::ink) + 8;
+
+        struct Clue { const char* quest; const char* flag; const char* stop; const char* key; };
+        static const Clue clues[] = {
+            {"stolen_river", "river.heard_of_promise", "river.catfish.outcome", "ui.clue_promise"},
+            {"stolen_river", "river.heard_of_seal", "river.catfish.outcome", "ui.clue_seal"},
+            {"stolen_river", "river.fisher.favor", "river.catfish.outcome", "ui.clue_fisher"},
+            {"pearl_tax", "sea.tax.doubled", "sea.tax.outcome", "ui.clue_tax_ledger"},
+            {"pearl_tax", "sea.fleet.roll_read", "sea.fleet.outcome", "ui.clue_muster_roll"},
+            {"sea_throne", "sea.trench.sluice_found", "sea.steadied", "ui.clue_trench_sluice"},
+            {"sea_throne", "sea.palace.favor", "sea.steadied", "ui.clue_palace_favor"},
+            {"empty_granary", "plain.ledger_seen", "plain.grain.outcome", "ui.clue_granary_ledger"},
+            {"empty_granary", "sky.rain_receipts", "", "ui.clue_rain_receipts"},
+            {"three_faces", "ridge.saw_third_door", "ridge.faces.outcome", "ui.clue_third_door"},
+            {"three_faces", "sky.stele_read", "", "ui.clue_cloud_stele"},
+        };
+        for (auto& cl : clues) {
+            if (sel != cl.quest || !g.world().flag(cl.flag)) continue;
+            if (cl.stop[0] && g.world().flag(cl.stop)) continue;
+            if (y > r.y + r.height - powersH - 22) break;
+            DrawRectangleRec({dx + 2, y + 4, 3, 3}, pal::red);
+            y = paragraph(T(cl.key), dx + 10, y, dw - 10, pal::brown, true) + 3;
+        }
+    }
+
+    float py = r.y + r.height - powersH;
+    if (!g.world().powers.empty()) {
+        DrawRectangleRec({r.x, py - 4, r.width, 1}, Fade(pal::brown, .35f));
+        for (auto& id : g.world().powers) {
+            auto& p = g.content().powers.at(id);
+            std::string keys;
+            for (auto& k : p.keys)
+                for (int a = 0; a < ActCount; a++) if (k == ACTION_IDS[a]) keys += (keys.empty() ? "" : " + ") + controls_.label(settings_, a);
+            icon(p.icon, r.x, py); text(T(p.name) + "  [" + keys + "]", r.x + 22, py + 2, pal::darkRed);
+            py = paragraph(T(p.text), r.x + 22, py + 17, r.width - 22, pal::brown, true) + 4;
+        }
     }
 }
 
@@ -537,8 +618,8 @@ void Ui::shop(Game& g) {
         int cost = g.upgradePrice(i.id);
         bool oreOnly = g.upgradeNeedsOre(i.id);
         ids.push_back(i.id);
-        std::string label = cost && g.ore() ? T(g.content().items.at(g.ore()->id).name) : cost && oreOnly ? T("ui.needs_ore") : cost ? std::to_string(cost) : T(i.upgrade < Game::MAX_UPGRADE ? "ui.shop_limit" : "ui.best");
-        rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), label, cost && (g.ore() || (!oreOnly && c.pearls >= cost)), d.icon});
+        std::string label = cost && oreOnly ? (g.ore() ? T(g.content().items.at(g.ore()->id).name) : T("ui.needs_ore")) : cost ? std::to_string(cost) : T(i.upgrade < Game::MAX_UPGRADE ? "ui.shop_limit" : "ui.best");
+        rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), label, cost && (oreOnly ? g.ore() != nullptr : c.pearls >= cost), d.icon});
     }
     int pick = list(shopTab_ ? "upgrade" : "buy", {r.x - 6, r.y + 22, 230, r.height - 30}, rows, false, 19);
     if (pick >= 0) { bool ok = shopTab_ ? g.upgrade(ids[pick]) : g.buy(ids[pick]); click(ok ? "coin" : "denied"); }

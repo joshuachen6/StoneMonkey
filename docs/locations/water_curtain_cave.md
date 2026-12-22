@@ -61,6 +61,10 @@ The tide pearl is a key item. It does not use one of the two charm slots.
 
 | Sea steadied (`sea.steadied`) | The pool drops below its first line, Young Monkey touches the water, and Mo comments on the sea's new ruler |
 
+### In the Reckoning
+
+The last wave of [the last stand](mountain_siege.md): the Six-Eared Macaque appears beside the stone chair (`macaque_point`). When he falls, the `epilogue` area tells what became of everyone. Grandmother Mo and the young monkey can be taken by the Underworld's list or fall in the finale; Old Whisker, if captured on the Burning Night, comes home after the Macaque falls.
+
 ## Plan checklist
 
 Not a major location, so the full list does not apply. It is a secret, a safe spot (`cave_shrine`) and a lead (Coral Shallows). Its landmark is the stone chair, which nobody sits in.

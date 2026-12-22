@@ -26,18 +26,18 @@ static bool farAway(const Enemy& e, Vec2 p) { return std::abs(e.pos.x - p.x) > 9
 
 // ---------------------------------------------------------------- finding the way
 
-bool Game::lineClear(Vec2 a, Vec2 b, float hw, bool walking) const {
+bool Game::lineClear(Vec2 a, Vec2 b, float hw, bool walking, bool flies) const {
     float d = dist(a, b);
     int steps = std::max(1, (int)(d / 5));
     for (int i = 0; i <= steps; i++) {
         Vec2 p = a + (b - a) * ((float)i / steps);
-        if (walking) { if (bodyBlocked(p, hw)) return false; }
+        if (walking) { if (bodyBlocked(p, hw, !flies)) return false; }
         else if (cell((int)std::floor(p.x / TILE), (int)std::floor((p.y - 3) / TILE)) == Cell::Solid) return false;
     }
     return true;
 }
 
-std::vector<Vec2> Game::findPath(Vec2 a, Vec2 b) const {
+std::vector<Vec2> Game::findPath(Vec2 a, Vec2 b, bool flies) const {
     int w = map_.width, h = map_.height;
     auto cellOf = [&](Vec2 p) { return std::clamp((int)((p.y - 3) / TILE), 0, h - 1) * w + std::clamp((int)(p.x / TILE), 0, w - 1); };
     int start = cellOf(a), goal = cellOf(b);
@@ -55,7 +55,8 @@ std::vector<Vec2> Game::findPath(Vec2 a, Vec2 b) const {
         int x = c % w, y = c / w;
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
             if (!dx && !dy) continue;
-            if (cell(x + dx, y + dy) != Cell::Open || cell(x + dx, y) != Cell::Open || cell(x, y + dy) != Cell::Open) continue;
+            auto walkable = [&](int cx, int cy) { Cell k = cell(cx, cy); return k == Cell::Open || (flies && k == Cell::Gap); };
+            if (!walkable(x + dx, y + dy) || !walkable(x + dx, y) || !walkable(x, y + dy)) continue;
             int n = (y + dy) * w + x + dx;
             float g = cost[c] + (dx && dy ? 1.414f : 1.f);
             if (g < cost[n] - 1e-4f) { cost[n] = g; from[n] = c; open.push({g + guess(n), n}); }
@@ -72,8 +73,8 @@ std::vector<Vec2> Game::findPath(Vec2 a, Vec2 b) const {
 Vec2 Game::steer(Enemy& e, Vec2 goal) {
     if (dist(e.pos, goal) < 3) return {};
     if (e.pathTimer > 0) e.pathTimer--;
-    if (dist(e.pos, goal) < 400 && lineClear(e.pos, goal, e.def->halfWidth, true)) { e.path.clear(); return (goal - e.pos).norm(); }
-    if (e.pathTimer == 0 && searches_ < 4) { searches_++; e.pathTimer = 30; e.path = findPath(e.pos, goal); }
+    if (dist(e.pos, goal) < 400 && lineClear(e.pos, goal, e.def->halfWidth, true, e.def->flies)) { e.path.clear(); return (goal - e.pos).norm(); }
+    if (e.pathTimer == 0 && searches_ < 4) { searches_++; e.pathTimer = 30; e.path = findPath(e.pos, goal, e.def->flies); }
     while (!e.path.empty() && dist(e.pos, e.path.front()) < 6) e.path.erase(e.path.begin());
     return e.path.empty() ? Vec2{} : (e.path.front() - e.pos).norm();
 }
@@ -113,13 +114,22 @@ const AttackDef* Game::pickAttack(Enemy& e) {
         if (a.phase > e.phase || d < a.minRange || d > a.maxRange) continue;
         auto r = e.ready.find(id);
         if (r != e.ready.end() && r->second > (int)tick_) continue;
+        if (e.wet > 0 && a.element == "lightning") continue;                          // soaked: no spark
         if (e.last[0] == id && e.last[1] == id && e.def->attacks.size() > 1) continue;   // never three times in a row
+        if (!a.power.empty() && !world_.powers.count(a.power)) continue;                // a mirror cannot copy what the player cannot do
         if (a.shape == AttackDef::Projectile && !lineClear(e.pos, player_.pos, 2, false)) continue;
-        can.push_back(&a); total += a.weight;
+        int weight = a.weight;
+        if (e.def->mirror && !a.style.empty()) {   // the blows the player favours, three times over at most
+            float light = (float)world_.flag("rec.light"), heavy = (float)world_.flag("rec.heavy"), share = light + heavy > 0 ? (a.style == "light" ? light : heavy) / (light + heavy) : .5f;
+            weight = std::max(1, (int)std::lround(a.weight * (.5f + 2.5f * share)));
+        }
+        can.push_back(&a); total += weight;
+        weights_.push_back(weight);
     }
+    std::vector<int> weights; weights.swap(weights_);
     if (can.empty()) return nullptr;
     int roll = rng_.range(1, total);
-    for (auto* a : can) if ((roll -= a->weight) <= 0) return a;
+    for (size_t i = 0; i < can.size(); i++) if ((roll -= weights[i]) <= 0) return can[i];
     return can.back();
 }
 
@@ -144,6 +154,30 @@ void Game::enemyDecisions() {
                     emit("phase_changed", d.id, e.pos);
                 }
         }
+        // storm spirits slip away from anyone who gets close, unless they are wet
+        if (d.teleport > 0 && e.wet == 0 && (e.state == Enemy::Circle || e.state == Enemy::Chase) && gap < 40 && !playerDead && e.ready["teleport"] <= (int)tick_) {
+            Vec2 away = (e.pos - player_.pos).norm(); if (away.len() < .5f) away = {0, 1};
+            for (int k = 0; k < 8; k++) {
+                Vec2 q = player_.pos + directionVector((direction8(away) + (k % 2 ? k / 2 + 1 : -(k / 2))) % 8 + 8) * (d.keepDistance + 30);
+                if (bodyBlocked(q, d.halfWidth, !d.flies) || !lineClear(player_.pos, q, 2, false) || (!d.flies && !supported(q))) continue;
+                emit("teleported", d.id, e.pos); e.pos = q; e.goal = q; e.path.clear();
+                e.ready["teleport"] = (int)tick_ + d.teleport; emit("teleported", d.id, q);
+                break;
+            }
+        }
+        // a mirror steps aside from a blow it sees coming, as often as the player does, and to the side the player prefers
+        if (d.mirror && e.state == Enemy::Circle && player_.state == Player::Attack && player_.t == 1 && gap < 60 && e.ready["sidestep"] <= (int)tick_) {
+            float dodges = (float)world_.flag("rec.dodges"), blows = (float)(world_.flag("rec.light") + world_.flag("rec.heavy"));
+            float often = std::clamp(dodges / std::max(1.f, dodges + blows) * 1.5f, .2f, .75f);
+            float l = (float)world_.flag("rec.dodge_left"), r = (float)world_.flag("rec.dodge_right"), left = l + r > 0 ? l / (l + r) : .5f;
+            if (rng_.chance(often)) {
+                Vec2 f = (player_.pos - e.pos).norm(), side = rng_.chance(left) ? Vec2{f.y, -f.x} : Vec2{-f.y, f.x};
+                e.push += side * 5.f;
+                e.ready["sidestep"] = (int)tick_ + 50;
+                emit("sidestep", d.id, e.pos);
+            }
+        }
+        float keep = d.mirror ? mirrorDistance(d) : d.keepDistance;
         switch (e.state) {
             case Enemy::Idle: case Enemy::Patrol:
                 if (!playerDead && gap < (d.hides > 0 ? d.hides : d.sight) && !inIncense() && lineClear(e.pos, player_.pos, 2, false)) { wake(e); return; }
@@ -160,10 +194,10 @@ void Game::enemyDecisions() {
                 break;
             case Enemy::Chase:
                 e.goal = player_.pos;
-                if (gap < d.keepDistance + 30 && lineClear(e.pos, player_.pos, 2, false)) { e.state = Enemy::Circle; e.t = 0; }
+                if (gap < keep + 30 && lineClear(e.pos, player_.pos, 2, false)) { e.state = Enemy::Circle; e.t = 0; }
                 break;
             case Enemy::Circle: {
-                if (gap > d.keepDistance + 90) { e.state = Enemy::Chase; e.t = 0; break; }
+                if (gap > keep + 90) { e.state = Enemy::Chase; e.t = 0; break; }
                 e.facing = (player_.pos - e.pos).norm();
                 if (e.rest > 0) e.rest--;
                 if (e.rest == 0 && takeToken(e)) {
@@ -183,10 +217,10 @@ void Game::enemyDecisions() {
                 }
                 // circle at a comfortable distance
                 Vec2 out = (e.pos - player_.pos).norm(), side{-out.y * e.turn, out.x * e.turn};
-                float want = std::clamp((d.keepDistance - gap) / 14, -1.f, 1.f);
+                float want = std::clamp((keep - gap) / 14, -1.f, 1.f);
                 Vec2 step = (side * .7f + out * want).norm();
                 Vec2 goal = e.pos + step * 14;
-                if (bodyBlocked(goal, d.halfWidth) || (e.t % 160 == 0 && rng_.chance(.4f))) e.turn = -e.turn;
+                if (bodyBlocked(goal, d.halfWidth, !d.flies) || (e.t % 160 == 0 && rng_.chance(.4f))) e.turn = -e.turn;
                 else e.goal = goal;
                 break;
             }
@@ -199,6 +233,12 @@ void Game::enemyTimers() {
     enemies_.each([&](Enemy& e) {
         if (farAway(e, player_.pos)) return;
         e.t++;
+        if (e.wet > 0) e.wet--;
+        if (e.state == Enemy::Attack && e.wet > 0 && e.attack->element == "lightning" && e.t <= e.attack->windup) {   // the spark drowns
+            e.state = Enemy::Circle; e.t = 0; e.attack = nullptr; e.token = 0; e.rest = 30;
+            emit("fizzled", e.def->id, e.pos);
+            return;
+        }
         if (e.state == Enemy::Staggered && e.t > STAGGER_TICKS) { e.state = Enemy::Circle; e.t = 0; e.rest = 20; }
         if (e.state != Enemy::Attack) return;
         auto& a = *e.attack;
@@ -242,14 +282,15 @@ void Game::enemyMovement() {
         if (d < r && player_.state != Player::Dodge && player_.state != Player::Vault) {
             Vec2 n = d > .1f ? (e.pos - player_.pos).norm() : Vec2{0, 1};
             apart += n * ((r - d) * .15f);
-            move(player_.pos, n * (-(r - d) * .1f), 5);
+            move(player_.pos, n * (-(r - d) * .1f), 5, false);
         }
         // sea folk know better than to step into a stream they cannot walk out of; a hard hit can still send them in
         if (Vec2 step = v + apart; map_.sea && step.len() > 0 && !e.def->boss() && sweptAway(e.pos + step + step.norm() * 2, e.def->speed) && !sweptAway(e.pos, e.def->speed)) {
             v = apart = {}; e.moving = false;
             if (e.state == Enemy::Patrol) { e.state = Enemy::Idle; e.t = 0; }
         }
-        move(e.pos, v + apart + e.push, e.def->halfWidth);
+        if (!map_.gaps) move(e.pos, v + apart + e.push, e.def->halfWidth);
+        else { move(e.pos, v + apart, e.def->halfWidth, !e.def->flies); move(e.pos, e.push, e.def->halfWidth, false); }   // a blow can send it over the edge
         e.push = e.push * .8f;
     });
 }
