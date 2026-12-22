@@ -196,7 +196,13 @@ TEST_CASE("going quietly: the regalia is taken, the monkey wakes in the pen, and
     CHECK(g.world().flag("demons.infamy") == 5);
     CHECK(g.world().stage("regalia_four_seas") == "confiscated");
     CHECK(g.objectActive(npc(g, "pen_gate")));
-    use(g, "jailer"); finish(g);
+    // out of the pen as a player would: walk to the sparking gate from where Lei left you, and call the jailer there
+    Input east; east.move = {1, 0};
+    step(g, 60, east);
+    REQUIRE(g.interactTarget() == npc(g, "pen_gate"));
+    Input call; call.interact = true; step(g, 1, call);
+    REQUIRE(g.mode() == Mode::Dialogue);
+    finish(g);
     CHECK(g.character().count("trial_summons") == 1);
     CHECK_FALSE(g.objectActive(npc(g, "pen_gate")));
     // no cloud: the edge is only a fall, and Groom Ma is the way to one

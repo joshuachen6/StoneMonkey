@@ -8,6 +8,44 @@ using namespace sm;
 static std::string replaceAll(std::string s, const std::string& a, const std::string& b) { for (size_t p = 0; (p = s.find(a, p)) != std::string::npos; p += b.size()) s.replace(p, a.size(), b); return s; }
 static std::string num(float v) { return std::to_string((int)std::lround(v)); }
 
+// ---- UTF-8 helpers for CJK wrapping, truncation and typewriter animation
+static uint32_t nextUtf8(const std::string& s, size_t& i) {
+    unsigned char b = (unsigned char)s[i];
+    if ((b & 0x80) == 0) { i += 1; return b; }
+    if ((b & 0xE0) == 0xC0 && i + 1 < s.size()) { uint32_t cp = ((b & 0x1F) << 6) | ((unsigned char)s[i + 1] & 0x3F); i += 2; return cp; }
+    if ((b & 0xF0) == 0xE0 && i + 2 < s.size()) { uint32_t cp = ((b & 0x0F) << 12) | (((unsigned char)s[i + 1] & 0x3F) << 6) | ((unsigned char)s[i + 2] & 0x3F); i += 3; return cp; }
+    if ((b & 0xF8) == 0xF0 && i + 3 < s.size()) { uint32_t cp = ((b & 0x07) << 18) | (((unsigned char)s[i + 1] & 0x3F) << 12) | (((unsigned char)s[i + 2] & 0x3F) << 6) | ((unsigned char)s[i + 3] & 0x3F); i += 4; return cp; }
+    i += 1; return b;
+}
+static int utf8Len(const std::string& s) { int n = 0; for (size_t i = 0; i < s.size(); n++) nextUtf8(s, i); return n; }
+static std::string utf8Prefix(const std::string& s, int maxCp) {
+    if (maxCp <= 0) return {};
+    size_t i = 0;
+    for (int n = 0; n < maxCp && i < s.size(); n++) nextUtf8(s, i);
+    return s.substr(0, i);
+}
+static void utf8PopBack(std::string& s) {
+    while (!s.empty() && ((unsigned char)s.back() & 0xC0) == 0x80) s.pop_back();
+    if (!s.empty()) s.pop_back();
+}
+static bool isCjk(uint32_t cp) {
+    return (cp >= 0x2E80 && cp <= 0x9FFF) || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFF00 && cp <= 0xFFEF) || (cp >= 0x3000 && cp <= 0x303F);
+}
+static bool isClosingPunct(uint32_t cp) {
+    switch (cp) {
+        case 0x3001: case 0x3002: case 0x300B: case 0x3011: case 0xFF01: case 0xFF09: case 0xFF0C:
+        case 0xFF1A: case 0xFF1B: case 0xFF1F: case 0x2019: case 0x201D: case 0x2014: case 0x2026:
+        case 0x00B7: case '.': case ',': case '!': case '?': case ';': case ':': case ')': case ']': return true;
+        default: return false;
+    }
+}
+static bool isOpeningPunct(uint32_t cp) {
+    switch (cp) {
+        case 0x300A: case 0x3010: case 0xFF08: case 0x2018: case 0x201C: case '(': case '[': return true;
+        default: return false;
+    }
+}
+
 // ---------------------------------------------------------------- parts
 
 void Ui::panel(Rectangle r, Skin skin) {
@@ -34,13 +72,60 @@ void Ui::outlined(const std::string& s, float x, float y, Color c, bool sm, int 
 
 std::vector<std::string> Ui::wrap(const std::string& s, float w, bool sm) const {
     std::vector<std::string> out;
-    std::istringstream in(s);
-    std::string word, line;
-    while (in >> word) {
-        std::string next = line.empty() ? word : line + " " + word;
-        if (width(next, sm) > w && !line.empty()) { out.push_back(line); line = word; } else line = next;
+    struct Tok { std::string text; bool spaceBefore; };
+    size_t pos = 0;
+    while (pos <= s.size()) {
+        size_t nl = s.find('\n', pos);
+        std::string para = s.substr(pos, nl == std::string::npos ? std::string::npos : nl - pos);
+        std::vector<Tok> toks;
+        bool pendingSpace = false;
+        std::string carryOpen;
+        for (size_t i = 0; i < para.size();) {
+            size_t start = i;
+            uint32_t cp = nextUtf8(para, i);
+            if (cp == ' ' || cp == '\t' || cp == '\r') { pendingSpace = true; continue; }
+            if (isOpeningPunct(cp)) {
+                if (carryOpen.empty() && !toks.empty() && pendingSpace) carryOpen = " ";
+                carryOpen += para.substr(start, i - start);
+                pendingSpace = false;
+                continue;
+            }
+            std::string piece;
+            bool sp = pendingSpace; pendingSpace = false;
+            if (isCjk(cp)) {
+                piece = para.substr(start, i - start);
+            } else {
+                while (i < para.size()) {
+                    size_t peek = i;
+                    uint32_t nc = nextUtf8(para, peek);
+                    if (nc == ' ' || nc == '\t' || nc == '\r' || isCjk(nc) || isOpeningPunct(nc)) break;
+                    i = peek;
+                }
+                piece = para.substr(start, i - start);
+            }
+            if (!carryOpen.empty()) {
+                if (carryOpen[0] == ' ') { sp = true; carryOpen.erase(0, 1); }
+                piece = carryOpen + piece;
+                carryOpen.clear();
+            }
+            // Attach trailing closing punctuation (e.g. ，。？！”》) to the preceding token so it never starts a new line.
+            if (isClosingPunct(cp) && !sp && !toks.empty()) { toks.back().text += piece; continue; }
+            toks.push_back({piece, sp});
+        }
+        if (!carryOpen.empty()) {
+            if (!toks.empty()) toks.back().text += carryOpen;
+            else toks.push_back({carryOpen, false});
+        }
+        std::string line;
+        for (auto& t : toks) {
+            std::string next = line.empty() ? t.text : (t.spaceBefore ? line + " " + t.text : line + t.text);
+            if (width(next, sm) > w && !line.empty()) { out.push_back(line); line = t.text; }
+            else line = next;
+        }
+        if (!line.empty() || nl != std::string::npos) out.push_back(line);
+        if (nl == std::string::npos) break;
+        pos = nl + 1;
     }
-    if (!line.empty()) out.push_back(line);
     return out;
 }
 
@@ -48,9 +133,9 @@ float Ui::paragraph(const std::string& s, float x, float y, float w, Color c, bo
     float step = sm ? 12 : 15;
     for (auto& l : wrap(s, w, sm)) {
         if (maxChars == 0) break;
-        std::string part = maxChars < 0 ? l : l.substr(0, maxChars);
+        std::string part = maxChars < 0 ? l : utf8Prefix(l, maxChars);
         text(part, x, y, c, sm);
-        if (maxChars > 0) maxChars = std::max(0, maxChars - (int)l.size() - 1);
+        if (maxChars > 0) maxChars = std::max(0, maxChars - utf8Len(l));
         y += step;
     }
     return y;
@@ -308,7 +393,7 @@ void Ui::dialogue(Game& g) {
     if (n != shown_) { shown_ = n; typed_ = 0; cursors_["dialogue"] = 0; }
     bool narrator = n->speaker.empty();
     const std::string& body = T(n->text);
-    bool done = typed_ >= (float)body.size();
+    bool done = typed_ >= (float)utf8Len(body);
     if (!done && clock_ % 5 == 0 && settings_.textSpeed < 3) res_.play("talk", .6f, narrator ? .8f : .9f + (float)(n->speaker.size() % 5) * .08f);
 
     auto cs = g.choices();
@@ -494,7 +579,7 @@ void Ui::questTab(Game& g, Rectangle r) {
     auto fit = [&](std::string s, const std::string& right) {   // a long name is cut short rather than run into its status
         float room = listW - 24 - (right.empty() ? 0 : width(right) + 8);
         if (width(s) <= room) return s;
-        while (!s.empty() && width(s + "..") > room) s.pop_back();
+        while (!s.empty() && width(s + "..") > room) utf8PopBack(s);
         while (!s.empty() && s.back() == ' ') s.pop_back();
         return s + "..";
     };
@@ -666,14 +751,15 @@ void Ui::title(Game& g) {
     DrawRectangleGradientV(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .25f), Fade(pal::ink, .85f));
     if (sub_ == SettingsSub || sub_ == KeysSub) { settingsScreen(); return; }
     if (sub_ == LoadSub) { slotScreen(g, false); return; }
-    const char* big = "Stone Monkey";
-    float w = MeasureTextEx(res_.body, big, BODY_SIZE * 4, 0).x;
+    const std::string& big = T("ui.title_main");
+    float w = MeasureTextEx(res_.body, big.c_str(), BODY_SIZE * 4, 0).x;
     float x = std::round((VIEW_W - w) / 2);
-    for (auto [dx, dy] : {std::pair{-4, 0}, {4, 0}, {0, -4}, {0, 4}, {4, 4}, {-4, -4}, {4, -4}, {-4, 4}, {4, 8}, {0, 8}}) DrawTextEx(res_.body, big, {x + dx, 50.f + dy}, BODY_SIZE * 4, 0, pal::ink);
-    DrawTextEx(res_.body, big, {x, 50}, BODY_SIZE * 4, 0, pal::gold);
-    float cw = MeasureTextEx(res_.body, "石猴", BODY_SIZE * 2, 0).x;
+    for (auto [dx, dy] : {std::pair{-4, 0}, {4, 0}, {0, -4}, {0, 4}, {4, 4}, {-4, -4}, {4, -4}, {-4, 4}, {4, 8}, {0, 8}}) DrawTextEx(res_.body, big.c_str(), {x + dx, 50.f + dy}, BODY_SIZE * 4, 0, pal::ink);
+    DrawTextEx(res_.body, big.c_str(), {x, 50}, BODY_SIZE * 4, 0, pal::gold);
+    const std::string& sub = T("ui.title_sub");
+    float cw = MeasureTextEx(res_.body, sub.c_str(), BODY_SIZE * 2, 0).x;
     DrawRectangleRec({std::round((VIEW_W - cw) / 2) - 8, 118, cw + 16, 30}, pal::darkRed);
-    DrawTextEx(res_.body, "石猴", {std::round((VIEW_W - cw) / 2), 117}, BODY_SIZE * 2, 0, pal::cream);
+    DrawTextEx(res_.body, sub.c_str(), {std::round((VIEW_W - cw) / 2), 117}, BODY_SIZE * 2, 0, pal::cream);
     view_.drawCharacter("stone_monkey", "special", clock_ / 6 % 48 < 16 ? clock_ / 6 % 48 : 0, 0, {VIEW_W / 2.f - 160, 268}, WHITE, 4);
     view_.drawCharacter("catfish", "idle", clock_ / 13 % 4, 7, {VIEW_W / 2.f + 164, 272}, WHITE, 3);
 
@@ -778,30 +864,32 @@ bool Ui::settingsScreen() {
         if (cancelled()) sub_ = SettingsSub;
         return true;
     }
-    Rectangle w{160, 34, 320, 286};
+    Rectangle w{160, 26, 320, 304};
     panel(w);
-    text(T("ui.settings"), w.x + w.width / 2, w.y + 20, pal::darkRed, false, 1);
+    text(T("ui.settings"), w.x + w.width / 2, w.y + 18, pal::darkRed, false, 1);
     static const char* speeds[] = {"ui.slow", "ui.normal", "ui.fast", "ui.instant"};
     auto& levels = content_->difficulties;
     int level = 0, count = (int)levels.size();
     for (int i = 0; i < count; i++) if (levels[i].id == settings_.difficulty) level = i;
-    std::vector<Row> rows{{T("ui.difficulty"), T(levels[level].name)}, {T("ui.music"), percent(settings_.music)}, {T("ui.sound"), percent(settings_.sound)}, {T("ui.text_speed"), T(speeds[settings_.textSpeed])},
+    std::string langVal = T(settings_.language == "zh" ? "ui.lang_zh" : "ui.lang_en");
+    std::vector<Row> rows{{T("ui.language"), langVal}, {T("ui.difficulty"), T(levels[level].name)}, {T("ui.music"), percent(settings_.music)}, {T("ui.sound"), percent(settings_.sound)}, {T("ui.text_speed"), T(speeds[settings_.textSpeed])},
                           {T("ui.shake"), onOff(settings_.shake)}, {T("ui.fullscreen"), onOff(settings_.fullscreen)}, {T("ui.controls"), "..."}, {T("ui.back"), ""}};
-    int pick = list("settings", {w.x + 20, w.y + 46, w.width - 40, 162}, rows, false, 20);
+    int pick = list("settings", {w.x + 20, w.y + 42, w.width - 40, 182}, rows, false, 20);
     int at = cursors_["settings"], step = controls_.nav.right ? 1 : controls_.nav.left ? -1 : 0;
-    if (pick >= 0 && pick < 6) step = 1;
+    if (pick >= 0 && pick < 7) step = 1;
     if (step) {
         auto cycle = [&](float& v) { v = std::round((v + step * .1f) * 10) / 10; if (v > 1.01f) v = pick >= 0 ? 0 : 1; if (v < 0) v = 0; };
-        if (at == 0) settings_.difficulty = levels[pick >= 0 ? (level + 1) % count : std::clamp(level + step, 0, count - 1)].id;
-        if (at == 1) cycle(settings_.music);
-        if (at == 2) cycle(settings_.sound);
-        if (at == 3) settings_.textSpeed = (settings_.textSpeed + step + 4) % 4;
-        if (at == 4) settings_.shake = !settings_.shake;
-        if (at == 5) settings_.fullscreen = !settings_.fullscreen;
+        if (at == 0) settings_.language = settings_.language == "zh" ? "en" : "zh";
+        if (at == 1) settings_.difficulty = levels[pick >= 0 ? (level + 1) % count : std::clamp(level + step, 0, count - 1)].id;
+        if (at == 2) cycle(settings_.music);
+        if (at == 3) cycle(settings_.sound);
+        if (at == 4) settings_.textSpeed = (settings_.textSpeed + step + 4) % 4;
+        if (at == 5) settings_.shake = !settings_.shake;
+        if (at == 6) settings_.fullscreen = !settings_.fullscreen;
         settings_.save(settingsFile_);
     }
-    if (at == 0) paragraph(T(levels[level].text), w.x + 32, w.y + 218, w.width - 64, pal::brown, true);
-    if (pick == 6) sub_ = KeysSub;
-    if (pick == 7 || cancelled()) sub_ = None;
+    if (at == 1) paragraph(T(levels[level].text), w.x + 28, w.y + 234, w.width - 56, pal::brown, true);
+    if (pick == 7) sub_ = KeysSub;
+    if (pick == 8 || cancelled()) sub_ = None;
     return true;
 }

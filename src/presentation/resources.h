@@ -29,7 +29,7 @@ constexpr Color ink{36, 32, 42, 255}, ink2{58, 52, 64, 255}, paper{232, 220, 196
 
 class Resources {
 public:
-    void load(const std::string& root);
+    void load(const std::string& root, const std::vector<int>& codepoints = {});
     void unload();
     const Texture2D& tex(const std::string& path);            // relative to assets/, without .png
     const Sheet& sheet(const std::string& character, const std::string& anim);

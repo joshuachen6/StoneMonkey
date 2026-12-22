@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
     std::string settingsFile = saveDir + "/settings.json";
     settings.load(settingsFile);
     Resources res;
-    res.load(root);
+    res.load(root, content.allCodepoints());
     Controls controls;
     View view(res, settings);
     view.init();
@@ -68,8 +68,13 @@ int main(int argc, char** argv) {
     const double TICK = 1.0 / sm::TICKS_PER_SECOND;
     double accumulator = 0;
     bool fullscreen = false;
+    std::string shownLang;
 
     while (!WindowShouldClose() && !ui.quitRequested) {
+        if (settings.language != shownLang) {
+            shownLang = settings.language;
+            SetWindowTitle(shownLang == "zh" ? "石猴 — Stone Monkey" : "Stone Monkey");
+        }
         if (IsKeyPressed(KEY_F11)) { settings.fullscreen = !settings.fullscreen; settings.save(settingsFile); }
         if (settings.fullscreen != fullscreen && script.empty()) { fullscreen = settings.fullscreen; ToggleBorderlessWindowed(); }
 

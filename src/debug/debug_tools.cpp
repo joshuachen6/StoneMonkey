@@ -41,7 +41,7 @@ void DebugTools::reload() {
     if (!fresh.errors.empty()) { log_ = "Not reloaded: " + fresh.errors[0]; return; }
     auto merge = [](auto& into, auto& from) { for (auto& [k, v] : from) into[k] = v; };
     merge(content_.attacks, fresh.attacks); merge(content_.enemies, fresh.enemies); merge(content_.items, fresh.items); merge(content_.shops, fresh.shops); merge(content_.powers, fresh.powers);
-    content_.difficulties = fresh.difficulties; content_.strings = fresh.strings; content_.scroll = fresh.scroll;
+    content_.difficulties = fresh.difficulties; content_.strings = fresh.strings; content_.locales = fresh.locales; content_.scroll = fresh.scroll;
     if (game_.mode() != Mode::Dialogue && game_.mode() != Mode::Shop) { content_.quests = fresh.quests; content_.dialogue = fresh.dialogue; }
     auto problems = checkContent(content_);
     log_ = problems.empty() ? "Reloaded. Content is fine." : "Reloaded with problems: " + problems[0];

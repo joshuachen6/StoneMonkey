@@ -160,10 +160,10 @@ def outer_heaven():
     m.guard("gate_guard_3", 44, 70, "gate_guard", dir=2, at=3)
     m.obj("npc", "captain_lei_gate", 51.5, 66, sprite="captain_lei", dialogue="lei_at_gate", dir=6, **{"if": on("sky.arrival", 2, "!=")})
     m.obj("sign", "cloud_edge", 48, 75.6, prop="cloud_edge_sign", dialogue="cloud_edge", solid=True)
-    for y in range(66, 72): m.wall(39, y); m.wall(43, y)
+    for y in range(65, 73): m.wall(39, y); m.wall(43, y)          # the sides run the full height, so the corners are walled too
     for x in range(40, 43): m.wall(x, 65); m.wall(x, 72)
     m.walls.pop((43, 68), None); m.block.discard((43, 68))
-    m.obj("barrier", "pen_gate", 43, 68, 1, 1, solid=True, prop="spark_gate_v", **{"if": off("sky.paroled") + on("sky.arrival", 1, "==")})
+    m.obj("barrier", "pen_gate", 43, 68, 1, 1, solid=True, prop="spark_gate_v", dialogue="jailer", **{"if": off("sky.paroled") + on("sky.arrival", 1, "==")})   # the jailer stands outside the bars: the gate is where a prisoner calls him
     m.obj("entry", "prison", 41, 69, dir=0)
     m.obj("npc", "jailer", 44.6, 69.5, sprite="celestial_guard", dialogue="jailer", dir=6)
     m.prop("stable", 55, 67, "building")

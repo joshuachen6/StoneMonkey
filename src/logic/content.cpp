@@ -221,6 +221,8 @@ Content Content::load(const std::string& root) {
     fs::path data = fs::path(root) / "data";
     parse(data / "factions.json", [&](const json& j) { for (auto& f : j) c.factions[f.at("id")] = f.at("name"); });
     parse(data / "text_en.json", [&](const json& j) { c.strings = j.get<std::map<std::string, std::string>>(); });
+    if (fs::exists(data / "text_zh.json"))
+        parse(data / "text_zh.json", [&](const json& j) { c.locales["zh"] = j.get<std::map<std::string, std::string>>(); });
     parse(data / "scroll_map.json", [&](const json& j) { c.scroll = parseScroll(j); });
     parse(data / "powers.json", [&](const json& j) {
         for (auto& p : j) c.powers[p.at("id")] = {p.at("id"), p.at("name"), p.at("text"), p.value("attack", ""), p.at("icon"), p.value("keys", std::vector<std::string>{"power"})};
@@ -238,9 +240,34 @@ Content Content::load(const std::string& root) {
     return c;
 }
 
-const std::string& Content::text(const std::string& key) const {
+const std::string& Content::text(const std::string& key, const std::string& lang) const {
+    if (!lang.empty() && lang != "en") {
+        if (auto loc = locales.find(lang); loc != locales.end()) {
+            if (auto it = loc->second.find(key); it != loc->second.end() && !it->second.empty()) return it->second;
+        }
+    }
     auto it = strings.find(key);
     return it == strings.end() ? key : it->second;
+}
+
+std::vector<int> Content::allCodepoints() const {
+    std::set<int> cps;
+    for (int ch = 32; ch < 127; ch++) cps.insert(ch);
+    auto scan = [&](const std::string& s) {
+        for (size_t i = 0; i < s.size();) {
+            unsigned char b = (unsigned char)s[i];
+            int cp = b; size_t len = 1;
+            if ((b & 0x80) == 0) { cp = b; len = 1; }
+            else if ((b & 0xE0) == 0xC0 && i + 1 < s.size()) { cp = ((b & 0x1F) << 6) | ((unsigned char)s[i + 1] & 0x3F); len = 2; }
+            else if ((b & 0xF0) == 0xE0 && i + 2 < s.size()) { cp = ((b & 0x0F) << 12) | (((unsigned char)s[i + 1] & 0x3F) << 6) | ((unsigned char)s[i + 2] & 0x3F); len = 3; }
+            else if ((b & 0xF8) == 0xF0 && i + 3 < s.size()) { cp = ((b & 0x07) << 18) | (((unsigned char)s[i + 1] & 0x3F) << 12) | (((unsigned char)s[i + 2] & 0x3F) << 6) | ((unsigned char)s[i + 3] & 0x3F); len = 4; }
+            if (cp >= 32) cps.insert(cp);
+            i += len;
+        }
+    };
+    for (auto& [k, v] : strings) scan(v);
+    for (auto& [lang, tbl] : locales) for (auto& [k, v] : tbl) scan(v);
+    return {cps.begin(), cps.end()};
 }
 
 // ------------------------------------------------------------------------------------------------ checker
@@ -398,6 +425,24 @@ struct Checker {
         for (auto& s : spawnPoints) if (!points.count(s[1])) fail(s[0], "spawns at an unknown point '" + s[1] + "'");
         for (auto& f : flagsRead) if (!flagsSet.count(f)) fail("flag " + f, "is tested but nothing sets it");
         for (auto& [id, d] : c.dialogue) if (!dialogueUsed.count(id)) fail("dialogue " + id, "is not used by any map");
+        for (auto& [lang, tbl] : c.locales) {
+            auto ph = [](const std::string& s) {
+                std::set<std::string> out;
+                for (size_t i = 0; (i = s.find('{', i)) != std::string::npos;) {
+                    size_t j = s.find('}', i + 1);
+                    if (j == std::string::npos) break;
+                    out.insert(s.substr(i, j - i + 1));
+                    i = j + 1;
+                }
+                return out;
+            };
+            for (auto& [k, en] : c.strings) {
+                auto it = tbl.find(k);
+                if (it == tbl.end() || it->second.empty()) fail("text_" + lang + ".json", "missing translation for '" + k + "'");
+                else if (ph(en) != ph(it->second)) fail("text_" + lang + ".json", "placeholder mismatch in '" + k + "'");
+            }
+            for (auto& [k, v] : tbl) if (!c.strings.count(k)) fail("text_" + lang + ".json", "unknown key '" + k + "'");
+        }
         for (auto& [k, v] : c.strings) if (k.rfind("dialogue.", 0) == 0 && !textUsed.count(k)) fail("text " + k, "is not used by any dialogue");
     }
 

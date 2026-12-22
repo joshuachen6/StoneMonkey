@@ -58,8 +58,16 @@ endif()
 # ---- the content checker runs with every build
 add_executable(check_content tests/check_content.cpp)
 target_link_libraries(check_content PRIVATE sm_logic)
-add_custom_target(content ALL COMMAND check_content ${CMAKE_SOURCE_DIR} COMMENT "Checking content")
-add_dependencies(stone_monkey content)
+if(NOT CMAKE_CROSSCOMPILING)   # a checker built for another system cannot run here: check with a native build instead
+  add_custom_target(content ALL COMMAND check_content ${CMAKE_SOURCE_DIR} COMMENT "Checking content")
+  add_dependencies(stone_monkey content)
+endif()
+if(WIN32)                       # no console window behind the game
+  set_target_properties(stone_monkey PROPERTIES WIN32_EXECUTABLE ON)
+  if(NOT MSVC)
+    target_link_options(stone_monkey PRIVATE -Wl,--subsystem,windows)   # some toolchains (zig) ignore the property
+  endif()
+endif()
 
 # ---- tests
 enable_testing()

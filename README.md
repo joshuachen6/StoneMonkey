@@ -54,6 +54,10 @@ The art has 32 pixels to a tile and is drawn on a 1280 by 720 picture. The game 
 To make the assets again (Python with Pillow and NumPy, plus ffmpeg), unpack both art packs and run, in this order:
 `tools/make_sprites.py <Jianghu folder> <Immortal Peaks folder>` (which uses `tools/sea_art.py`, `tools/ground_art.py`, `tools/extra_art.py`, `tools/sky_art.py` and `tools/reck_art.py`), `tools/make_maps.py <Jianghu folder>` (which uses `tools/ground_maps.py`, `tools/sky_maps.py` and `tools/reck_maps.py`), `tools/make_audio.py`.
 
+## A Windows download
+
+`tools/package_windows.sh` builds `dist/StoneMonkey-Windows.zip` on Linux: the game cross-compiled with zig (installed from PyPI into `build-windows/`, nothing system-wide), with its data, art, maps, licences and a player's readme (`tools/windows_readme.txt`). Players unzip it and run `Stone Monkey.exe`; Windows 10 or 11, nothing to install. `dist/` is not committed, because the zip holds the art.
+
 ## Licences
 
 - Art: **Jianghu** and **Jianghu: Immortal Peaks**, both by yusufkrtp, partly recoloured and combined. Their licences (`assets/JIANGHU_LICENSE.txt`, `assets/IMMORTAL_PEAKS_LICENSE.txt`) do not allow redistributing the assets, so `.gitignore` leaves out `assets/`, `docs/locations/maps/` and the zips. The second also forbids using the art to train AI models.

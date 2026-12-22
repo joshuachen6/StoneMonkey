@@ -20,6 +20,8 @@ void Settings::load(const std::string& file) {
         music = std::clamp(j.value("music", music), 0.f, 1.f); sound = std::clamp(j.value("sound", sound), 0.f, 1.f);
         textSpeed = std::clamp(j.value("text_speed", textSpeed), 0, 3);
         difficulty = j.value("difficulty", difficulty);
+        std::string lang = j.value("language", language);
+        language = (lang == "zh") ? "zh" : "en";
         shake = j.value("shake", shake); fullscreen = j.value("fullscreen", fullscreen);
         if (j.contains("bindings"))
             for (int i = 0; i < ActCount; i++)
@@ -28,7 +30,7 @@ void Settings::load(const std::string& file) {
 }
 
 void Settings::save(const std::string& file) const {
-    sm::json j{{"music", music}, {"sound", sound}, {"text_speed", textSpeed}, {"difficulty", difficulty}, {"shake", shake}, {"fullscreen", fullscreen}};
+    sm::json j{{"music", music}, {"sound", sound}, {"text_speed", textSpeed}, {"difficulty", difficulty}, {"language", language}, {"shake", shake}, {"fullscreen", fullscreen}};
     for (int i = 0; i < ActCount; i++) j["bindings"][ACTION_IDS[i]] = {bind[i].key, bind[i].mouse, bind[i].pad};
     std::error_code ec;
     std::filesystem::create_directories(std::filesystem::path(file).parent_path(), ec);

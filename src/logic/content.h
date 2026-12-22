@@ -148,12 +148,14 @@ struct Content {
     std::map<std::string, PowerDef> powers;
     std::map<std::string, std::string> factions;  // id -> name key
     std::map<std::string, std::string> strings;
+    std::map<std::string, std::map<std::string, std::string>> locales;  // lang -> (key -> localized text)
     std::vector<DifficultyDef> difficulties;      // from easy to hard
     ScrollMapDef scroll;
     std::vector<std::string> errors;              // problems met while loading
 
     static Content load(const std::string& root);  // root holds data/ and maps/
-    const std::string& text(const std::string& key) const;
+    const std::string& text(const std::string& key, const std::string& lang = "") const;
+    std::vector<int> allCodepoints() const;        // sorted unique Unicode codepoints used across all loaded text tables
 };
 
 // The content checker. An empty list means everything is consistent.

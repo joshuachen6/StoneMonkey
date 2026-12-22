@@ -33,7 +33,7 @@ private:
     int tabs(float x, float y, const std::vector<std::string>& names, int current);
     void hints(const std::string& s);
     bool cancelled();
-    const std::string& T(const std::string& key) const { return content_->text(key); }
+    const std::string& T(const std::string& key) const { return content_->text(key, settings_.language); }
 
     // ---- screens
     void hud(const sm::Game& g);

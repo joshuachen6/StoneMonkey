@@ -14,6 +14,7 @@ struct Settings {
     float music = .6f, sound = .8f;
     int textSpeed = 2;              // 0 slow, 1 normal, 2 fast, 3 at once
     std::string difficulty = "normal";   // an id in data/difficulty.json
+    std::string language = "en";         // "en" or "zh"
     bool shake = true, fullscreen = false;
     std::array<Binding, ActCount> bind;
     Settings();

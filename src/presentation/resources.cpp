@@ -1,15 +1,21 @@
 #include "resources.h"
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include "rlgl.h"
 
 void beginPicture(RenderTexture2D& target) { BeginTextureMode(target); rlScalef((float)ART, (float)ART, 1); }
 
-void Resources::load(const std::string& root) {
+void Resources::load(const std::string& root, const std::vector<int>& codepoints) {
     root_ = root + "/assets/";
     std::vector<int> cp;
     for (int c = 32; c < 127; c++) cp.push_back(c);
-    for (int c : {0x2014, 0x2013, 0x2026, 0x2018, 0x2019, 0x201C, 0x201D, 0xD7, 0xB7, 0x25B6, 0x25C0, 0x2022, 0x77F3, 0x7334}) cp.push_back(c);   // the last two are "stone monkey"
+    for (int c : {0x2014, 0x2013, 0x2026, 0x2018, 0x2019, 0x201C, 0x201D, 0xD7, 0xB7, 0x25B6, 0x25C0, 0x2022,
+                  0x3000, 0x3001, 0x3002, 0x300A, 0x300B, 0x3010, 0x3011, 0xFF01, 0xFF08, 0xFF09, 0xFF0C, 0xFF1A, 0xFF1B, 0xFF1F,
+                  0x77F3, 0x7334, 0x7B80, 0x4F53, 0x4E2D, 0x6587}) cp.push_back(c);
+    cp.insert(cp.end(), codepoints.begin(), codepoints.end());
+    std::sort(cp.begin(), cp.end());
+    cp.erase(std::unique(cp.begin(), cp.end()), cp.end());
     small = LoadFontEx((root_ + "fonts/fusion10.ttf").c_str(), (int)SMALL_SIZE, cp.data(), (int)cp.size());
     body = LoadFontEx((root_ + "fonts/fusion12.ttf").c_str(), (int)BODY_SIZE, cp.data(), (int)cp.size());
     SetTextureFilter(small.texture, TEXTURE_FILTER_POINT); SetTextureFilter(body.texture, TEXTURE_FILTER_POINT);

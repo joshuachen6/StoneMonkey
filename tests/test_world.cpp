@@ -361,3 +361,18 @@ TEST_CASE("one logic tick stays far below 4 ms on the largest map") {
     MESSAGE("mean tick " << mean << " ms, worst " << worst << " ms");
     CHECK(mean < 1.0);
 }
+
+TEST_CASE("Chinese localization covers every key and exposes CJK codepoints for font loading") {
+    auto& c = content();
+    REQUIRE(c.locales.count("zh") == 1);
+    CHECK(c.locales.at("zh").size() == c.strings.size());
+    CHECK(c.text("ui.title_main", "en") == "Stone Monkey");
+    CHECK(c.text("ui.title_main", "zh") == "石猴");
+    CHECK(c.text("ui.lang_zh", "zh") == "简体中文");
+    CHECK(c.text("nonexistent.key", "zh") == "nonexistent.key");
+    auto cps = c.allCodepoints();
+    CHECK(cps.size() > 1500);
+    CHECK(std::binary_search(cps.begin(), cps.end(), 0x77F3));  // 石
+    CHECK(std::binary_search(cps.begin(), cps.end(), 0x7334));  // 猴
+    CHECK(std::binary_search(cps.begin(), cps.end(), 0x9F99));  // 龙
+}

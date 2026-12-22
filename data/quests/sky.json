@@ -183,6 +183,12 @@
         "id": "patron_refused",
         "if": [{"flag": "heaven.refusals", "op": ">=", "value": 3}, {"flag": "heaven.enemy", "op": "==", "value": 0}],
         "effects": [{"flag": ["heaven.enemy", 1]}, {"message": "message.heaven_enemy"}]
+      },
+      {
+        "event": "map_entered",
+        "id": "outer_heaven",
+        "if": [{"flag": "sky.arrival", "op": "==", "value": 1}, {"flag": "sky.paroled", "op": "==", "value": 0}],
+        "effects": [{"message": "message.in_the_pen"}]
       }
     ]
   },
