@@ -541,7 +541,7 @@
       {"id": "found", "text": "quest.misfiled_village.found", "next": ["complete"]},
       {"id": "complete", "text": "quest.misfiled_village.complete", "end": true}
     ],
-    "on": []
+    "on": [{"event": "quest_stage", "id": "misfiled_village.complete", "effects": [{"essence": 300}]}]
   },
   {
     "id": "retired_star",
@@ -551,7 +551,7 @@
       {"id": "asked", "text": "quest.retired_star.asked", "next": ["complete"]},
       {"id": "complete", "text": "quest.retired_star.complete", "end": true}
     ],
-    "on": []
+    "on": [{"event": "quest_stage", "id": "retired_star.complete", "effects": [{"essence": 350}]}]
   },
   {
     "id": "groom_remembers",
@@ -561,6 +561,6 @@
       {"id": "asked", "text": "quest.groom_remembers.asked", "next": ["complete"]},
       {"id": "complete", "text": "quest.groom_remembers.complete", "end": true}
     ],
-    "on": []
+    "on": [{"event": "quest_stage", "id": "groom_remembers.complete", "effects": [{"essence": 400}]}]
   }
 ]

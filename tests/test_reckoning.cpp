@@ -523,15 +523,10 @@ static Game hall(uint64_t seed) {
     D::place(g, tile(20, 13)); g.update({}); g.takeEvents();
     return g;
 }
-// The Reckoning's gear: the Cloud Market's staff, upgraded twice, and the market's fire-rat cloak, at level 15.
-static bool fight(const char* foe, uint64_t seed, int mistakes, int level, int count, float* left) {
+// Minions and elites with the Reckoning's arrival setup, bosses with their Half setup (tests/setups.json).
+static bool fight(const char* foe, uint64_t seed, int mistakes, const nlohmann::json& setup, int count, float* left) {
     Game g = hall(seed);
-    auto& c = D::character(g);
-    c.level = level; c.vitality = (level - 1) / 2; c.strength = level / 2;
-    c.items.push_back({"star_iron_staff", 1, 2}); c.weapon = "star_iron_staff";
-    c.items.push_back({"ash_cloak", 1, 1}); c.armor = "ash_cloak";
-    D::world(g).powers.insert("growing_staff"); D::world(g).powers.insert("cloud");
-    D::player(g).hp = g.maxHealth();
+    equip(g, setup);
     for (int k = 0; k < count; k++) g.spawn(foe, g.player().pos + Vec2{60, k * 30.f - (count - 1) * 15.f});
     Bot b{mistakes};
     float low = 1;
@@ -545,24 +540,26 @@ static bool fight(const char* foe, uint64_t seed, int mistakes, int level, int c
     timeouts++;
     return false;
 }
-static void fights(std::initializer_list<std::pair<std::string, int>> foes, int level, bool boss) {
+static void fights(std::initializer_list<std::pair<std::string, int>> foes, bool boss) {
     for (auto& [name, n] : foes) {
         const char* foe = name.c_str();
         CAPTURE(foe);
+        auto& setup = boss ? bossSetup(name, "half") : arrival("reckoning");
+        int level = setup["level"];
         int careful = 0, careless = 0; float left = 0, sum = 0; timeouts = 0;
-        for (uint64_t s = 1; s <= 10; s++) { if (fight(foe, s, 0, level, n, &left)) { careful++; sum += left; } careless += fight(foe, s, 1, level, n, nullptr); }
+        for (uint64_t s = 1; s <= 10; s++) { if (fight(foe, s, 0, setup, n, &left)) { careful++; sum += left; } careless += fight(foe, s, 1, setup, n, nullptr); }
         MESSAGE(name << " x" << n << ", level " << level << ": careful play wins " << careful << "/10 (" << (careful ? (int)(sum / careful * 100) : 0) << "% health at the lowest); never dodging " << careless << "/10; " << timeouts << " ran out of time");
         CHECK(careful >= 8);
         if (boss) CHECK(careless <= 2);
     }
 }
-TEST_CASE("the Reckoning's soldiers and beasts can be beaten") { fights({{"clan_warrior", 2}, {"fire_imp", 2}, {"cinder_hound", 2}, {"risen_dead", 2}, {"grave_wisp", 2}, {"plains_bandit", 2}}, 15, false); }
-TEST_CASE("the Reckoning's elites can be beaten") { fights({{"bull_guard", 1}, {"ox_head", 1}, {"horse_face", 1}, {"macaque_shade", 1}}, 15, false); }
-TEST_CASE("the Bull Demon King can be beaten") { fights({{"bull_demon_king", 1}}, 16, true); }
-TEST_CASE("the Iron Fan Widow can be beaten at home") { fights({{"iron_fan_princess", 1}}, 16, true); }
-TEST_CASE("Judge Cui can be beaten") { fights({{"judge_cui", 1}}, 17, true); }
-TEST_CASE("the Six-Eared Macaque can be beaten") { fights({{"six_eared_macaque", 1}}, 18, true); }
-TEST_CASE("the Unwritten Macaque can be beaten") { fights({{"macaque_ascendant", 1}}, 18, true); }
+TEST_CASE("the Reckoning's soldiers and beasts can be beaten") { fights({{"clan_warrior", 2}, {"fire_imp", 2}, {"cinder_hound", 2}, {"risen_dead", 2}, {"grave_wisp", 2}, {"plains_bandit", 2}}, false); }
+TEST_CASE("the Reckoning's elites can be beaten") { fights({{"bull_guard", 1}, {"ox_head", 1}, {"horse_face", 1}, {"macaque_shade", 1}}, false); }
+TEST_CASE("the Bull Demon King can be beaten") { fights({{"bull_demon_king", 1}}, true); }
+TEST_CASE("the Iron Fan Widow can be beaten at home") { fights({{"iron_fan_princess", 1}}, true); }
+TEST_CASE("Judge Cui can be beaten") { fights({{"judge_cui", 1}}, true); }
+TEST_CASE("the Six-Eared Macaque can be beaten") { fights({{"six_eared_macaque", 1}}, true); }
+TEST_CASE("the Unwritten Macaque can be beaten") { fights({{"macaque_ascendant", 1}}, true); }
 
 TEST_CASE("the Gate of Shadows can be walked into from the graves") {
     Game g = listed();

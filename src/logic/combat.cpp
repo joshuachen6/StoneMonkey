@@ -6,12 +6,12 @@ namespace sm {
 static constexpr float WALK = 1.5f, SPRINT = 2.3f, DODGE_SPEED = 4.2f, SPRINT_COST = 12.f / 60, SPRINT_AGAIN = 20, CORNER = 7, STAMINA_REFILL = 35.f / 60;
 
 float Game::damage(float base, float weapon, int strength, float defense) {
-    float attack = base * weapon * (1 + 0.03f * strength);
+    float attack = base * weapon * (1 + 0.05f * strength);
     return std::max(1.f, attack * 100 / (100 + std::max(0.f, defense)));
 }
 
 bool Player::invincible() const {
-    return mercy > 0 || state == Vault || state == Dead || (state == Dodge && t <= (cloudDash ? Game::CLOUD_TICKS : Game::DODGE_INVINCIBLE));
+    return mercy > 0 || state == Vault || state == Dead || (state == Dodge && t <= (cloudDash ? cloudTicks : Game::DODGE_INVINCIBLE));
 }
 
 // ---------------------------------------------------------------- commands and states
@@ -47,7 +47,7 @@ void Game::startAction(Player::Action a, Vec2 aim) {
         if (cloud) p.spiritPoints -= CLOUD_COST;
         else if (!spend(25 * (1 - std::min(.6f, charms(&ItemDef::dodgeSaving))))) return;
         p.to = aim.len() > .1f ? aim.norm() : p.facing;
-        p.facing = p.to; p.state = Player::Dodge; p.t = 0; p.cloudDash = cloud;
+        p.facing = p.to; p.state = Player::Dodge; p.t = 0; p.cloudDash = cloud; p.cloudTicks = CLOUD_TICKS * (stronger("cloud") ? 2 : 1);
         emit(cloud ? "cloud_dash" : "dodge", "", p.pos);
         return;
     }
@@ -60,9 +60,10 @@ void Game::startAction(Player::Action a, Vec2 aim) {
     const AttackDef* def = nullptr;
     if (a == Player::PowerAction) {
         if (!world_.powers.count("growing_staff")) return;
-        def = &content_->attacks.at(content_->powers.at("growing_staff").attack);
+        auto& pw = content_->powers.at("growing_staff");
+        def = &content_->attacks.at(stronger("growing_staff") ? pw.strongerAttack : pw.attack);
         if (p.spiritPoints < def->spirit) { emit("denied", "ui.no_spirit", p.pos); return; }
-    } else def = &content_->attacks.at(a == Player::Light ? "player_light" : "player_heavy");
+    } else def = &content_->playerAttack(a == Player::Light || p.disarmed > 0 ? "player_light" : "player_heavy", p.disarmed > 0 ? "" : weaponTrait());   // bare hands: light blows only
     if (!spend((float)def->stamina)) return;
     p.spiritPoints -= def->spirit;
     if (aim.len() > .1f) p.facing = aim.norm();
@@ -74,6 +75,7 @@ void Game::playerTimers() {
     auto& p = player_;
     p.t++;
     if (p.mercy > 0) p.mercy--;
+    if (p.disarmed > 0 && --p.disarmed == 0) emit("rearmed", "", p.pos);
     p.sinceStamina++;
     if (p.sinceStamina > STAMINA_DELAY) p.stamina = std::min(maxStamina(), p.stamina + STAMINA_REFILL * (1 + charms(&ItemDef::staminaRegen)));
     auto finish = [&](int total) { if (p.t >= total) { p.state = Player::Free; p.t = 0; p.attack = nullptr; } };
@@ -83,7 +85,7 @@ void Game::playerTimers() {
             if (p.t == p.attack->windup + 1) emit("swing", p.attack->id, p.pos);
             finish(p.attack->total());
             break;
-        case Player::Dodge: finish(p.cloudDash ? CLOUD_TICKS + 6 : DODGE_INVINCIBLE + DODGE_RECOVERY); if (p.state == Player::Free) p.cloudDash = false; break;
+        case Player::Dodge: finish(p.cloudDash ? p.cloudTicks + 6 : DODGE_INVINCIBLE + DODGE_RECOVERY); if (p.state == Player::Free) p.cloudDash = false; break;
         case Player::Eat:
             if (p.t == EAT_WINDUP) {
                 give("peach", -1);
@@ -161,9 +163,9 @@ void Game::playerMovement(const Input& in) {
             p.stamina -= SPRINT_COST; p.sinceStamina = 0;
         }
         int cx = (int)(p.pos.x / TILE), cy = (int)((p.pos.y - 2) / TILE);
-        if (cell(cx, cy) == Cell::Open) { v = dir * speed; p.facing = dir.norm(); p.moving = true; }
+        if (cell(cx, cy) == Cell::Open || (cell(cx, cy) == Cell::Gap && onCloud(p.pos))) { v = dir * speed; p.facing = dir.norm(); p.moving = true; }   // a cloud is walked on like ground (task 13)
     } else if (p.state == Player::Dodge) {
-        float k = p.t <= (p.cloudDash ? CLOUD_TICKS : DODGE_INVINCIBLE) ? 1.f : .25f;
+        float k = p.t <= (p.cloudDash ? p.cloudTicks : DODGE_INVINCIBLE) ? 1.f : .25f;
         v = p.to * (DODGE_SPEED * k * (p.cloudDash ? 1.4f : 1.f));   // the cloud is faster as well as longer: about twice as far
     } else if (p.state == Player::Attack && p.t > p.attack->windup && p.t <= p.attack->windup + p.attack->active) {
         v = p.facing * p.attack->lunge;
@@ -251,9 +253,23 @@ Rect Game::cloudAt(size_t i, uint64_t t) const {
     return r;
 }
 
+// Standing counts the feet, not a point: they rest on a cloud while a third of their width overlaps it (task 13).
+static bool feetOn(Rect c, Vec2 p) {
+    const float half = 5, third = 2 * half / 3;
+    float over = std::min(p.x + half, c.x + c.w) - std::max(p.x - half, c.x);
+    return over >= third && p.y - 2 >= c.y && p.y - 2 < c.y + c.h;
+}
+
+bool Game::cloudAboutToMove(size_t i) const {
+    auto& o = map_.objects[i];
+    if (o.period <= 0 || o.pause <= 0) return false;
+    double pause = o.pause, half = o.period + pause, u = std::fmod((double)mapTicks_, 2 * half), into = std::fmod(u, half);
+    return into < pause && into >= pause - CLOUD_SHIMMER;
+}
+
 bool Game::onCloud(Vec2 p) const {
     for (size_t i = 0; i < map_.objects.size(); i++)
-        if (map_.objects[i].type == "cloud" && active_[i] && cloudAt(i, mapTicks_).contains({p.x, p.y - 2})) return true;
+        if (map_.objects[i].type == "cloud" && active_[i] && feetOn(cloudAt(i, mapTicks_), p)) return true;
     return false;
 }
 
@@ -268,18 +284,17 @@ void Game::cloudStep() {
     if (!map_.gaps) return;
     auto& p = player_;
     if (p.state == Player::Vault || p.state == Player::Dead) return;
-    Vec2 feet{p.pos.x, p.pos.y - 2};
     for (size_t i = 0; i < map_.objects.size(); i++) {
         if (map_.objects[i].type != "cloud" || !active_[i]) continue;
         Rect was = cloudAt(i, mapTicks_ - 1), now = cloudAt(i, mapTicks_);
-        if (!was.contains(feet)) continue;
+        if (!feetOn(was, p.pos)) continue;
         move(p.pos, {now.x - was.x, now.y - was.y}, 5, false);
         return;
     }
 }
 
 // Whoever is over the cloud sea with nothing under them falls. The player comes back where the ground was last firm, a little hurt;
-// an enemy is gone for good. Boots that stand on air give a moment's grace.
+// an enemy is gone for good. Everyone has a moment's grace (task 13), and boots that stand on air give a longer one.
 void Game::footing() {
     if (!map_.gaps) return;
     auto& p = player_;
@@ -289,7 +304,7 @@ void Game::footing() {
         bool firm = !onCloud(p.pos);
         for (Vec2 d : {Vec2{7, 0}, Vec2{-7, 0}, Vec2{0, 7}, Vec2{0, -5}}) firm = firm && supported(p.pos + d) && !onCloud(p.pos + d);
         if (firm) p.safe = p.pos;
-    } else if (++p.air > (int)charms(&ItemDef::airTicks)) fall();
+    } else if (++p.air > std::max(AIR_GRACE, (int)charms(&ItemDef::airTicks))) fall();
     enemies_.each([&](Enemy& e) {
         if (e.state == Enemy::Dead || e.def->flies || e.def->boss() || supported(e.pos)) return;
         emit("fell", e.def->id, e.pos);
@@ -299,7 +314,9 @@ void Game::footing() {
 
 void Game::fall() {
     auto& p = player_;
-    float cost = maxHealth() * .15f * (1 - std::min(.9f, charms(&ItemDef::fallSaving)));
+    bool fight = false;   // a fall costs less while no enemy is awake (task 13)
+    enemies_.each([&](const Enemy& e) { fight |= e.state != Enemy::Dead && e.state != Enemy::Idle && e.state != Enemy::Patrol && e.state != Enemy::Return; });
+    float cost = maxHealth() * (fight ? .15f : .05f) * (1 - std::min(.9f, charms(&ItemDef::fallSaving)));
     p.hp -= cost; p.air = 0; p.push = {}; p.cloudDash = false; p.attack = nullptr;
     emit("fell", "", p.pos, cost);
     if (p.hp <= 0) { p.hp = 0; p.state = Player::Dead; p.t = 0; emit("player_died", "", p.pos); return; }
@@ -350,7 +367,8 @@ void Game::lavaStep() {
     for (size_t i = 0; i < map_.objects.size(); i++) {
         auto& o = map_.objects[i];
         if (o.type != "lava") continue;
-        bool hot = active_[i] && o.period > 0 && std::fmod((double)mapTicks_ + o.delay, (double)o.period) < o.pause;
+        double t = lavaClock(i);
+        bool hot = active_[i] && o.period > 0 && t >= 0 && std::fmod(t, (double)o.period) < o.pause;
         if (hot == (bool)lavaHot_[i]) continue;
         lavaHot_[i] = hot; changed = true;
         emit(hot ? "lava_flowed" : "lava_cooled", o.id, o.rect.centre());
@@ -380,10 +398,18 @@ void Game::lavaStep() {
     });
 }
 
+double Game::lavaClock(size_t i) const {
+    auto& o = map_.objects[i];
+    if (o.boss.empty()) return (double)mapTicks_ + o.delay;
+    double since = -1;   // a boss's hazard keeps its own clock from the start of the second phase, so its first flow is always warned
+    enemies_.each([&](const Enemy& e) { if (e.def->id == o.boss && e.awake() && e.phase > 1) since = (double)e.phaseSince; });
+    return since < 0 ? -1e18 : (double)mapTicks_ - since - 90 - o.delay;
+}
+
 float Game::lavaWarning(size_t i) const {
     auto& o = map_.objects[i];
     if (o.type != "lava" || !active_[i] || lavaFlowing(i) || o.period <= 0) return 0;
-    double u = std::fmod((double)mapTicks_ + o.delay, (double)o.period), left = o.period - u;   // ticks until it flows again
+    double t = lavaClock(i), left = t < 0 ? -t : o.period - std::fmod(t, (double)o.period);   // ticks until it flows again
     return left > 90 ? 0.f : (float)(1 - left / 90);
 }
 
@@ -468,12 +494,20 @@ void Game::hitDetection() {
         if (e.state != Enemy::Attack || e.attack->hitAt(e.t) < 0) return;
         if (e.attack->shape == AttackDef::Projectile) { if (e.t == e.attack->windup + 1) enemyFire(e); return; }
         int strike = e.attack->hitAt(e.t);
+        if (ally_.def && ally_.hp > 0 && e.allyHits <= strike && inShape(*e.attack, e.pos, e.facing, e.aimPoint, ally_.pos, 5)) {   // the ally is in the way
+            e.allyHits = strike + 1;
+            float amount = e.attack->damage * e.weakDamage;
+            ally_.hp -= amount; ally_.flash = 8;
+            emit("ally_struck", ally_.def->id, ally_.pos, amount);
+            if (ally_.hp <= 0) { emit("message", ally_.def->down, ally_.pos); emit("ally_down", ally_.def->id, ally_.pos); }
+        }
         if (e.hitsDone > strike || p.invincible()) return;
         if (!inShape(*e.attack, e.pos, e.facing, e.aimPoint, p.pos, 5)) return;
         e.hitsDone = strike + 1;
         Vec2 from = e.attack->atTarget ? e.aimPoint : e.pos;
         AttackDef blow = *e.attack;
         if (e.def->mirror) blow.damage *= mirrorPower();
+        blow.damage *= e.weakDamage;
         if (e.attack->sideways) {   // aside, towards whichever side the player is on
             Vec2 side{-e.facing.y, e.facing.x};
             from = p.pos - side * ((p.pos - e.pos).dot(side) >= 0 ? 1.f : -1.f);
@@ -484,8 +518,8 @@ void Game::hitDetection() {
 
 void Game::hitEnemy(Enemy& e, const AttackDef& a, Vec2 from) {
     Vec2 dir = (e.pos - from).norm();
-    float amount = damage(a.damage, weaponMultiplier() * (1 + charms(&ItemDef::damageBonus)), character_.strength, e.def->defense + (e.def->mirror ? defense() * .5f : 0));   // a mirror wears what the player wears
-    float stagger = a.stagger;
+    float amount = damage(a.damage, (player_.disarmed > 0 ? BARE_HANDS : weaponMultiplier()) * (1 + charms(&ItemDef::damageBonus)), character_.strength, e.def->defense + (e.def->mirror ? defense() * .5f : 0));   // a mirror wears what the player wears
+    float stagger = a.stagger * e.weakStagger;
     if (e.def->blockDegrees > 0 && e.state != Enemy::Staggered && !(e.state == Enemy::Attack && e.t > e.attack->windup)) {
         float angle = std::acos(std::clamp((from - e.pos).norm().dot(e.facing), -1.f, 1.f)) * 180 / PI_F;
         if (angle < e.def->blockDegrees / 2) { amount = std::max(1.f, amount * .15f); emit("blocked", e.def->id, e.pos, amount); }
@@ -513,6 +547,7 @@ void Game::hitPlayer(const AttackDef& a, Vec2 from) {
     p.hp -= amount;
     p.push = (p.pos - from).norm() * (a.knockback * (steady ? .3f : 1.f));
     emit("player_hit", a.id, p.pos, amount);
+    if (a.disarm > 0 && p.hp > 0) { p.disarmed = a.disarm; emit("message", "ui.disarmed", p.pos); }
     if (p.hp <= 0) { p.hp = 0; p.state = Player::Dead; p.t = 0; p.attack = nullptr; emit("player_died", "", p.pos); return; }
     if (steady) { p.mercy = 20; emit("shrugged", a.id, p.pos); return; }   // the golden mail takes the shock: it hurts, but nothing stops
     p.attack = nullptr;
@@ -528,7 +563,7 @@ void Game::enemyFire(Enemy& e) {
         auto* s = projectiles_.add();
         if (!s) return;
         float ang = base + (i - (a.projectileCount - 1) / 2.f) * a.spread * PI_F / 180;
-        s->attack = &a; s->pos = e.pos + e.facing * 8; s->from = e.pos; s->vel = Vec2{std::cos(ang), std::sin(ang)} * a.projectileSpeed;
+        s->attack = &a; s->scale = e.weakDamage; s->pos = e.pos + e.facing * 8; s->from = e.pos; s->vel = Vec2{std::cos(ang), std::sin(ang)} * a.projectileSpeed;
         s->life = (int)(a.reach / std::max(.1f, a.projectileSpeed));
     }
     emit("fired", a.id, e.pos);
@@ -538,7 +573,14 @@ void Game::projectileStep() {
     projectiles_.each([&](Projectile& s) {
         s.pos += s.vel;
         bool gone = --s.life <= 0 || cell((int)std::floor(s.pos.x / TILE), (int)std::floor((s.pos.y - 2) / TILE)) == Cell::Solid;
-        if (!gone && dist(s.pos, player_.pos) < 9 && !player_.invincible()) { hitPlayer(*s.attack, s.pos - s.vel * 4); gone = true; }
+        if (!gone && dist(s.pos, player_.pos) < 9 && !player_.invincible()) {
+            AttackDef blow = *s.attack; blow.damage *= s.scale;
+            hitPlayer(blow, s.pos - s.vel * 4); gone = true;
+        }
+        if (!gone && ally_.def && ally_.hp > 0 && dist(s.pos, ally_.pos) < 9) {
+            ally_.hp -= s.attack->damage * s.scale; ally_.flash = 8; gone = true;
+            if (ally_.hp <= 0) { emit("message", ally_.def->down, ally_.pos); emit("ally_down", ally_.def->id, ally_.pos); }
+        }
         if (gone) { emit("projectile_gone", s.attack->id, s.pos); projectiles_.remove(s.handle); }
     });
 }
@@ -563,7 +605,10 @@ void Game::killEnemy(Enemy& e, bool drops) {
     if (!e.spawnId.empty()) (e.once ? world_.changed : world_.defeated).insert(map_.id + "/" + e.spawnId);
     gainEssence(e.def->essence);
     player_.spiritPoints = std::min(maxSpirit(), player_.spiritPoints + charms(&ItemDef::killSpirit));
-    int pearls = drops ? rng_.range(e.def->pearlsMin, e.def->pearlsMax) : 0;
+    player_.stamina = std::min(maxStamina(), player_.stamina + charms(&ItemDef::killStamina));
+    int pearls = drops ? rng_.range(e.def->pearlsMin, e.def->pearlsMax) : 0;   // rolled every time, so the dice stay in step
+    if (!e.spawnId.empty() && !world_.paid.insert(map_.id + "/" + e.spawnId).second) pearls = 0;   // only a first defeat pays
+    if (map_.kind == "encounter") pearls /= 4;   // encounters are new every time: a quarter
     if (pearls > 0) if (auto* k = pickups_.add()) { k->pos = e.pos + Vec2{-5, 2}; k->count = pearls; }
     if (drops && rng_.chance(e.def->peachChance)) if (auto* k = pickups_.add()) { k->pos = e.pos + Vec2{6, 3}; k->item = "peach"; k->count = 1; }
     emit("enemy_killed", e.def->id, e.pos);

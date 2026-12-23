@@ -1,4 +1,4 @@
 [
-  {"id": "growing_staff", "name": "power.growing_staff.name", "attack": "growing_staff", "icon": "status_rage", "text": "power.growing_staff.text"},
-  {"id": "cloud", "name": "power.cloud.name", "icon": "status_qinggong", "text": "power.cloud.text", "keys": ["sprint", "dodge"]}
+  {"id": "growing_staff", "name": "power.growing_staff.name", "attack": "growing_staff", "icon": "status_rage", "text": "power.growing_staff.text", "stronger": "staff.longer", "stronger_attack": "growing_staff_long"},
+  {"id": "cloud", "name": "power.cloud.name", "icon": "status_qinggong", "text": "power.cloud.text", "keys": ["sprint", "dodge"], "stronger": "cloud.farther"}
 ]

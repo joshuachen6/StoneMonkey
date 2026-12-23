@@ -20,11 +20,13 @@ struct MapObject {
     bool solid = false, waits = false, once = false;
     Vec2 point;                      // where a gap lands
     Vec2 flow;                       // current: push in pixels per tick
-    std::string boss;                // current: runs only in the second phase of this boss
+    std::string boss;                // current, lava: runs only in the second phase of this boss (lava: its first flow comes 90 ticks after the phase starts, or later by its delay)
     float ambient = 1;               // shade: the light inside it
     float period = 0, pause = 0;     // cloud: ticks to drift from rect to point (its top-left), and to wait at each end; lava: the cycle, and the part of it spent flowing
     float delay = 0;                 // lava: how far into its cycle it starts
     std::string douse;               // a flag set when a wave from the Ebb-Tide Staff washes over it
+    std::string power;               // gap: the power that crosses it, when it is not the growing staff (the cloud, for a gap too wide to vault)
+    std::string look;                // lava: drawn as something else that falls and blocks the ground for a while (coins)
     Conditions conditions;
     Effects effects;
 };

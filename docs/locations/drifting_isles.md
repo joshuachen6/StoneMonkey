@@ -22,6 +22,8 @@ Islands of rock loose in the cloud sea, joined by a chain bridge and two driftin
 | `isle_cloud_1`, `isle_cloud_2` | Drifting clouds | The second and third isles |
 | `hidden_vault_1`…`3b` | Power: growing staff or boots | The hidden isles |
 
+**Cloud rules (task 13 of the work plan).** Every drifting cloud is at least 3 × 3 tiles, and the player walks on it like ground; walking still stops at its edge. The feet stand on a cloud while a third of their width overlaps it. Anyone may stand on air for 8 ticks before falling; the Cloud-Stepping Boots raise this to 24. A cloud shimmers for the last 45 ticks of its pause, and while the player is within 6 tiles a faint outline marks the other end of its path. A fall costs 5% of maximum health while no enemy is awake and 15% during a fight. A bot that boards a cloud beside the ledge and steps off beside the next crosses all three routes 20 times in 20, without the boots (`tests/test_clouds.cpp`).
+
 ### People
 
 Nobody lives here.
@@ -39,7 +41,7 @@ Nobody lives here.
 | --- | --- |
 | `isle_chest_1` | Old Star Ling's `star_chart`, 40 pearls |
 | `isle_chest_2` | `storm_ward`, 60 pearls |
-| `isle_chest_3` | `thunder_stone` (upgrade ore), 90 pearls |
+| `isle_chest_3` | `star_silver` (the sky's upgrade material, for +4 and +5 at the Cloud Market), 90 pearls |
 
 ### How it changes
 

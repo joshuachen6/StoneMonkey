@@ -245,19 +245,19 @@
       "send": {
         "speaker": "speaker.little_mi",
         "text": "dialogue.little_mi.send",
-        "effects": [{"flag": ["plain.mi_word", 1]}, {"pearls": 20}, {"essence": 120}, {"stage": ["barn_bell", "complete"]}],
+        "effects": [{"flag": ["plain.mi_word", 1]}, {"pearls": 20}, {"essence": 200}, {"stage": ["barn_bell", "complete"]}],
         "next": ""
       },
       "keep": {
         "speaker": "speaker.little_mi",
         "text": "dialogue.little_mi.keep",
-        "effects": [{"item": ["horse_bell", -1]}, {"pearls": 20}, {"essence": 120}, {"stage": ["barn_bell", "complete"]}],
+        "effects": [{"item": ["horse_bell", -1]}, {"pearls": 20}, {"essence": 200}, {"stage": ["barn_bell", "complete"]}],
         "next": ""
       },
       "given": {
         "speaker": "speaker.little_mi",
         "text": "dialogue.little_mi.given",
-        "effects": [{"pearls": 20}, {"essence": 120}, {"stage": ["barn_bell", "complete"]}],
+        "effects": [{"pearls": 20}, {"essence": 200}, {"stage": ["barn_bell", "complete"]}],
         "next": ""
       },
       "done": {"speaker": "speaker.little_mi", "text": "dialogue.little_mi.done", "next": ""}

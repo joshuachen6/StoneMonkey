@@ -271,12 +271,12 @@
         "choices": [
           {
             "text": "dialogue.smith_gang.hello.choice1",
-            "effects": [{"item": ["furnace_orders", 1]}, {"flag": ["the_furnace.done", 1]}, {"flag": ["west.orders", 1]}, {"stage": ["the_furnace", "complete"]}],
+            "effects": [{"item": ["furnace_orders", 1]}, {"flag": ["the_furnace.done", 1]}, {"flag": ["west.orders", 1]}, {"stage": ["the_furnace", "complete"]}, {"item": ["furnace_ore", 1]}],
             "next": "orders"
           },
           {
             "text": "dialogue.smith_gang.hello.choice2",
-            "effects": [{"flag": ["the_furnace.done", 1]}, {"flag": ["west.forge", 1]}, {"stage": ["the_furnace", "complete"]}],
+            "effects": [{"flag": ["the_furnace.done", 1]}, {"flag": ["west.forge", 1]}, {"stage": ["the_furnace", "complete"]}, {"item": ["furnace_ore", 1]}],
             "next": "forge"
           }
         ]
@@ -426,7 +426,7 @@
       "hello": {
         "speaker": "speaker.bull_demon_king",
         "text": "dialogue.bull_beaten.hello",
-        "effects": [{"item": ["plantain_fan", 1]}, {"flag": ["west.told", 1]}],
+        "effects": [{"item": ["plantain_fan", 1]}, {"item": ["furnace_ore", 1]}, {"flag": ["west.told", 1]}],
         "next": "widow"
       },
       "widow": {"speaker": "speaker.iron_fan_widow", "text": "dialogue.bull_beaten.widow"}
@@ -436,7 +436,7 @@
     "id": "fan_beaten",
     "starts": [{"node": "hello"}],
     "nodes": {
-      "hello": {"speaker": "speaker.iron_fan_widow", "text": "dialogue.fan_beaten.hello", "effects": [{"flag": ["west.told", 1]}], "next": "bull"},
+      "hello": {"speaker": "speaker.iron_fan_widow", "text": "dialogue.fan_beaten.hello", "effects": [{"flag": ["west.told", 1]}, {"item": ["furnace_ore", 1]}], "next": "bull"},
       "bull": {"speaker": "speaker.bull_demon_king", "text": "dialogue.fan_beaten.bull", "effects": [{"item": ["mixed_iron_cudgel", 1]}]}
     }
   },

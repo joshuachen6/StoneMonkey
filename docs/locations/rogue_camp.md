@@ -37,6 +37,8 @@ None. If the player betrays the camp to Heaven, `camp_raider` stands where the e
 
 `rogue_shrine`. The rebel ending.
 
+Bringing Elder Xu the herding orders gives 200 essence. It also takes the Thunder General's lightning pillars away (the rogues cut the storm chains), and one of Xu's rogues fights beside the player in the Thunder Hall: 200 health, a 14-damage blow every 100 ticks (Task 7 of the work plan).
+
 ### How it changes
 
 Heaven's demand *the rebels* (from *Patrons and Their Price*): lead the guards here and the camp is raided and the alliance ends; lead them to an old camp and Heaven adds two points of debt at the next chapter's end.

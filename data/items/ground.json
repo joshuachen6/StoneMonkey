@@ -28,25 +28,25 @@
   },
   {
     "id": "scythe_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "sweep",
     "icon": "weapons_spear_iron",
     "name": "item.scythe_staff.name",
     "text": "item.scythe_staff.text",
-    "multiplier": 1.32,
+    "multiplier": 1.2,
     "price": 125
   },
   {
     "id": "temple_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "reach",
     "icon": "weapons_spear_red_tassel",
     "name": "item.temple_staff.name",
     "text": "item.temple_staff.text",
-    "multiplier": 1.46,
+    "multiplier": 1.32,
     "price": 170
   },
   {
     "id": "plough_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "sweep",
     "icon": "weapons_spear_broad_blade",
     "name": "item.plough_staff.name",
     "text": "item.plough_staff.text",
@@ -54,7 +54,7 @@
   },
   {
     "id": "bone_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "reach",
     "icon": "weapons_chain_whip",
     "name": "item.bone_staff.name",
     "text": "item.bone_staff.text",
@@ -67,7 +67,7 @@
     "icon": "armour_assassin_garb",
     "name": "item.field_mail.name",
     "text": "item.field_mail.text",
-    "defense": 33,
+    "defense": 27,
     "price": 165
   },
   {
@@ -76,7 +76,7 @@
     "icon": "armour_robe_white",
     "name": "item.quilted_coat.name",
     "text": "item.quilted_coat.text",
-    "defense": 30,
+    "defense": 25,
     "stamina": 15,
     "price": 175
   },
@@ -96,7 +96,8 @@
     "icon": "talismans_wind_chime",
     "name": "item.long_wick.name",
     "text": "item.long_wick.text",
-    "stamina_regen": 0.3
+    "stamina_regen": 0.3,
+    "health": 20
   },
   {
     "id": "white_ribbon",
@@ -114,5 +115,6 @@
     "name": "item.bone_mirror.name",
     "text": "item.bone_mirror.text",
     "damage_bonus": 0.16
-  }
+  },
+  {"id": "straw_bracelet", "kind": "charm", "icon": "peaks_herbs_spirit_grass_tuft", "name": "item.straw_bracelet.name", "text": "item.straw_bracelet.text", "kill_stamina": 15, "max": 1}
 ]

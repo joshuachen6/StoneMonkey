@@ -50,19 +50,21 @@ TEST_CASE("the cloud sea: walking stops at the edge, boots stand on air for a mo
     Vec2 over{cx * 16 + 8.f, gy * 16 + 10.f};
     float hp = D::player(g).hp = g.maxHealth();
     D::player(g).pos = over; step(g, 3);
+    CHECK_FALSE(saw(g, "fell"));   // everyone has eight ticks of grace (task 13)
+    step(g, 8);
     CHECK(saw(g, "fell"));
-    CHECK(g.player().hp == doctest::Approx(hp - g.maxHealth() * .15f).epsilon(.02));
+    CHECK(g.player().hp == doctest::Approx(hp - g.maxHealth() * .05f).epsilon(.02));   // no enemy awake: a gentle fall
     CHECK(g.cell((int)(g.player().pos.x / 16), (int)((g.player().pos.y - 2) / 16)) != Cell::Gap);
 
-    // the Cloud-Stepping Boots: twelve ticks on air, and two thirds of a fall forgiven
+    // the Cloud-Stepping Boots: twenty-four ticks on air, and two thirds of a fall forgiven
     give(g, "cloud_boots", 2); REQUIRE(g.equip("cloud_boots"));
     step(g, 90);
     hp = D::player(g).hp = g.maxHealth();
-    D::player(g).pos = over; step(g, 8);
+    D::player(g).pos = over; step(g, 22);
     CHECK_FALSE(saw(g, "fell"));
-    step(g, 12);
+    step(g, 6);
     CHECK(saw(g, "fell"));
-    CHECK(g.player().hp == doctest::Approx(hp - g.maxHealth() * .15f * .33f).epsilon(.03));
+    CHECK(g.player().hp == doctest::Approx(hp - g.maxHealth() * .05f * .33f).epsilon(.03));
 }
 
 TEST_CASE("a drifting cloud carries whoever stands on it") {
@@ -599,13 +601,9 @@ static Game hall(uint64_t seed) {
     D::place(g, tile(20, 13)); g.update({}); g.takeEvents();
     return g;
 }
-static bool skyFight(const char* foe, uint64_t seed, int mistakes, int level, int count = 1, float* left = nullptr) {
+static bool skyFight(const char* foe, uint64_t seed, int mistakes, const nlohmann::json& setup, int count = 1, float* left = nullptr) {
     Game g = hall(seed);
-    auto& c = D::character(g);
-    c.level = level; c.vitality = (level - 1) / 2; c.strength = level / 2;
-    c.items.push_back({"star_iron_staff", 1, 1}); c.weapon = "star_iron_staff";
-    c.items.push_back({"cloud_silk_robe", 1, 1}); c.armor = "cloud_silk_robe";
-    D::player(g).hp = g.maxHealth();
+    equip(g, setup);
     for (int k = 0; k < count; k++) g.spawn(foe, g.player().pos + Vec2{60, k * 30.f - (count - 1) * 15.f});
     Bot b{mistakes};
     float low = 1;   // the lowest the monkey's health fell: a level gained at the kill would refill it
@@ -619,18 +617,21 @@ static bool skyFight(const char* foe, uint64_t seed, int mistakes, int level, in
     timeouts++;
     return false;
 }
-static void fights(std::initializer_list<std::pair<std::string, int>> foes, int level, bool boss) {
+// Minions and elites with Outer Heaven's arrival setup, bosses with their Half setup (tests/setups.json).
+static void fights(std::initializer_list<std::pair<std::string, int>> foes, bool boss) {
     for (auto& [name, count] : foes) {
         const char* foe = name.c_str();
         CAPTURE(foe);
+        auto& setup = boss ? bossSetup(name, "half") : arrival("outer_heaven");
+        int level = setup["level"];
         int careful = 0, careless = 0; float left = 0, sum = 0; timeouts = departures = 0;
-        for (uint64_t s = 1; s <= 10; s++) { if (skyFight(foe, s, 0, level, count, &left)) { careful++; sum += left; } careless += skyFight(foe, s, 1, level, count); }
+        for (uint64_t s = 1; s <= 10; s++) { if (skyFight(foe, s, 0, setup, count, &left)) { careful++; sum += left; } careless += skyFight(foe, s, 1, setup, count); }
         MESSAGE(name << " x" << count << ", level " << level << ": careful play wins " << careful << "/10 (" << (careful ? (int)(sum / careful * 100) : 0) << "% health at the lowest); never dodging " << careless << "/10; " << timeouts << " ran out of time, " << departures << " left the hall");
         CHECK(careful >= 8);
         if (boss) CHECK(careless <= 2);
     }
 }
-TEST_CASE("the sky's soldiers and spirits can be beaten") { fights({{"celestial_guard", 2}, {"storm_spirit", 2}, {"cloud_beast", 3}}, 10, false); }
-TEST_CASE("the sky's elites and the clans' hunters can be beaten") { fights({{"heaven_elite", 1}, {"captain_lei", 1}, {"iron_fan_widow", 1}, {"red_lantern_twin", 2}}, 10, false); }
-TEST_CASE("the Thunder General can be beaten") { fights({{"thunder_general", 1}}, 12, true); }
-TEST_CASE("Erlang Shen can be beaten") { fights({{"erlang_shen", 1}}, 12, true); }
+TEST_CASE("the sky's soldiers and spirits can be beaten") { fights({{"celestial_guard", 2}, {"storm_spirit", 2}, {"cloud_beast", 3}}, false); }
+TEST_CASE("the sky's elites and the clans' hunters can be beaten") { fights({{"heaven_elite", 1}, {"captain_lei", 1}, {"iron_fan_widow", 1}, {"red_lantern_twin", 2}}, false); }
+TEST_CASE("the Thunder General can be beaten") { fights({{"thunder_general", 1}}, true); }
+TEST_CASE("Erlang Shen can be beaten") { fights({{"erlang_shen", 1}}, true); }

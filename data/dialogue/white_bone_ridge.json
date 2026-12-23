@@ -146,7 +146,7 @@
       "lit": {
         "speaker": "speaker.lamplighter_deng",
         "text": "dialogue.lamplighter.lit",
-        "effects": [{"item": ["long_wick", 1]}, {"pearls": 30}, {"essence": 150}, {"flag": ["ridge.lanterns_told", 1]}, {"stage": ["cold_lanterns", "complete"]}],
+        "effects": [{"item": ["long_wick", 1]}, {"pearls": 30}, {"essence": 420}, {"flag": ["ridge.lanterns_told", 1]}, {"stage": ["cold_lanterns", "complete"]}],
         "next": ""
       },
       "done": {"speaker": "speaker.lamplighter_deng", "text": "dialogue.lamplighter.done", "next": ""}

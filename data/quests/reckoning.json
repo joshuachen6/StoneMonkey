@@ -573,7 +573,7 @@
       {"id": "besieged", "text": "quest.lift_the_siege.besieged", "next": ["complete"]},
       {"id": "complete", "text": "quest.lift_the_siege.complete", "end": true}
     ],
-    "on": [
+    "on": [{"event": "quest_stage", "id": "lift_the_siege.complete", "effects": [{"essence": 500}]},
       {
         "event": "map_entered",
         "id": "cracked_plain",
@@ -627,19 +627,19 @@
         "event": "group_cleared",
         "id": "siege_bandits",
         "if": [{"flag": "siege.state", "op": "==", "value": 1}],
-        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}]
+        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}, {"item": ["furnace_ore", 1]}]
       },
       {
         "event": "group_cleared",
         "id": "siege_magistrate",
         "if": [{"flag": "siege.state", "op": "==", "value": 1}],
-        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}]
+        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}, {"item": ["furnace_ore", 1]}]
       },
       {
         "event": "group_cleared",
         "id": "siege_clans",
         "if": [{"flag": "siege.state", "op": "==", "value": 1}],
-        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}]
+        "effects": [{"flag": ["siege.state", 2]}, {"reputation": ["towns", 20]}, {"message": "message.siege_lifted"}, {"stage": ["lift_the_siege", "complete"]}, {"item": ["furnace_ore", 1]}]
       }
     ]
   },
@@ -659,7 +659,7 @@
       {"id": "hounds", "text": "quest.burned_caravan.hounds", "next": ["complete"]},
       {"id": "complete", "text": "quest.burned_caravan.complete", "end": true}
     ],
-    "on": [{"event": "group_cleared", "id": "ash_hounds", "effects": [{"flag": ["west.sponsor", 1]}, {"stage": ["burned_caravan", "complete"]}]}]
+    "on": [{"event": "quest_stage", "id": "burned_caravan.complete", "effects": [{"essence": 450}]}, {"event": "group_cleared", "id": "ash_hounds", "effects": [{"flag": ["west.sponsor", 1]}, {"stage": ["burned_caravan", "complete"]}, {"item": ["furnace_ore", 1]}]}]
   },
   {
     "id": "the_furnace",
@@ -670,7 +670,7 @@
       {"id": "cleared", "text": "quest.the_furnace.cleared", "next": ["complete"]},
       {"id": "complete", "text": "quest.the_furnace.complete", "end": true}
     ],
-    "on": [
+    "on": [{"event": "quest_stage", "id": "the_furnace.complete", "effects": [{"essence": 450}]},
       {"event": "map_entered", "id": "the_furnace", "effects": [{"stage": ["the_furnace", "entered"]}]},
       {"event": "group_cleared", "id": "furnace_guards", "effects": [{"stage": ["the_furnace", "cleared"]}]}
     ]
@@ -684,7 +684,7 @@
       {"id": "seen", "text": "quest.six_ears.seen", "next": ["complete"]},
       {"id": "complete", "text": "quest.six_ears.complete", "end": true}
     ],
-    "on": [{"event": "group_cleared", "id": "macaque_first", "effects": [{"stage": ["six_ears", "seen"]}]}]
+    "on": [{"event": "quest_stage", "id": "six_ears.complete", "effects": [{"essence": 400}]}, {"event": "group_cleared", "id": "macaque_first", "effects": [{"stage": ["six_ears", "seen"]}]}]
   },
   {
     "id": "last_stand",
@@ -988,6 +988,70 @@
           {"flag": "finale.state", "op": "==", "value": 1},
           {"flag": "finale.counted", "op": "==", "value": 0},
           {"flag": "sky.rogues.allied", "op": ">=", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"stage": ["barn_bell", "complete"]},
+          {"flag": "plain.bell_given", "op": ">=", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"stage": ["three_knocks", "complete"]},
+          {"flag": "terrace.ming", "op": "==", "value": 0}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"stage": ["three_knocks", "complete"]},
+          {"flag": "terrace.ming", "op": ">=", "value": 2}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"stage": ["three_knocks", "complete"]},
+          {"flag": "terrace.ming", "op": "==", "value": 1}
+        ],
+        "effects": [{"add": ["finale.allies", 1, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"stage": ["river_god_seat", "complete"]}
+        ],
+        "effects": [{"add": ["finale.allies", 2, 0, 40]}]
+      },
+      {
+        "event": "map_entered",
+        "id": "flower_fruit_mountain",
+        "if": [
+          {"flag": "finale.state", "op": "==", "value": 1},
+          {"flag": "finale.counted", "op": "==", "value": 0},
+          {"stage": ["cold_lanterns", "complete"]}
         ],
         "effects": [{"add": ["finale.allies", 1, 0, 40]}]
       },

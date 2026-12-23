@@ -1,0 +1,1491 @@
+{
+ "about": "Promises the maps' layouts make, checked by the content checker on every build (checkMapRules in src/logic/content.cpp). Cells are tiles. reach: from a cell, can the player walk to another? closed: rectangles [x, y, w, h] treated as walls; without: barriers taken away (opened); barriers_open: every barrier counts as open (the sky's rule: its gates, curtains and doors can all be opened, so test one shut by closing its cells); links: whether vaults and drifting clouds may be used; flooded: with the flood layer. fighting_spaces: an open 20 x 12 space somewhere inside the area.",
+ "reach": [
+  {
+   "map": "stone_ferry",
+   "from": [
+    46,
+    91
+   ],
+   "to": [
+    56,
+    30
+   ],
+   "can": true,
+   "says": "the guarded front does not reach the dam",
+   "closed": [
+    [
+     42,
+     26,
+     3,
+     6
+    ]
+   ]
+  },
+  {
+   "map": "stone_ferry",
+   "from": [
+    46,
+    91
+   ],
+   "to": [
+    56,
+    30
+   ],
+   "can": true,
+   "says": "the hidden path does not reach the dam",
+   "closed": [
+    [
+     54,
+     39,
+     4,
+     1
+    ]
+   ]
+  },
+  {
+   "map": "stone_ferry",
+   "from": [
+    46,
+    91
+   ],
+   "to": [
+    56,
+    30
+   ],
+   "can": false,
+   "says": "there is an unplanned way into the dam",
+   "closed": [
+    [
+     54,
+     39,
+     4,
+     1
+    ],
+    [
+     42,
+     26,
+     3,
+     6
+    ]
+   ]
+  },
+  {
+   "map": "stone_ferry",
+   "from": [
+    46,
+    91
+   ],
+   "to": [
+    48,
+    23
+   ],
+   "can": false,
+   "says": "there is an unplanned way into the dam",
+   "closed": [
+    [
+     54,
+     39,
+     4,
+     1
+    ],
+    [
+     42,
+     26,
+     3,
+     6
+    ]
+   ]
+  },
+  {
+   "map": "stone_ferry",
+   "from": [
+    46,
+    91
+   ],
+   "to": [
+    22,
+    10
+   ],
+   "can": false,
+   "says": "the islet can be reached without the staff"
+  },
+  {
+   "map": "water_curtain_cave",
+   "from": [
+    20,
+    20
+   ],
+   "to": [
+    37,
+    4
+   ],
+   "can": false,
+   "says": "the ledge can be reached without the staff"
+  },
+  {
+   "map": "water_curtain_cave",
+   "from": [
+    20,
+    20
+   ],
+   "to": [
+    37,
+    4
+   ],
+   "can": false,
+   "says": "the ledge can be reached without the staff",
+   "flooded": true
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    105,
+    35
+   ],
+   "can": true,
+   "says": "the kelp path does not reach the village",
+   "closed": [
+    [
+     60,
+     29,
+     24,
+     6
+    ],
+    [
+     27,
+     49,
+     6,
+     21
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    105,
+    35
+   ],
+   "can": false,
+   "says": "the village has an unplanned way in",
+   "closed": [
+    [
+     60,
+     29,
+     24,
+     6
+    ],
+    [
+     27,
+     49,
+     6,
+     21
+    ],
+    [
+     80,
+     50,
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    105,
+    35
+   ],
+   "can": false,
+   "says": "the toll gate does not close the village",
+   "closed": [
+    [
+     27,
+     49,
+     6,
+     21
+    ],
+    [
+     80,
+     50,
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    105,
+    35
+   ],
+   "can": true,
+   "says": "the front gate does not reach the village",
+   "closed": [
+    [
+     27,
+     49,
+     6,
+     21
+    ],
+    [
+     80,
+     50,
+     1,
+     8
+    ]
+   ],
+   "without": [
+    "tax_gate"
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    67,
+    92
+   ],
+   "can": true,
+   "says": "the sand road does not reach the fleet",
+   "closed": [
+    [
+     60,
+     29,
+     24,
+     6
+    ],
+    [
+     27,
+     49,
+     6,
+     21
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    67,
+    92
+   ],
+   "can": false,
+   "says": "the fleet has an unplanned way in",
+   "closed": [
+    [
+     60,
+     29,
+     24,
+     6
+    ],
+    [
+     27,
+     49,
+     6,
+     21
+    ],
+    [
+     57,
+     55,
+     1,
+     12
+    ],
+    [
+     52,
+     58,
+     12,
+     1
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    67,
+    92
+   ],
+   "can": true,
+   "says": "the south stream does not reach the fleet",
+   "closed": [
+    [
+     57,
+     55,
+     1,
+     12
+    ],
+    [
+     52,
+     58,
+     12,
+     1
+    ],
+    [
+     60,
+     29,
+     24,
+     6
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    67,
+    92
+   ],
+   "can": true,
+   "says": "the keel tunnel does not reach the fleet",
+   "closed": [
+    [
+     57,
+     55,
+     1,
+     12
+    ],
+    [
+     52,
+     58,
+     12,
+     1
+    ],
+    [
+     27,
+     49,
+     6,
+     21
+    ]
+   ],
+   "without": [
+    "keel_door"
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    67,
+    92
+   ],
+   "can": false,
+   "says": "the keel door does not close the tunnel",
+   "closed": [
+    [
+     57,
+     55,
+     1,
+     12
+    ],
+    [
+     52,
+     58,
+     12,
+     1
+    ],
+    [
+     27,
+     49,
+     6,
+     21
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    92,
+    105
+   ],
+   "can": true,
+   "says": "the hold cannot be reached",
+   "closed": [
+    [
+     60,
+     98,
+     26,
+     14
+    ],
+    [
+     60,
+     29,
+     24,
+     6
+    ],
+    [
+     27,
+     49,
+     6,
+     21
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    73,
+    119
+   ],
+   "can": false,
+   "says": "the admiral does not guard the pillar",
+   "closed": [
+    [
+     60,
+     98,
+     26,
+     14
+    ]
+   ],
+   "without": [
+    "deck_gate"
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    73,
+    119
+   ],
+   "can": false,
+   "says": "the admiral does not guard the pillar"
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    73,
+    116
+   ],
+   "can": true,
+   "says": "the admiral does not guard the pillar",
+   "without": [
+    "deck_gate"
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    70,
+    22
+   ],
+   "can": true,
+   "says": "the drift chest is not behind the stream"
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    70,
+    22
+   ],
+   "can": false,
+   "says": "the drift chest is not behind the stream",
+   "closed": [
+    [
+     60,
+     29,
+     24,
+     6
+    ]
+   ]
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    90,
+    12
+   ],
+   "can": true,
+   "says": "the reef gap cannot be reached"
+  },
+  {
+   "map": "upper_sea",
+   "from": [
+    14,
+    8
+   ],
+   "to": [
+    34,
+    112
+   ],
+   "can": false,
+   "says": "the mast chest can be reached without the staff"
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    98,
+    25
+   ],
+   "can": true,
+   "says": "the causeway does not reach Dragon Palace",
+   "closed": [
+    [
+     58,
+     88,
+     2,
+     10
+    ],
+    [
+     28,
+     78,
+     6,
+     20
+    ]
+   ],
+   "without": [
+    "palace_gate"
+   ]
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    98,
+    25
+   ],
+   "can": false,
+   "says": "the barred outer gate does not close Dragon Palace",
+   "closed": [
+    [
+     58,
+     88,
+     2,
+     10
+    ],
+    [
+     28,
+     78,
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    96,
+    100
+   ],
+   "can": true,
+   "says": "the hidden kelp fissure does not reach the Night Market",
+   "closed": [
+    [
+     45,
+     59,
+     18,
+     6
+    ],
+    [
+     28,
+     78,
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    96,
+    100
+   ],
+   "can": false,
+   "says": "Dragon Palace has an unplanned leak",
+   "closed": [
+    [
+     45,
+     59,
+     18,
+     6
+    ],
+    [
+     28,
+     78,
+     6,
+     20
+    ],
+    [
+     58,
+     88,
+     2,
+     10
+    ]
+   ]
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    45,
+    106
+   ],
+   "can": true,
+   "says": "the south stream does not guard the abyssal sluice",
+   "closed": [
+    [
+     45,
+     59,
+     18,
+     6
+    ],
+    [
+     58,
+     88,
+     2,
+     10
+    ]
+   ]
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    45,
+    106
+   ],
+   "can": false,
+   "says": "the south stream does not guard the abyssal sluice",
+   "closed": [
+    [
+     45,
+     59,
+     18,
+     6
+    ],
+    [
+     58,
+     88,
+     2,
+     10
+    ],
+    [
+     28,
+     78,
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    6,
+    70
+   ],
+   "can": false,
+   "says": "the western fissure chest can be reached without the staff"
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    89,
+    82
+   ],
+   "can": false,
+   "says": "vault_gate does not guard the front Treasury stairs",
+   "without": [
+    "palace_gate"
+   ]
+  },
+  {
+   "map": "deep_sea",
+   "from": [
+    26,
+    8
+   ],
+   "to": [
+    89,
+    82
+   ],
+   "can": true,
+   "says": "opening vault_gate does not reach the front Treasury stairs",
+   "without": [
+    "palace_gate",
+    "vault_gate"
+   ]
+  },
+  {
+   "map": "cracked_plain",
+   "from": [
+    55,
+    91
+   ],
+   "to": [
+    84,
+    20
+   ],
+   "can": true,
+   "says": "the quarry gate is blocked",
+   "closed": [
+    [
+     60,
+     18,
+     13,
+     5
+    ],
+    [
+     104,
+     20,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "map": "cracked_plain",
+   "from": [
+    55,
+    91
+   ],
+   "to": [
+    84,
+    20
+   ],
+   "can": true,
+   "says": "the hidden way into the quarry is blocked",
+   "closed": [
+    [
+     81,
+     34,
+     6,
+     2
+    ],
+    [
+     104,
+     20,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "map": "cracked_plain",
+   "from": [
+    55,
+    91
+   ],
+   "to": [
+    84,
+    20
+   ],
+   "can": false,
+   "says": "there is an unplanned way into the quarry",
+   "closed": [
+    [
+     81,
+     34,
+     6,
+     2
+    ],
+    [
+     60,
+     18,
+     13,
+     5
+    ]
+   ]
+  },
+  {
+   "map": "cracked_plain",
+   "from": [
+    84,
+    20
+   ],
+   "to": [
+    98,
+    21
+   ],
+   "can": true,
+   "says": "the cart track does not reach both sides"
+  },
+  {
+   "map": "cracked_plain",
+   "from": [
+    55,
+    91
+   ],
+   "to": [
+    107,
+    21
+   ],
+   "can": true,
+   "says": "the cart track does not reach both sides"
+  },
+  {
+   "map": "white_bone_ridge",
+   "from": [
+    48,
+    107
+   ],
+   "to": [
+    48,
+    22
+   ],
+   "can": true,
+   "says": "the chain bridge does not reach the hall",
+   "closed": [
+    [
+     4,
+     33,
+     14,
+     7
+    ]
+   ]
+  },
+  {
+   "map": "white_bone_ridge",
+   "from": [
+    48,
+    107
+   ],
+   "to": [
+    48,
+    22
+   ],
+   "can": true,
+   "says": "the goat path does not reach the hall",
+   "closed": [
+    [
+     47,
+     34,
+     2,
+     4
+    ]
+   ]
+  },
+  {
+   "map": "white_bone_ridge",
+   "from": [
+    48,
+    107
+   ],
+   "to": [
+    48,
+    22
+   ],
+   "can": false,
+   "says": "there is an unplanned way over the gulf",
+   "closed": [
+    [
+     47,
+     34,
+     2,
+     4
+    ],
+    [
+     4,
+     33,
+     14,
+     7
+    ]
+   ]
+  },
+  {
+   "map": "white_bone_ridge",
+   "from": [
+    48,
+    22
+   ],
+   "to": [
+    75,
+    29
+   ],
+   "can": true,
+   "says": "the staff's crossing leads nowhere"
+  },
+  {
+   "map": "white_bone_ridge",
+   "from": [
+    48,
+    107
+   ],
+   "to": [
+    75,
+    43
+   ],
+   "can": true,
+   "says": "the staff's crossing leads nowhere"
+  },
+  {
+   "map": "hermit_cliffs",
+   "from": [
+    23,
+    35
+   ],
+   "to": [
+    13,
+    9
+   ],
+   "can": false,
+   "says": "the summit can be walked to without crossing a gap",
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    48,
+    45
+   ],
+   "can": true,
+   "says": "the market cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    48,
+    13
+   ],
+   "can": true,
+   "says": "the Inner Gate cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    80,
+    38
+   ],
+   "can": true,
+   "says": "the Ministry yard cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    13,
+    49
+   ],
+   "can": true,
+   "says": "the Rogue Camp by cloud cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    82,
+    58
+   ],
+   "can": true,
+   "says": "the second isle cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    86,
+    72
+   ],
+   "can": true,
+   "says": "the third isle cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    67,
+    76
+   ],
+   "can": true,
+   "says": "the first hidden isle cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    81,
+    47
+   ],
+   "can": true,
+   "says": "the second hidden isle cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    92,
+    57
+   ],
+   "can": true,
+   "says": "the third hidden isle cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    31,
+    9
+   ],
+   "can": true,
+   "says": "the Peach Garden wall cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    77,
+    3
+   ],
+   "can": true,
+   "says": "the curtain switch cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    89,
+    11
+   ],
+   "can": true,
+   "says": "the archive cannot be reached",
+   "links": true,
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    13,
+    49
+   ],
+   "can": false,
+   "says": "the Rogue Camp can be walked to without a cloud, the staff or the boots",
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    67,
+    76
+   ],
+   "can": false,
+   "says": "a hidden isle can be walked to without a cloud, the staff or the boots",
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    31,
+    9
+   ],
+   "can": false,
+   "says": "the Peach Garden wall can be walked to without a cloud, the staff or the boots",
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    77,
+    3
+   ],
+   "can": false,
+   "says": "the curtain switch can be walked to without a cloud, the staff or the boots",
+   "barriers_open": true
+  },
+  {
+   "map": "outer_heaven",
+   "from": [
+    48,
+    73
+   ],
+   "to": [
+    89,
+    11
+   ],
+   "can": false,
+   "says": "the archive is open without passing the curtain or the spark gates",
+   "closed": [
+    [
+     85,
+     13,
+     1,
+     1
+    ],
+    [
+     90,
+     16,
+     2,
+     1
+    ],
+    [
+     90,
+     34,
+     2,
+     1
+    ],
+    [
+     90,
+     26,
+     2,
+     1
+    ],
+    [
+     90,
+     18,
+     2,
+     1
+    ]
+   ],
+   "links": true,
+   "without_links": [
+    "switch_vault"
+   ],
+   "barriers_open": true
+  },
+  {
+   "map": "inner_heaven",
+   "from": [
+    40,
+    56
+   ],
+   "to": [
+    41,
+    16
+   ],
+   "can": true,
+   "says": "the court cannot be reached",
+   "barriers_open": true
+  },
+  {
+   "map": "inner_heaven",
+   "from": [
+    40,
+    56
+   ],
+   "to": [
+    15,
+    22
+   ],
+   "can": true,
+   "says": "the Peach Garden cannot be reached",
+   "barriers_open": true
+  },
+  {
+   "map": "inner_heaven",
+   "from": [
+    40,
+    56
+   ],
+   "to": [
+    67,
+    27
+   ],
+   "can": true,
+   "says": "the Hall of Judgment cannot be reached",
+   "barriers_open": true
+  },
+  {
+   "map": "inner_heaven",
+   "from": [
+    40,
+    56
+   ],
+   "to": [
+    64,
+    52
+   ],
+   "can": true,
+   "says": "the Ministry of Rain cannot be reached",
+   "barriers_open": true
+  },
+  {
+   "map": "inner_heaven",
+   "from": [
+    40,
+    56
+   ],
+   "to": [
+    14,
+    53
+   ],
+   "can": true,
+   "says": "the stables cannot be reached",
+   "barriers_open": true
+  },
+  {
+   "map": "hall_of_judgment",
+   "from": [
+    20,
+    20
+   ],
+   "to": [
+    34,
+    6
+   ],
+   "can": false,
+   "says": "the evidence vault is open without its key",
+   "closed": [
+    [
+     30,
+     7,
+     1,
+     1
+    ]
+   ],
+   "barriers_open": true
+  }
+ ],
+ "fighting_spaces": [
+  {
+   "map": "stone_ferry",
+   "area": [
+    43,
+    24,
+    26,
+    12
+   ],
+   "name": "the dam"
+  },
+  {
+   "map": "upper_sea",
+   "area": [
+    28,
+    28,
+    24,
+    14
+   ],
+   "name": "the sand flat"
+  },
+  {
+   "map": "upper_sea",
+   "area": [
+    94,
+    28,
+    22,
+    13
+   ],
+   "name": "the drying yard"
+  },
+  {
+   "map": "upper_sea",
+   "area": [
+    60,
+    98,
+    26,
+    14
+   ],
+   "name": "the flagship's deck"
+  },
+  {
+   "map": "deep_sea",
+   "area": [
+    18,
+    42,
+    24,
+    14
+   ],
+   "name": "the ruin basin"
+  },
+  {
+   "map": "deep_sea",
+   "area": [
+    86,
+    18,
+    22,
+    13
+   ],
+   "name": "the royal courtyard"
+  },
+  {
+   "map": "cracked_plain",
+   "area": [
+    70,
+    10,
+    28,
+    22
+   ],
+   "name": "the quarry"
+  },
+  {
+   "map": "white_bone_ridge",
+   "area": [
+    56,
+    46,
+    30,
+    22
+   ],
+   "name": "the sword graves"
+  },
+  {
+   "map": "white_bone_ridge",
+   "area": [
+    36,
+    13,
+    26,
+    15
+   ],
+   "name": "the hall's yard"
+  },
+  {
+   "map": "bone_hall",
+   "area": [
+    8,
+    5,
+    24,
+    14
+   ],
+   "name": "the hall"
+  }
+ ]
+}

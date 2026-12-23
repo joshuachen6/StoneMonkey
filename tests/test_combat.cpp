@@ -1,8 +1,8 @@
 #include "helpers.h"
 
 TEST_CASE("damage follows the formula in the design document") {
-    CHECK(Game::damage(20, 1.2f, 10, 0) == doctest::Approx(31.2f));
-    CHECK(Game::damage(20, 1.2f, 10, 20) == doctest::Approx(26.f));
+    CHECK(Game::damage(20, 1.2f, 10, 0) == doctest::Approx(36.f));    // 5% per point of strength (task 4 of docs/work_plan.md)
+    CHECK(Game::damage(20, 1.2f, 10, 20) == doctest::Approx(30.f));
     CHECK(Game::damage(1, 1, 0, 10000) == doctest::Approx(1.f));
 }
 
@@ -197,12 +197,11 @@ TEST_CASE("enemies take about as many hits as the design asks for") {
     CHECK(hits("catfish_demon") >= 25);
 }
 
-static bool fight(const char* foe, uint64_t seed, int mistakes, int level, float* left = nullptr, int* ticks = nullptr, const char* difficulty = "normal") {
+// setup: a region's arrival setup or a boss's setup from tests/setups.json
+static bool fight(const char* foe, uint64_t seed, int mistakes, const nlohmann::json& setup, float* left = nullptr, int* ticks = nullptr, const char* difficulty = "normal") {
     Game g = arena(seed);
     g.setDifficulty(difficulty);
-    auto& c = D::character(g);
-    c.level = level; c.vitality = (level - 1) / 2; c.strength = level / 2;
-    D::player(g).hp = g.maxHealth();
+    equip(g, setup);
     g.spawn(foe, g.player().pos + Vec2{60, 0});
     Bot b{mistakes};
     for (int i = 0; i < 60 * 240; i++) {
@@ -214,21 +213,27 @@ static bool fight(const char* foe, uint64_t seed, int mistakes, int level, float
 }
 
 TEST_CASE("every fight can be won by dodging, and none by ignoring attacks") {
-    for (std::string foe : {"tiger", "river_archer", "shield_guard", "eel_captain", "catfish_demon", "catfish_deceived", "crab_soldier", "reef_eel", "drowned_sailor", "reef_raider", "raider_harpooner"}) {
+    std::pair<std::string, const nlohmann::json*> foes[] = {
+        {"tiger", &arrival("river")}, {"river_archer", &arrival("river")}, {"shield_guard", &arrival("river")}, {"eel_captain", &arrival("river")},
+        {"catfish_demon", &bossSetup("catfish_demon", "half")}, {"catfish_deceived", &bossSetup("catfish_deceived", "half")},
+        {"crab_soldier", &arrival("upper_sea")}, {"reef_eel", &arrival("upper_sea")}, {"drowned_sailor", &arrival("upper_sea")},
+        {"reef_raider", &arrival("upper_sea")}, {"raider_harpooner", &arrival("upper_sea")}};
+    for (auto& [foe, setup] : foes) {
         CAPTURE(foe);
         int won = 0, ticks = 0, total = 0;
-        for (uint64_t s = 1; s <= 10; s++) if (fight(foe.c_str(), s, 0, 4, nullptr, &ticks)) { won++; total += ticks; }
-        MESSAGE(foe << ": careful play wins " << won << "/10, about " << (won ? total / won / 60 : 0) << " s");
+        for (uint64_t s = 1; s <= 10; s++) if (fight(foe.c_str(), s, 0, *setup, nullptr, &ticks)) { won++; total += ticks; }
+        MESSAGE(foe << ", level " << (*setup)["level"] << ": careful play wins " << won << "/10, about " << (won ? total / won / 60 : 0) << " s");
         CHECK(won >= 8);
     }
     int won = 0;
-    for (uint64_t s = 1; s <= 10; s++) won += fight("catfish_demon", s, 1, 4);
+    for (uint64_t s = 1; s <= 10; s++) won += fight("catfish_demon", s, 1, bossSetup("catfish_demon", "half"));
     MESSAGE("never dodging beats the boss " << won << "/10");
     CHECK(won <= 2);
-    for (std::string foe : {"crab_collector", "raider_chief", "honor_guard", "ghost_admiral"}) {   // the sea is met at about level 6
+    for (std::string foe : {"crab_collector", "raider_chief", "honor_guard", "ghost_admiral"}) {
         CAPTURE(foe);
+        auto& setup = foe == "ghost_admiral" ? bossSetup(foe, "half") : arrival("upper_sea");
         int careful = 0, careless = 0, ticks = 0, total = 0;
-        for (uint64_t s = 1; s <= 10; s++) { if (fight(foe.c_str(), s, 0, 6, nullptr, &ticks)) { careful++; total += ticks; } careless += fight(foe.c_str(), s, 1, 6); }
+        for (uint64_t s = 1; s <= 10; s++) { if (fight(foe.c_str(), s, 0, setup, nullptr, &ticks)) { careful++; total += ticks; } careless += fight(foe.c_str(), s, 1, setup); }
         MESSAGE(foe << ": careful play wins " << careful << "/10, about " << (careful ? total / careful / 60 : 0) << " s; never dodging wins " << careless << "/10");
         CHECK(careful >= 8);
         if (foe == "ghost_admiral") CHECK(careless <= 2);
@@ -249,7 +254,7 @@ TEST_CASE("difficulty changes the damage taken and the outcome, but every level 
     CHECK(lost("no such level") == lost("normal"));
     for (const char* difficulty : {"easy", "normal", "hard"}) {
         int won = 0, sloppy = 0;
-        for (uint64_t s = 1; s <= 10; s++) { won += fight("catfish_demon", s, 0, 4, nullptr, nullptr, difficulty); sloppy += fight("catfish_demon", s, 3, 4, nullptr, nullptr, difficulty); }
+        for (uint64_t s = 1; s <= 10; s++) { won += fight("catfish_demon", s, 0, bossSetup("catfish_demon", "half"), nullptr, nullptr, difficulty); sloppy += fight("catfish_demon", s, 3, bossSetup("catfish_demon", "half"), nullptr, nullptr, difficulty); }
         MESSAGE(std::string(difficulty) << ": careful play beats the boss " << won << "/10, missing every third dodge " << sloppy << "/10");
         CHECK(won >= 8);
     }
@@ -264,6 +269,31 @@ TEST_CASE("a level 5 player beats the elite in clearly fewer hits than at level 
     };
     CHECK(hits(0, "wooden_staff") == 10);
     CHECK(hits(4, "iron_staff") <= 8);
+    // One boss per act, with the boss's Half setup and the same setup five levels higher: the higher player must win in at
+    // least 20% less time or take at least 20% less damage, as a share of their health. The player misses every second
+    // dodge, so the damage taken is large enough to compare (a careful player takes almost none from some bosses).
+    for (std::string boss : {"catfish_demon", "ghost_admiral", "thunder_general", "bull_demon_king"}) {
+        CAPTURE(boss);
+        float time[2], taken[2];
+        for (int k = 0; k < 2; k++) {
+            nlohmann::json s = bossSetup(boss, "half");
+            int level = (int)s["level"] + 5 * k; s["level"] = level; s["vitality"] = (level - 1) / 2; s["strength"] = level / 2;
+            int won = 0; long ticks = 0; float share = 0;
+            for (uint64_t seed = 1; seed <= 10; seed++) {
+                Game g = arena(seed); equip(g, s); g.spawn(boss, g.player().pos + Vec2{60, 0});
+                Bot b{3}; float hit = 0; int t = 0;
+                for (; t < 60 * 300 && g.player().state != Player::Dead && b.target(g); t++) {
+                    g.update(b.think(g));
+                    for (auto& e : g.takeEvents()) if (e.type == "player_hit") hit += e.value;
+                }
+                if (g.player().state != Player::Dead && !b.target(g)) { won++; ticks += t; share += hit / g.maxHealth(); }
+            }
+            REQUIRE(won > 0);
+            time[k] = ticks / (float)won; taken[k] = share / won;
+            MESSAGE(boss << ", level " << level << ": wins " << won << "/10 in " << (int)(time[k] / 60) << " s, taking " << (int)(taken[k] * 100) << "% of max health");
+        }
+        CHECK((time[1] <= time[0] * .8f || taken[1] <= taken[0] * .8f));
+    }
 }
 
 TEST_CASE("rolling from one direction key to the opposite one never stops the player") {
@@ -304,4 +334,19 @@ TEST_CASE("walking straight slips round a corner but not through a wall") {
     g.enterMap("upper_sea", "tide_stairs"); D::enemies(g).clear();
     Input in; in.move = {1, 0};
     for (float y = 26; y < 30; y += .25f) { D::place(g, {87 * 16 - 8.f, y * 16}); D::enemies(g).clear(); step(g, 90, in); CHECK(g.player().pos.x < 88 * 16); }   // the reef beside the toll gate
+}
+
+TEST_CASE("the perfect bot loses less health than the careful one") {
+    for (std::string foe : {"catfish_demon", "tiger"}) {
+        CAPTURE(foe);
+        float careful = 0, perfect = 0; int wonCareful = 0, wonPerfect = 0;
+        for (uint64_t s = 1; s <= 10; s++) {
+            float left = 0;
+            if (fight(foe.c_str(), s, 0, bossSetup("catfish_demon", "none"), &left)) { wonCareful++; careful += left; }
+            if (fight(foe.c_str(), s, -1, bossSetup("catfish_demon", "none"), &left)) { wonPerfect++; perfect += left; }
+        }
+        MESSAGE(foe << ": careful wins " << wonCareful << "/10 with " << (int)careful / 10 << " health left on average, perfect " << wonPerfect << "/10 with " << (int)perfect / 10);
+        CHECK(wonPerfect >= wonCareful);
+        CHECK(perfect >= careful - 1);   // within rounding
+    }
 }

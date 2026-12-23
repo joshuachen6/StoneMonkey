@@ -64,7 +64,7 @@
     ]
   },
   {
-    "id": "one_secret",
+    "id": "one_secret", "on": [{"event": "quest_stage", "id": "one_secret.complete", "effects": [{"essence": 250}, {"item": ["cold_iron", 1]}]}],
     "name": "quest.one_secret.name",
     "act": 2,
     "stages": [{"id": "hungry", "text": "quest.one_secret.hungry", "next": ["complete"]}, {"id": "complete", "text": "quest.one_secret.complete", "end": true}]

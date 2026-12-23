@@ -291,7 +291,7 @@ TEST_CASE("levels, stats and shop prices follow the design document") {
     CHECK(g.character().points - points == g.character().level - level);
     float hp = g.maxHealth();
     CHECK(g.spendPoint("vitality"));
-    CHECK(g.maxHealth() == hp + 10);
+    CHECK(g.maxHealth() == hp + 15);
     D::character(g).pearls = 100;
     use(g, "merchant_bixi"); say(g, "Show me");
     REQUIRE(g.mode() == Mode::Shop);
@@ -300,7 +300,7 @@ TEST_CASE("levels, stats and shop prices follow the design document") {
     CHECK_FALSE(g.buy("travel_cloak"));
     CHECK_FALSE(g.buy("scale_armor"));
     CHECK(g.equip("iron_staff"));
-    CHECK(g.weaponMultiplier() == doctest::Approx(1.2f));
+    CHECK(g.weaponMultiplier() == doctest::Approx(1.1f));
     g.closeTop();
     CHECK(g.mode() == Mode::Exploring);
 }
@@ -329,6 +329,17 @@ TEST_CASE("saves: old versions upgrade, newer ones are refused, unknown content 
     CHECK(old["player"]["pearls"] == 42);
     CHECK(old["version"] == SaveStore::VERSION + 1);
     SaveStore::migrations().erase(SaveStore::VERSION);
+
+    json two = j; two["version"] = 2;                                     // version 3 renamed the sky's upgrade material
+    two["player"]["items"].push_back({{"id", "thunder_stone"}, {"count", 2}, {"upgrade", 0}});
+    Game d(content(), &s);
+    CHECK(d.fromSave(two, err));
+    CHECK(d.character().count("star_silver") == 2);
+
+    json three = j; three["version"] = 3; three.erase("paid");          // version 4 records first defeats
+    Game f(content(), &s);
+    CHECK(f.fromSave(three, err));
+    CHECK(f.world().paid.empty());
 
     Game c(content(), &s);
     CHECK_FALSE(c.fromSave(json::parse("{\"version\": 1}"), err));
@@ -375,4 +386,36 @@ TEST_CASE("Chinese localization covers every key and exposes CJK codepoints for 
     CHECK(std::binary_search(cps.begin(), cps.end(), 0x77F3));  // 石
     CHECK(std::binary_search(cps.begin(), cps.end(), 0x7334));  // 猴
     CHECK(std::binary_search(cps.begin(), cps.end(), 0x9F99));  // 龙
+}
+
+TEST_CASE("only an enemy's first defeat pays pearls, though resting brings it back") {
+    Game g = atFerry();
+    auto pearlsOnGround = [&] { int n = 0; g.pickups().each([&](const Pickup& k) { if (k.item.empty()) n += k.count; }); return n; };
+    std::string id;
+    D::enemies(g).each([&](Enemy& e) { if (id.empty() && !e.spawnId.empty() && e.def->pearlsMin > 0 && e.state != Enemy::Dead) id = e.spawnId; });
+    REQUIRE_FALSE(id.empty());
+    auto kill = [&] {
+        bool found = false;
+        D::enemies(g).each([&](Enemy& e) { if (e.spawnId == id && e.state != Enemy::Dead) { e.hp = 0; found = true; } });
+        REQUIRE(found);
+        int before = pearlsOnGround(); int essence = g.character().essence + g.character().level * 100000;
+        step(g, 1);
+        return std::pair{pearlsOnGround() - before, g.character().essence + g.character().level * 100000 - essence};
+    };
+    auto [first, essence1] = kill();
+    CHECK(first > 0);
+    CHECK(essence1 > 0);
+    CHECK(D::world(g).paid.count("stone_ferry/" + id));
+    use(g, "town_shrine");                                   // resting brings it back
+    D::enemies(g).each([](Enemy& e) { if (e.state != Enemy::Dead) e.state = Enemy::Idle; });
+    auto [second, essence2] = kill();
+    CHECK(second == 0);
+    CHECK(essence2 > 0);                                     // essence is still paid
+    D::world(g).paid.clear();
+    Game h = arena();                                        // encounters pay a quarter, rounded down
+    auto* e = h.spawn("tiger", h.player().pos + Vec2{80, 0});
+    REQUIRE(h.map().kind == "encounter");
+    int most = e->def->pearlsMax; e->hp = 0; step(h, 1);
+    int n = 0; h.pickups().each([&](const Pickup& k) { if (k.item.empty()) n += k.count; });
+    CHECK(n <= most / 4);
 }

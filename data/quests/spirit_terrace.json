@@ -1,0 +1,43 @@
+[
+  {
+    "id": "lecture_hall",
+    "name": "quest.lecture_hall.name",
+    "act": 1,
+    "stages": [{"id": "asked", "text": "quest.lecture_hall.asked", "next": ["complete"]}, {"id": "complete", "text": "quest.lecture_hall.complete", "end": true}],
+    "on": [
+      {
+        "event": "group_cleared",
+        "id": "brother_ming",
+        "if": [{"flag": "terrace.ming", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["terrace.ming", 1]},
+          {"message": "message.ming_beaten"},
+          {"flag": ["staff.longer", 1]},
+          {"stage": ["lecture_hall", "complete"]},
+          {"message": "message.staff_longer"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sweeping_steps",
+    "name": "quest.sweeping_steps.name",
+    "act": 1,
+    "stages": [{"id": "asked", "text": "quest.sweeping_steps.asked", "next": ["complete"]}, {"id": "complete", "text": "quest.sweeping_steps.complete", "end": true}],
+    "on": [
+      {"event": "group_cleared", "id": "steps_low", "effects": [{"flag": ["terrace.swept_low", 1]}]},
+      {"event": "group_cleared", "id": "steps_high", "effects": [{"flag": ["terrace.swept_high", 1]}]},
+      {"event": "group_cleared", "id": "terrace_looters", "effects": [{"flag": ["terrace.swept_looters", 1]}]}
+    ]
+  },
+  {
+    "id": "three_knocks",
+    "name": "quest.three_knocks.name",
+    "act": 1,
+    "stages": [{"id": "riddle", "text": "quest.three_knocks.riddle", "next": ["complete"]}, {"id": "complete", "text": "quest.three_knocks.complete", "end": true}],
+    "on": [
+      {"event": "rested", "id": "terrace_shrine", "effects": [{"flag": ["terrace.night", 1]}]},
+      {"event": "map_entered", "id": "spirit_terrace", "effects": [{"flag": ["terrace.night", 0]}]}
+    ]
+  }
+]

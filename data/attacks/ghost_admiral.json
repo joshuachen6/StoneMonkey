@@ -1,16 +1,16 @@
 [
   { "id": "saber_cut", "anim": "attack_palm", "shape": { "type": "arc", "reach": 46, "degrees": 135 },
-    "windup": 26, "active": 6, "recovery": 34, "damage": 29, "knockback": 5, "cooldown": 48, "weight": 4, "range": [0, 50], "lunge": 2.0 },
+    "windup": 26, "active": 6, "recovery": 34, "damage": 58, "knockback": 5, "cooldown": 48, "weight": 4, "range": [0, 50], "lunge": 2.0},
   { "id": "double_cut", "anim": "attack_palm", "shape": { "type": "arc", "reach": 46, "degrees": 150 }, "hits": 3, "gap": 17,
-    "windup": 26, "active": 6, "recovery": 46, "damage": 21, "knockback": 3, "cooldown": 140, "weight": 3, "range": [0, 50], "lunge": 1.4 },
+    "windup": 26, "active": 6, "recovery": 46, "damage": 42, "knockback": 3, "cooldown": 140, "weight": 3, "range": [0, 50], "lunge": 1.4 },
   { "id": "anchor_swing", "anim": "attack_slam", "mark": true, "weapon_sprite": "anchor", "shape": { "type": "circle", "reach": 72 },
-    "windup": 44, "active": 10, "recovery": 54, "damage": 42, "knockback": 8, "cooldown": 220, "weight": 3, "range": [0, 76] },
+    "windup": 44, "active": 10, "recovery": 54, "damage": 84, "knockback": 8, "cooldown": 220, "weight": 3, "range": [0, 76] },
   { "id": "boarding_charge", "anim": "attack_dash", "mark": true, "shape": { "type": "lane", "reach": 28, "width": 28 },
-    "windup": 36, "active": 24, "recovery": 48, "damage": 36, "knockback": 7, "cooldown": 190, "weight": 3, "range": [48, 200], "lunge": 6.5 },
+    "windup": 36, "active": 24, "recovery": 48, "damage": 72, "knockback": 7, "cooldown": 190, "weight": 3, "range": [48, 200], "lunge": 6.5 },
   { "id": "ghost_volley", "anim": "attack_palm", "shape": { "type": "projectile", "reach": 230, "speed": 4.5, "count": 3, "spread": 24, "sprite": "harpoon" },
-    "windup": 36, "active": 4, "recovery": 38, "damage": 26, "knockback": -7, "cooldown": 160, "weight": 3, "range": [48, 220], "phase": 2 },
+    "windup": 36, "active": 4, "recovery": 38, "damage": 52, "knockback": -7, "cooldown": 160, "weight": 3, "range": [48, 220], "phase": 2 },
   { "id": "broadside", "anim": "attack_slam", "mark": true, "shape": { "type": "lanes", "reach": 330, "width": 24, "lanes": 5, "spacing": 50 },
-    "windup": 50, "active": 12, "recovery": 48, "damage": 36, "knockback": 5, "cooldown": 260, "weight": 4, "range": [0, 260], "phase": 2 },
+    "windup": 50, "active": 12, "recovery": 48, "damage": 72, "knockback": 5, "cooldown": 260, "weight": 4, "range": [0, 260], "phase": 2 },
   { "id": "turn_of_the_tide", "anim": "attack_slam", "mark": true, "turns_tide": true, "shape": { "type": "circle", "reach": 68 },
-    "windup": 44, "active": 8, "recovery": 58, "damage": 32, "knockback": 9, "cooldown": 290, "weight": 3, "range": [0, 200], "phase": 2 }
+    "windup": 44, "active": 8, "recovery": 58, "damage": 64, "knockback": 9, "cooldown": 290, "weight": 3, "range": [0, 200], "phase": 2 }
 ]

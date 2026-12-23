@@ -30,7 +30,7 @@ None.
 
 ### Rewards
 
-None.
+Finishing *Groom Remembers* gives 400 essence and one `star_silver`, the sky's upgrade material.
 
 ### How it changes
 

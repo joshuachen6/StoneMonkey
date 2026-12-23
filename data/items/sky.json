@@ -30,13 +30,13 @@
     "text": "item.storm_ward.text"
   },
   {
-    "id": "thunder_stone",
+    "id": "star_silver",
     "kind": "ore",
-    "icon": "peaks_stones_thunder_stone",
+    "icon": "peaks_stones_ice_crystal",
     "upgrade_ore": true,
     "max": 9,
-    "name": "item.thunder_stone.name",
-    "text": "item.thunder_stone.text"
+    "name": "item.star_silver.name",
+    "text": "item.star_silver.text"
   },
   {
     "id": "immortal_peach",
@@ -50,9 +50,9 @@
   },
   {
     "id": "star_iron_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "heavy",
     "icon": "weapons_staff_iron",
-    "multiplier": 1.68,
+    "multiplier": 1.5,
     "price": 640,
     "name": "item.star_iron_staff.name",
     "text": "item.star_iron_staff.text"
@@ -61,7 +61,7 @@
     "id": "cloud_silk_robe",
     "kind": "armor",
     "icon": "armour_robe_white",
-    "defense": 50,
+    "defense": 40,
     "stamina": 10,
     "price": 560,
     "name": "item.cloud_silk_robe.name",
@@ -101,5 +101,8 @@
     "max": 1,
     "name": "item.blessing_insight.name",
     "text": "item.blessing_insight.text"
-  }
+  },
+  {"id": "ninth_turn_gourd", "kind": "charm", "icon": "peaks_artifacts_spirit_gourd", "name": "item.ninth_turn_gourd.name", "text": "item.ninth_turn_gourd.text", "health": 30, "essence_bonus": 0.1, "max": 1},
+  {"id": "good_pill", "kind": "key", "icon": "elixirs_gourd_red", "name": "item.good_pill.name", "text": "item.good_pill.text", "max": 1},
+  {"id": "sweet_grass", "kind": "key", "icon": "peaks_herbs_spirit_grass_tuft", "name": "item.sweet_grass.name", "text": "item.sweet_grass.text", "max": 1}
 ]

@@ -28,7 +28,7 @@ Stalls on clouds, a spring with lotuses, and a ledger for every favor Heaven has
 
 | Who | Wants | Role |
 | --- | --- | --- |
-| Cloud merchant | Customers who can pay Heavenly prices | Shop `cloud_market`: peaches, Peaches of Immortality, Storm Ward, Star-Iron Staff, Cloud-Silk Robe |
+| Cloud merchant | Customers who can pay Heavenly prices | Shop `cloud_market`: peaches, Peaches of Immortality, Storm Ward, Star-Iron Staff, Cloud-Silk Robe. Upgrades up to +5; +4 and +5 take `star_silver`, the sky's upgrade material (one from `isle_chest_3` on the Drifting Isles; one each from *Groom Remembers*, *The Retired Star* and *The Misfiled Village*). |
 | Treasurer Qian, `treasurer_qian` | A balanced ledger | Explains Heaven's debt. Takes 300 pearls per point; paying the last point lifts suspended blessings. |
 | Scribe of passes | 400 pearls and no questions | Sells the `celestial_pass`, but not to anybody with a warrant |
 | Ministry scribe | A better house for his mother | Sells the `archive_key` for 150 pearls |

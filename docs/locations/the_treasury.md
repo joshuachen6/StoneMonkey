@@ -61,12 +61,16 @@ Each can be gained by any of the three methods in section 10 of the game plan:
 
 | Attack | Windup | Active | Recovery | Damage | What it asks |
 | --- | --- | --- | --- | --- | --- |
-| Stone palm crush | 32 | 6 | 38 | 32 | Wide 210° sideways sweep; dodge through or step back |
-| Fissure cleave | 36 | 8 | 44 | 34 | Sidestep the long marked shock-fissure |
-| Seismic ring | 46 | 10 | 60 | 40 | Hollow shockwave ring (`inner_reach` 42, `reach` 115); step **inward** inside the ring to stay safe and punish |
-| Falling armory | 40 | 6, thrice (gap 34) | 54 | 30 each | Keep moving across three retargeting spectral weapon drops |
-| Jade shrapnel nova, phase two | 44 | 4 | 50 | 28 | Weave between or dodge through 8 radial jade shards |
-| Cruciform tide, phase two | 52 | 10 | 68 | 38 | Stand in one of the four diagonal quadrants between the beams as both vault currents reverse |
+| Stone palm crush | 27 | 6 | 29 | 48 | Wide 210° sideways sweep; dodge through or step back. Combo: a second palm or the fissure follows 8 ticks into the recovery; the safe window comes after it |
+| Fissure cleave | 28 | 8 | 33 | 27 | Sidestep the long marked shock-fissure. Combo: the falling armory follows 8 ticks into the recovery; the safe window comes after it |
+| Seismic ring | 46 | 10 | 45 | 60 | Hollow shockwave ring (`inner_reach` 42, `reach` 115); step **inward** inside the ring to stay safe and punish |
+| Falling armory | 40 | 6, twice (gap 34) | 54 | 14 each | Keep moving across two retargeting spectral weapon drops |
+| Jade shrapnel nova, phase two | 44 | 4 | 38 | 42 | Weave between or dodge through 8 radial jade shards |
+| Cruciform tide, phase two | 52 | 10 | 51 | 57 | Stand in one of the four diagonal quadrants between the beams as both vault currents reverse |
+
+**Weakness (Task 7 of the work plan).** Knowing the sluice from the crab deserter floods the vault floor: the Vault Warden fights without his falling arms, and his blows land at 70% of their strength.
+
+**Falling coins (task 9).** In phase two the hoard spills from the ceiling: four strips in line with the hall's dragon pillars (`coin_fall_1` to `_4`) glint for 90 ticks, then heap with coins for 100 ticks, on a 360-tick cycle staggered so about one is down at a time. The heap blocks the floor, and whoever stands there when it falls loses a fifth of their health and is thrown clear. The strips stop the player circling freely between the two currents.
 
 ### Rewards
 
@@ -74,6 +78,7 @@ Each can be gained by any of the three methods in section 10 of the game plan:
 | --- | --- | --- |
 | `rack_halberd`, `rack_staff`, `rack_cudgel` | Legendary weapons | Trust, Trial or Theft |
 | Defeating `vault_warden` | 900 essence, 120 pearls, `cold_iron` | Trial |
+| Finishing *The Dragon Armory* | 400 essence | Any way that ends the quest |
 | `vault_secret_chest` | `cold_iron`, abyssal pearl charm (+15% damage, +15 spirit), 75 pearls | North-west alcove across a staff vault (`vault_gap_out`) |
 | `vault_gold_chest` | 90 pearls, 2 peaches | South-east treasure hoard near Smuggler Miao |
 | `vault_iron_chest` | `cold_iron`, 35 pearls | South-west vault niche near `treasury_shrine` |

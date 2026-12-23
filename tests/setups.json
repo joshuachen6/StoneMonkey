@@ -1,0 +1,1176 @@
+{
+ "about": "Made by tools/economy.py --write-setups from data/, maps/ and tests/side_quests.json. Do not edit by hand.",
+ "bosses": {
+  "catfish_demon": {
+   "half": {
+    "level": 3,
+    "vitality": 1,
+    "strength": 1,
+    "weapon": "iron_staff",
+    "weapon_upgrade": 3,
+    "armor": "travel_cloak",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 12,
+    "essence": 808,
+    "side_quests": [],
+    "flags": {},
+    "powers": []
+   },
+   "quarter": {
+    "level": 3,
+    "vitality": 1,
+    "strength": 1,
+    "weapon": "iron_staff",
+    "weapon_upgrade": 3,
+    "armor": "travel_cloak",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 12,
+    "essence": 808,
+    "side_quests": [],
+    "flags": {},
+    "powers": []
+   },
+   "none": {
+    "level": 3,
+    "vitality": 1,
+    "strength": 1,
+    "weapon": "iron_staff",
+    "weapon_upgrade": 3,
+    "armor": "travel_cloak",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 12,
+    "essence": 808,
+    "side_quests": [],
+    "flags": {},
+    "powers": []
+   }
+  },
+  "catfish_deceived": {
+   "half": {
+    "level": 3,
+    "vitality": 1,
+    "strength": 1,
+    "weapon": "iron_staff",
+    "weapon_upgrade": 3,
+    "armor": "travel_cloak",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 12,
+    "essence": 808,
+    "side_quests": [],
+    "flags": {},
+    "powers": []
+   },
+   "quarter": {
+    "level": 3,
+    "vitality": 1,
+    "strength": 1,
+    "weapon": "iron_staff",
+    "weapon_upgrade": 3,
+    "armor": "travel_cloak",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 12,
+    "essence": 808,
+    "side_quests": [],
+    "flags": {},
+    "powers": []
+   },
+   "none": {
+    "level": 3,
+    "vitality": 1,
+    "strength": 1,
+    "weapon": "iron_staff",
+    "weapon_upgrade": 3,
+    "armor": "travel_cloak",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 12,
+    "essence": 808,
+    "side_quests": [],
+    "flags": {},
+    "powers": []
+   }
+  },
+  "bone_lady": {
+   "half": {
+    "level": 6,
+    "vitality": 2,
+    "strength": 3,
+    "weapon": "temple_staff",
+    "weapon_upgrade": 3,
+    "armor": "field_mail",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 370,
+    "essence": 3886,
+    "side_quests": [
+     "barn_bell"
+    ],
+    "flags": {
+     "plain.bell_taken": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 6,
+    "vitality": 2,
+    "strength": 3,
+    "weapon": "temple_staff",
+    "weapon_upgrade": 3,
+    "armor": "field_mail",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 350,
+    "essence": 3686,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 6,
+    "vitality": 2,
+    "strength": 3,
+    "weapon": "temple_staff",
+    "weapon_upgrade": 3,
+    "armor": "field_mail",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 350,
+    "essence": 3686,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "ghost_admiral": {
+   "half": {
+    "level": 8,
+    "vitality": 3,
+    "strength": 4,
+    "weapon": "reef_staff",
+    "weapon_upgrade": 3,
+    "armor": "turtle_armor",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 882,
+    "essence": 6530,
+    "side_quests": [
+     "barn_bell",
+     "one_secret"
+    ],
+    "flags": {
+     "plain.bell_taken": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 7,
+    "vitality": 3,
+    "strength": 3,
+    "weapon": "reef_staff",
+    "weapon_upgrade": 3,
+    "armor": "turtle_armor",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 862,
+    "essence": 6080,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 7,
+    "vitality": 3,
+    "strength": 3,
+    "weapon": "reef_staff",
+    "weapon_upgrade": 3,
+    "armor": "turtle_armor",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "jade_pendant"
+    ],
+    "peaches": 5,
+    "pearls_left": 862,
+    "essence": 6080,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "vault_warden": {
+   "half": {
+    "level": 10,
+    "vitality": 4,
+    "strength": 5,
+    "weapon": "reef_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 4,
+    "charms": [
+     "red_beads",
+     "abyssal_lantern"
+    ],
+    "peaches": 5,
+    "pearls_left": 1624,
+    "essence": 13875,
+    "side_quests": [
+     "barn_bell",
+     "cold_lanterns",
+     "one_secret"
+    ],
+    "flags": {
+     "plain.bell_taken": 1,
+     "ridge.lanterns_told": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 10,
+    "vitality": 4,
+    "strength": 5,
+    "weapon": "reef_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "abyssal_lantern"
+    ],
+    "peaches": 5,
+    "pearls_left": 2019,
+    "essence": 13305,
+    "side_quests": [
+     "crab_deserter"
+    ],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 10,
+    "vitality": 4,
+    "strength": 5,
+    "weapon": "reef_staff",
+    "weapon_upgrade": 4,
+    "armor": "dragon_armor",
+    "armor_upgrade": 3,
+    "charms": [
+     "red_beads",
+     "abyssal_lantern"
+    ],
+    "peaches": 5,
+    "pearls_left": 2224,
+    "essence": 13005,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "thunder_general": {
+   "half": {
+    "level": 11,
+    "vitality": 5,
+    "strength": 5,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 4,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 298,
+    "essence": 17211,
+    "side_quests": [
+     "barn_bell",
+     "cold_lanterns",
+     "misfiled_village",
+     "one_secret",
+     "retired_star",
+     "the_arrest"
+    ],
+    "flags": {
+     "plain.bell_taken": 1,
+     "ridge.lanterns_told": 1,
+     "sky.star.testify": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 11,
+    "vitality": 5,
+    "strength": 5,
+    "weapon": "ebb_tide_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 38,
+    "essence": 16741,
+    "side_quests": [
+     "dragon_armory",
+     "regalia_four_seas"
+    ],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 11,
+    "vitality": 5,
+    "strength": 5,
+    "weapon": "reef_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 3,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 2848,
+    "essence": 16341,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "erlang_shen": {
+   "half": {
+    "level": 12,
+    "vitality": 5,
+    "strength": 6,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 5,
+    "armor": "deep_sea_cloak",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 68,
+    "essence": 19261,
+    "side_quests": [
+     "barn_bell",
+     "cold_lanterns",
+     "misfiled_village",
+     "one_secret",
+     "retired_star",
+     "the_arrest"
+    ],
+    "flags": {
+     "plain.bell_taken": 1,
+     "ridge.lanterns_told": 1,
+     "sky.star.testify": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 12,
+    "vitality": 5,
+    "strength": 6,
+    "weapon": "ebb_tide_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 328,
+    "essence": 18141,
+    "side_quests": [
+     "dragon_armory",
+     "regalia_four_seas"
+    ],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 11,
+    "vitality": 5,
+    "strength": 5,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 4,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 538,
+    "essence": 17741,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "bull_demon_king": {
+   "half": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 659,
+    "essence": 28411,
+    "side_quests": [
+     "barn_bell",
+     "burned_caravan",
+     "cold_lanterns",
+     "misfiled_village",
+     "one_secret",
+     "retired_star",
+     "the_arrest",
+     "the_furnace"
+    ],
+    "flags": {
+     "plain.bell_taken": 1,
+     "ridge.lanterns_told": 1,
+     "sky.star.testify": 1,
+     "ruo.safe": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "ebb_tide_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 1359,
+    "essence": 26791,
+    "side_quests": [
+     "dragon_armory",
+     "groom_remembers",
+     "regalia_four_seas"
+    ],
+    "flags": {
+     "sky.stable.open": 1,
+     "sky.ma.testify": 1
+    },
+    "powers": [
+     "cloud",
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 13,
+    "vitality": 6,
+    "strength": 6,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 4,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 1569,
+    "essence": 25991,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "iron_fan_princess": {
+   "half": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 659,
+    "essence": 28411,
+    "side_quests": [
+     "barn_bell",
+     "burned_caravan",
+     "cold_lanterns",
+     "misfiled_village",
+     "one_secret",
+     "retired_star",
+     "the_arrest",
+     "the_furnace"
+    ],
+    "flags": {
+     "plain.bell_taken": 1,
+     "ridge.lanterns_told": 1,
+     "sky.star.testify": 1,
+     "ruo.safe": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "ebb_tide_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 1359,
+    "essence": 26791,
+    "side_quests": [
+     "dragon_armory",
+     "groom_remembers",
+     "regalia_four_seas"
+    ],
+    "flags": {
+     "sky.stable.open": 1,
+     "sky.ma.testify": 1
+    },
+    "powers": [
+     "cloud",
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 13,
+    "vitality": 6,
+    "strength": 6,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 4,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 1569,
+    "essence": 25991,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "judge_cui": {
+   "half": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 659,
+    "essence": 28411,
+    "side_quests": [
+     "barn_bell",
+     "burned_caravan",
+     "cold_lanterns",
+     "misfiled_village",
+     "one_secret",
+     "retired_star",
+     "the_arrest",
+     "the_furnace"
+    ],
+    "flags": {
+     "plain.bell_taken": 1,
+     "ridge.lanterns_told": 1,
+     "sky.star.testify": 1,
+     "ruo.safe": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "ebb_tide_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 1359,
+    "essence": 26791,
+    "side_quests": [
+     "dragon_armory",
+     "groom_remembers",
+     "regalia_four_seas"
+    ],
+    "flags": {
+     "sky.stable.open": 1,
+     "sky.ma.testify": 1
+    },
+    "powers": [
+     "cloud",
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 13,
+    "vitality": 6,
+    "strength": 6,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 4,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "storm_ward",
+     "red_beads"
+    ],
+    "peaches": 5,
+    "pearls_left": 1569,
+    "essence": 25991,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  },
+  "six_eared_macaque": {
+   "half": {
+    "level": 15,
+    "vitality": 7,
+    "strength": 7,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "plantain_fan",
+     "storm_ward"
+    ],
+    "peaches": 5,
+    "pearls_left": 1109,
+    "essence": 32561,
+    "side_quests": [
+     "barn_bell",
+     "burned_caravan",
+     "cold_lanterns",
+     "misfiled_village",
+     "one_secret",
+     "retired_star",
+     "six_ears",
+     "the_arrest"
+    ],
+    "flags": {
+     "plain.bell_taken": 1,
+     "ridge.lanterns_told": 1,
+     "sky.star.testify": 1,
+     "ruo.safe": 1
+    },
+    "powers": [
+     "growing_staff"
+    ]
+   },
+   "quarter": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "ebb_tide_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "plantain_fan",
+     "storm_ward"
+    ],
+    "peaches": 5,
+    "pearls_left": 1809,
+    "essence": 30991,
+    "side_quests": [
+     "dragon_armory",
+     "groom_remembers",
+     "regalia_four_seas"
+    ],
+    "flags": {
+     "sky.stable.open": 1,
+     "sky.ma.testify": 1
+    },
+    "powers": [
+     "cloud",
+     "growing_staff"
+    ]
+   },
+   "none": {
+    "level": 14,
+    "vitality": 6,
+    "strength": 7,
+    "weapon": "star_iron_staff",
+    "weapon_upgrade": 5,
+    "armor": "dragon_armor",
+    "armor_upgrade": 5,
+    "charms": [
+     "plantain_fan",
+     "storm_ward"
+    ],
+    "peaches": 5,
+    "pearls_left": 1059,
+    "essence": 30191,
+    "side_quests": [],
+    "flags": {},
+    "powers": [
+     "growing_staff"
+    ]
+   }
+  }
+ },
+ "arrival": {
+  "river": {
+   "level": 1,
+   "vitality": 0,
+   "strength": 0,
+   "weapon": "wooden_staff",
+   "weapon_upgrade": 0,
+   "armor": "monk_robe",
+   "armor_upgrade": 0,
+   "charms": [],
+   "peaches": 3,
+   "pearls_left": 0,
+   "essence": 0,
+   "side_quests": [],
+   "flags": {},
+   "powers": []
+  },
+  "spirit_terrace": {
+   "level": 5,
+   "vitality": 2,
+   "strength": 2,
+   "weapon": "iron_staff",
+   "weapon_upgrade": 3,
+   "armor": "scale_armor",
+   "armor_upgrade": 2,
+   "charms": [
+    "red_beads",
+    "jade_pendant"
+   ],
+   "peaches": 5,
+   "pearls_left": 22,
+   "essence": 2008,
+   "side_quests": [],
+   "flags": {},
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "cracked_plain": {
+   "level": 5,
+   "vitality": 2,
+   "strength": 2,
+   "weapon": "iron_staff",
+   "weapon_upgrade": 3,
+   "armor": "scale_armor",
+   "armor_upgrade": 2,
+   "charms": [
+    "red_beads",
+    "jade_pendant"
+   ],
+   "peaches": 5,
+   "pearls_left": 88,
+   "essence": 2734,
+   "side_quests": [
+    "sweeping_steps",
+    "three_knocks"
+   ],
+   "flags": {
+    "terrace.gate_open": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "white_bone_ridge": {
+   "level": 6,
+   "vitality": 2,
+   "strength": 3,
+   "weapon": "scythe_staff",
+   "weapon_upgrade": 3,
+   "armor": "field_mail",
+   "armor_upgrade": 3,
+   "charms": [
+    "red_beads",
+    "jade_pendant"
+   ],
+   "peaches": 5,
+   "pearls_left": 257,
+   "essence": 3928,
+   "side_quests": [
+    "sweeping_steps",
+    "three_knocks"
+   ],
+   "flags": {
+    "terrace.gate_open": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "upper_sea": {
+   "level": 7,
+   "vitality": 3,
+   "strength": 3,
+   "weapon": "temple_staff",
+   "weapon_upgrade": 3,
+   "armor": "field_mail",
+   "armor_upgrade": 3,
+   "charms": [
+    "red_beads",
+    "jade_pendant"
+   ],
+   "peaches": 5,
+   "pearls_left": 510,
+   "essence": 5446,
+   "side_quests": [
+    "barn_bell",
+    "sweeping_steps",
+    "three_knocks"
+   ],
+   "flags": {
+    "plain.bell_taken": 1,
+    "terrace.gate_open": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "deep_sea": {
+   "level": 9,
+   "vitality": 4,
+   "strength": 4,
+   "weapon": "reef_staff",
+   "weapon_upgrade": 3,
+   "armor": "admirals_coat",
+   "armor_upgrade": 2,
+   "charms": [
+    "red_beads",
+    "jade_pendant"
+   ],
+   "peaches": 5,
+   "pearls_left": 788,
+   "essence": 8880,
+   "side_quests": [
+    "barn_bell",
+    "one_secret",
+    "sweeping_steps",
+    "three_knocks"
+   ],
+   "flags": {
+    "plain.bell_taken": 1,
+    "terrace.gate_open": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "black_water_mouth": {
+   "level": 11,
+   "vitality": 5,
+   "strength": 5,
+   "weapon": "reef_staff",
+   "weapon_upgrade": 5,
+   "armor": "dragon_armor",
+   "armor_upgrade": 4,
+   "charms": [
+    "red_beads",
+    "abyssal_lantern"
+   ],
+   "peaches": 5,
+   "pearls_left": 1744,
+   "essence": 15325,
+   "side_quests": [
+    "barn_bell",
+    "cold_lanterns",
+    "one_secret",
+    "sweeping_steps",
+    "three_knocks"
+   ],
+   "flags": {
+    "plain.bell_taken": 1,
+    "ridge.lanterns_told": 1,
+    "terrace.gate_open": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "outer_heaven": {
+   "level": 11,
+   "vitality": 5,
+   "strength": 5,
+   "weapon": "reef_staff",
+   "weapon_upgrade": 5,
+   "armor": "dragon_armor",
+   "armor_upgrade": 5,
+   "charms": [
+    "red_beads",
+    "abyssal_lantern"
+   ],
+   "peaches": 5,
+   "pearls_left": 1418,
+   "essence": 15871,
+   "side_quests": [
+    "barn_bell",
+    "deserters_brother",
+    "one_secret",
+    "sweeping_steps",
+    "three_knocks",
+    "toll_black_water"
+   ],
+   "flags": {
+    "plain.bell_taken": 1,
+    "terrace.gate_open": 1,
+    "mouth.gate_1": 1,
+    "mouth.gate_2": 1,
+    "mouth.gate_3": 1,
+    "mouth.scar_known": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "inner_heaven": {
+   "level": 12,
+   "vitality": 5,
+   "strength": 6,
+   "weapon": "star_iron_staff",
+   "weapon_upgrade": 4,
+   "armor": "dragon_armor",
+   "armor_upgrade": 5,
+   "charms": [
+    "storm_ward",
+    "red_beads"
+   ],
+   "peaches": 5,
+   "pearls_left": 498,
+   "essence": 19761,
+   "side_quests": [
+    "barn_bell",
+    "cold_lanterns",
+    "deserters_brother",
+    "misfiled_village",
+    "one_secret",
+    "sweeping_steps",
+    "the_arrest",
+    "three_knocks",
+    "toll_black_water"
+   ],
+   "flags": {
+    "plain.bell_taken": 1,
+    "ridge.lanterns_told": 1,
+    "terrace.gate_open": 1,
+    "mouth.gate_1": 1,
+    "mouth.gate_2": 1,
+    "mouth.gate_3": 1,
+    "mouth.scar_known": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "tushita_palace": {
+   "level": 12,
+   "vitality": 5,
+   "strength": 6,
+   "weapon": "star_iron_staff",
+   "weapon_upgrade": 5,
+   "armor": "deep_sea_cloak",
+   "armor_upgrade": 5,
+   "charms": [
+    "storm_ward",
+    "red_beads"
+   ],
+   "peaches": 5,
+   "pearls_left": 68,
+   "essence": 21661,
+   "side_quests": [
+    "barn_bell",
+    "cold_lanterns",
+    "deserters_brother",
+    "misfiled_village",
+    "one_secret",
+    "sweeping_steps",
+    "the_arrest",
+    "three_knocks",
+    "toll_black_water"
+   ],
+   "flags": {
+    "plain.bell_taken": 1,
+    "ridge.lanterns_told": 1,
+    "terrace.gate_open": 1,
+    "mouth.gate_1": 1,
+    "mouth.gate_2": 1,
+    "mouth.gate_3": 1,
+    "mouth.scar_known": 1
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  },
+  "reckoning": {
+   "level": 13,
+   "vitality": 6,
+   "strength": 6,
+   "weapon": "star_iron_staff",
+   "weapon_upgrade": 5,
+   "armor": "deep_sea_cloak",
+   "armor_upgrade": 5,
+   "charms": [
+    "storm_ward",
+    "red_beads"
+   ],
+   "peaches": 5,
+   "pearls_left": 368,
+   "essence": 23261,
+   "side_quests": [
+    "barn_bell",
+    "cooling_cistern",
+    "deserters_brother",
+    "misfiled_village",
+    "one_secret",
+    "sweeping_steps",
+    "the_arrest",
+    "the_snare",
+    "three_knocks",
+    "toll_black_water"
+   ],
+   "flags": {
+    "plain.bell_taken": 1,
+    "terrace.gate_open": 1,
+    "mouth.gate_1": 1,
+    "mouth.gate_2": 1,
+    "mouth.gate_3": 1,
+    "mouth.scar_known": 1,
+    "tushita.cistern": 2,
+    "cloud.farther": 1,
+    "tushita.ox": 2
+   },
+   "powers": [
+    "growing_staff"
+   ]
+  }
+ }
+}

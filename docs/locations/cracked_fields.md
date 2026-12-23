@@ -41,7 +41,7 @@ None. `scarecrow` carries a farmer's last note.
 | --- | --- | --- |
 | `barn_bell` | The horse bell | Hanging by the barn |
 | `barn_box` | 30 pearls, 1 peach | Behind the barn |
-| `field_chest` | 55 pearls, 1 cold iron | The far south-east corner of the map, as the scarecrow's note says |
+| `field_chest` | 80 pearls | The far south-east corner of the map, as the scarecrow's note says |
 
 ### How it changes
 

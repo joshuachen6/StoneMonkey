@@ -29,11 +29,13 @@ Concrete quality-of-life improvements tailored to **Stone Monkey**'s existing en
 
 ## 2. Inventory, Equipment & Shop UX
 
-### 2.1 Side-by-Side Equipment Comparison Deltas
+### 2.1 Side-by-Side Equipment Comparison Deltas (done, task 14 of the work plan)
+- **Done:** `Ui::itemCard` compares with what is worn in the same place (for a charm, slot 1 while both slots are full), stat by stat and trait by trait: jade for better, coral for worse. Shown in the items tab and the shop.
 - **Problem:** In `Ui::shop` and `Ui::itemsTab`, comparing a candidate weapon, armor, or charm against what is currently equipped requires flipping back and forth between rows.
 - **Proposal:** In `Ui::itemCard()`, compute the stat difference against the currently equipped item in the same slot (`weapon`, `armor`, or least-impactful charm) and display inline colored deltas (e.g., `Defense 54 (+14)` in jade, `Multiplier 1.50 (-0.12)` in coral).
 
-### 2.2 Explicit Charm Slot 1 / Slot 2 Picker
+### 2.2 Explicit Charm Slot 1 / Slot 2 Picker (done, task 14 of the work plan)
+- **Done:** Worn charms are marked [1] and [2]. With both slots full, choosing another charm opens a two-row picker in `Ui::itemsTab`; `Game::equip(id, slot)` fills the slot chosen.
 - **Problem:** `Game::equip(id, 0)` automatically fills Slot 1 when empty, then always overwrites Slot 0 when both charm slots are full—forcing players to unequip Slot 1 manually just to replace it.
 - **Proposal:** In `Ui::itemsTab`, label equipped charms `[1]` and `[2]` and allow choosing which charm slot to replace (e.g., pressing confirm on an unequipped charm when both slots are full opens a 2-row inline picker: *Replace [Charm 1]* / *Replace [Charm 2]*).
 
@@ -65,7 +67,8 @@ Concrete quality-of-life improvements tailored to **Stone Monkey**'s existing en
 
 ## 4. Journal, Dialogue & Faction Clarity
 
-### 4.1 Pin Active Quest to HUD
+### 4.1 Pin Active Quest to HUD (done, task 14 of the work plan)
+- **Done:** Confirm on an open quest in `Ui::questTab` pins it (again to unpin); the reminder shows it while it is open. `Game::pinQuest` keeps it as a `pin.<quest>` flag, so it survives saving and loading (`tests/test_qol.cpp`).
 - **Problem:** The top-right HUD quest reminder automatically shows the first open main quest (`openQuests(g)[0]`). Players exploring a side quest (`Out of Shell`, `Three Cold Lanterns`, `The Bell in the Barn`) or a different region's main quest cannot pin it to the HUD.
 - **Proposal:** Allow pressing Confirm (`Enter` / `A`) on any open quest in the new scrollable `Ui::questTab` to pin it as the active HUD tracker (`World::flags` or UI state persisted in save).
 
@@ -81,7 +84,8 @@ Concrete quality-of-life improvements tailored to **Stone Monkey**'s existing en
 
 ## 5. Saves, Settings & Accessibility
 
-### 5.1 Manual Save Confirmation & Richer Slot Summaries
+### 5.1 Manual Save Confirmation & Richer Slot Summaries (done, task 14 of the work plan)
+- **Done:** Saving over a used manual slot asks *Overwrite Slot N?* first; the autosave never asks. The richer slot summary (quest name and pearls) is not done.
 - **Problem:** Clicking a populated save slot in `Ui::slotScreen` immediately overwrites it without confirmation.
 - **Proposal:** Prompt `Overwrite Slot N?` (`Confirm` / `Cancel`) when saving over a non-empty manual slot, and include the active main quest name and pearl count in the slot summary row.
 

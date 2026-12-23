@@ -45,6 +45,7 @@
   {
     "id": "dragon_king",
     "starts": [
+      {"if": [{"stage": ["river_god_seat", "asked"], "op": ">="}, {"flag": "sea.ruler", "op": "==", "value": 1}, {"flag": "mouth.writ", "op": "==", "value": 0}, {"flag": "mouth.tuolong", "op": "==", "value": 0}], "node": "writ"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}, {"stage": ["sea_throne", "complete"]}], "node": "king_after"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}], "node": "king_won"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}], "node": "king_abdicated"},
@@ -52,6 +53,7 @@
       {"node": "hello"}
     ],
     "nodes": {
+      "writ": {"speaker": "speaker.dragon_king", "text": "dialogue.dragon_king.writ", "effects": [{"item": ["ruler_writ", 1]}, {"flag": ["mouth.writ", 1]}], "next": ""},
       "hello": {
         "speaker": "speaker.dragon_king",
         "text": "dialogue.dragon_king.hello",
@@ -131,12 +133,14 @@
   {
     "id": "dragon_heir",
     "starts": [
+      {"if": [{"stage": ["river_god_seat", "asked"], "op": ">="}, {"flag": "sea.ruler", "op": "==", "value": 2}, {"flag": "mouth.writ", "op": "==", "value": 0}, {"flag": "mouth.tuolong", "op": "==", "value": 0}], "node": "writ"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}, {"stage": ["sea_throne", "complete"]}], "node": "heir_after"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 2}], "node": "heir_won"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 1}], "node": "heir_yield"},
       {"node": "hello"}
     ],
     "nodes": {
+      "writ": {"speaker": "speaker.prince_ao_mo", "text": "dialogue.dragon_heir.writ", "effects": [{"item": ["ruler_writ", 1]}, {"flag": ["mouth.writ", 1]}], "next": ""},
       "hello": {
         "speaker": "speaker.prince_ao_mo",
         "text": "dialogue.dragon_heir.hello",
@@ -157,11 +161,13 @@
   {
     "id": "sea_general",
     "starts": [
+      {"if": [{"stage": ["river_god_seat", "asked"], "op": ">="}, {"flag": "sea.ruler", "op": "==", "value": 3}, {"flag": "mouth.writ", "op": "==", "value": 0}, {"flag": "mouth.tuolong", "op": "==", "value": 0}], "node": "writ"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}, {"stage": ["sea_throne", "complete"]}], "node": "gen_after"},
       {"if": [{"flag": "sea.ruler", "op": "==", "value": 3}], "node": "gen_won"},
       {"node": "hello"}
     ],
     "nodes": {
+      "writ": {"speaker": "speaker.general_yin", "text": "dialogue.sea_general.writ", "effects": [{"item": ["ruler_writ", 1]}, {"flag": ["mouth.writ", 1]}], "next": ""},
       "hello": {
         "speaker": "speaker.general_yin",
         "text": "dialogue.sea_general.hello",
@@ -282,7 +288,7 @@
       "thanks": {
         "speaker": "speaker.collector_xie",
         "text": "dialogue.court_xie.thanks",
-        "effects": [{"flag": ["sea.xie.gift", 1]}, {"reputation": ["dragon", 5]}, {"item": ["cold_iron", 1]}],
+        "effects": [{"flag": ["sea.xie.gift", 1]}, {"reputation": ["dragon", 5]}, {"pearls": 60}],
         "next": "later"
       },
       "later": {"speaker": "speaker.collector_xie", "text": "dialogue.court_xie.later"}

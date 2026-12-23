@@ -16,6 +16,7 @@ struct Settings {
     std::string difficulty = "normal";   // an id in data/difficulty.json
     std::string language = "en";         // "en" or "zh"
     bool shake = true, fullscreen = false;
+    bool playtestLog = false;            // task 15: write playtest_<date>.log in the saves folder
     std::array<Binding, ActCount> bind;
     Settings();
     void load(const std::string& file);

@@ -1,17 +1,19 @@
 [
   { "id": "palace_guard", "name": "enemy.palace_guard", "sprite": "palace_guard", "role": "elite", "hp": 145, "defense": 12, "speed": 1.05, "sight": 170, "leash": 320,
-    "radius": 9, "half_width": 6, "keep_distance": 42, "stagger": 65, "block_degrees": 105, "shield": true, "rest": 42, "essence": 160, "pearls": [24, 38], "peach_chance": 0.15, "faction": "dragon",
+    "radius": 9, "half_width": 6, "keep_distance": 42, "stagger": 65, "block_degrees": 105, "shield": true, "rest": 29, "essence": 160, "pearls": [24, 38], "peach_chance": 0.15, "faction": "dragon",
     "attacks": ["halberd_thrust", "halberd_sweep", "tide_push"] },
   { "id": "vault_guard", "name": "enemy.vault_guard", "sprite": "palace_guard", "role": "minion", "hp": 30, "defense": 4, "speed": 0.95, "sight": 180, "leash": 320,
-    "radius": 8, "half_width": 6, "keep_distance": 46, "stagger": 24, "rest": 66, "essence": 55, "pearls": [8, 16], "peach_chance": 0.45, "faction": "dragon",
+    "radius": 8, "half_width": 6, "keep_distance": 46, "stagger": 24, "rest": 43, "essence": 55, "pearls": [8, 16], "peach_chance": 0.45, "faction": "dragon",
     "attacks": ["vault_guard_sweep"] },
   { "id": "sea_general", "name": "enemy.sea_general", "sprite": "sea_general", "role": "elite", "hp": 340, "defense": 12, "speed": 1.15, "sight": 230, "leash": 420,
-    "radius": 10, "half_width": 7, "keep_distance": 48, "stagger": 115, "rest": 38, "essence": 400, "pearls": [80, 100], "phases": [0.5], "faction": "dragon",
+    "radius": 10, "half_width": 7, "keep_distance": 48, "stagger": 115, "rest": 28, "essence": 400, "pearls": [80, 100], "phases": [0.5], "faction": "dragon",
     "attacks": ["general_cleave", "general_charge", "general_slam", "general_wave"] },
   { "id": "vault_warden", "name": "enemy.vault_warden", "sprite": "vault_warden", "role": "boss", "hp": 620, "defense": 15, "speed": 1.05, "sight": 240, "leash": 440,
+    "weaknesses": [{"if": [{"flag": "sea.treasury.sluice_known"}], "without": ["warden_falling_arms"], "damage": 0.7, "message": "weak.vault_warden"}],
     "radius": 12, "half_width": 8, "keep_distance": 56, "stagger": 190, "rest": 36, "essence": 900, "pearls": [120, 120], "phases": [0.5],
     "attacks": ["warden_palm_crush", "warden_fissure", "warden_jade_ring", "warden_falling_arms", "warden_jade_nova", "warden_tide_cross"] },
   { "id": "honor_guard", "name": "enemy.honor_guard", "sprite": "imperial_guard", "role": "minion", "hp": 60, "defense": 8, "speed": 1.0, "sight": 170, "leash": 320,
-    "radius": 8, "half_width": 6, "keep_distance": 44, "stagger": 34, "rest": 56, "essence": 80, "pearls": [12, 20], "peach_chance": 0.25, "faction": "dragon",
-    "attacks": ["halberd_thrust", "vault_guard_sweep"] }
+    "radius": 8, "half_width": 6, "keep_distance": 44, "stagger": 34, "rest": 36, "essence": 80, "pearls": [12, 20], "peach_chance": 0.25, "faction": "dragon",
+    "attacks": ["halberd_thrust", "vault_guard_sweep"] },
+  {"id": "tuolong", "name": "enemy.tuolong", "sprite": "eel_captain", "role": "boss", "hp": 700, "defense": 14, "speed": 1.1, "sight": 240, "leash": 460, "weaknesses": [{"if": [{"flag": "mouth.scar_known"}], "without": ["tuolong_tail"], "stagger": 2, "message": "weak.tuolong"}], "radius": 12, "half_width": 8, "keep_distance": 52, "stagger": 180, "rest": 25, "essence": 800, "pearls": [120, 120], "phases": [0.5], "attacks": ["tuolong_bite", "tuolong_tail", "tuolong_drag", "tuolong_spit", "tuolong_dive"]}
 ]

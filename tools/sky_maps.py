@@ -85,7 +85,7 @@ def build(tools):
                 if o["type"] in ("entry", "npc", "shrine", "chest", "enemy") and (int(o["x"]), int(o["y"])) in g and o["p"].get("enemy") not in ("cloud_beast",):
                     raise SystemExit(f"{s.name}: {o['id']} stands over the cloud sea")
     globals()["Sky"] = Sky
-    hermit_cliffs(); outer_heaven(); thunder_hall(); inner_heaven(); hall_of_judgment()
+    hermit_cliffs(); outer_heaven(); thunder_hall(); inner_heaven(); hall_of_judgment(); tushita_palace()
     hunt("hunt_widow", [("iron_fan_widow", 30, 16)]); hunt("hunt_twins", [("red_lantern_twin", 27, 13), ("red_lantern_twin", 33, 19)])
     scroll_marks()
 
@@ -224,7 +224,7 @@ def outer_heaven():
     curtain = [{"wearing": "golden_chain_mail", "op": "==", "value": 0}, {"item": "archive_key", "op": "==", "value": 0}] + off("sky.ministry.curtain_off")
     m.obj("barrier", "lightning_curtain", 85, 13, 1, 1, solid=True, prop="lightning_curtain_v", **{"if": curtain})
     m.obj("area", "curtain_walk", 84, 12, 3, 3, effects=[{"message": "message.curtain_walk"}], **{"if": [{"wearing": "golden_chain_mail"}] + off("sky.ministry.curtain_off")})
-    m.obj("chest", "archive_chest", 89, 10, effects=[{"item": ["herding_orders", 1]}, {"pearls": 80}])
+    m.obj("chest", "archive_chest", 89, 10, effects=[{"item": ["herding_orders", 1]}, {"pearls": 105}])
     m.obj("sign", "archive_ledger", 87, 9.6, solid=True, prop="medicine_shelf", dialogue="archive_ledger")
     m.prop("scripture_stand", 91, 11)
     # the side route: down the east edge, through spark gates the Ebb-Tide Staff can drown
@@ -258,7 +258,7 @@ def outer_heaven():
     m.enemy("isle_beast_1", "cloud_beast", 68, 66); m.enemy("isle_beast_2", "cloud_beast", 81, 59); m.enemy("isle_beast_3", "cloud_beast", 88, 70)
     m.obj("chest", "isle_chest_1", 67, 76, effects=[{"item": ["star_chart", 1]}, {"pearls": 40}])
     m.obj("chest", "isle_chest_2", 81, 47, effects=[{"item": ["storm_ward", 1]}, {"pearls": 60}])
-    m.obj("chest", "isle_chest_3", 92.5, 57, effects=[{"item": ["thunder_stone", 1]}, {"pearls": 90}])
+    m.obj("chest", "isle_chest_3", 92.5, 57, effects=[{"item": ["star_silver", 1]}, {"pearls": 90}])
     m.vault("hidden_vault_1", 66, 71, 3, 1, 67, 75.5); m.vault("hidden_vault_1b", 66, 74.2, 3, 1, 67, 70)
     m.vault("hidden_vault_2", 80, 53, 3, 1, 81, 48.5); m.vault("hidden_vault_2b", 80, 49.6, 3, 1, 81, 54)
     m.vault("hidden_vault_3", 87, 56, 1, 2, 92.5, 57.5); m.vault("hidden_vault_3b", 90.2, 56, 1, 2, 84.5, 57.5)
@@ -452,6 +452,95 @@ def hunt(name, foes):
     m.save()
 
 # ---------------------------------------------------------------- the scroll map: a road of cloud up to the Southern Gate
+# ---------------------------------------------------------------- Tushita Palace (task 8 of docs/work_plan.md; docs/locations/tushita_palace.md)
+def tushita_palace():
+    """Laozi's alchemy halls above the court. The Ninefold Gate lets out of the south-west isle; behind it the furnace court, the
+    cistern hall (where the dry pipe from the Ministry of Rain comes up), the drying racks and the ox's yard. The drying terrace
+    stands apart, too far for the staff: only the cloud reaches it."""
+    m = Sky("tushita_palace", 96, 64, "cloud", "region", "heaven", ambient=.95, sky=True, seed=53)
+    m.isle(4, 44, 28, 60, r=3)           # the Ninefold Gate
+    m.isle(6, 6, 50, 33, r=4)            # the furnace court
+    m.isle(56, 6, 76, 24, r=3)           # the cistern hall
+    m.isle(56, 30, 80, 46, r=3)          # the drying racks
+    m.isle(32, 45, 54, 60, r=3)          # the ox's yard and stall
+    m.isle(84, 6, 93, 20, r=2.5)         # the drying terrace
+    m.pave("jade", 7, 46, 25, 58); m.pave("court", 13, 48, 19, 56)
+    m.pave("jade", 9, 9, 47, 30); m.pave("court", 20, 15, 36, 27)
+    m.pave("jade", 58, 8, 74, 22); m.pave("jade", 58, 32, 78, 44); m.pave("court", 86, 8, 91, 18)
+    m.fix(m.v)
+    m.vbridge(15, 34, 43); m.hbridge(14, 51, 55); m.hbridge(31, 51, 55); m.vbridge(40, 34, 44)
+    m.obj("location", "tushita_palace", 0, 0, 96, 64, text="location.tushita_palace")
+
+    # --- the Ninefold Gate
+    m.obj("entry", "from_court", 16, 57, dir=0); m.obj("exit", "to_court", 15, 60.5, 2, 1, target="inner_heaven", entry="from_tushita")
+    m.reserve(lambda x, y: y >= 56 and 14 <= x <= 18)
+    m.shrine("gate_shrine", 9, 56)
+    m.prop("sky_gate", 16, 45.6, "building"); m.block -= {(15, 44), (16, 44), (17, 44), (15, 45), (16, 45), (17, 45)}
+    shut = on("tushita.gate_open", 0, "==")
+    gate = dict(type="barrier", id="ninefold_gate", x=15, y=43, w=2, h=1, p={"solid": True, "dialogue": "ninefold_guard", "prop": "lightning_curtain", "if": shut})
+    m.objects.append(gate)
+    for i, (x, y) in enumerate(((13, 47), (19, 47)), 1):
+        m.obj("npc", f"ninefold_guard_{i}", x, y, sprite="celestial_guard", dialogue="ninefold_guard", group="ninefold_guards", dir=4, **{"if": shut})
+        m.enemy(f"ninefold_guard_{i}_foe", "celestial_guard", x, y, group="ninefold_guards", waits=True, once=True, **{"if": shut})
+    for x in (10.5, 21.5): m.prop("celestial_banner", x, 47)
+
+    # --- the furnace court: the Eight Trigrams Furnace, Gold Horn, Silver Horn's room and the vents
+    m.reserve(lambda x, y: 20 <= x <= 37 and 14 <= y <= 28)
+    m.prop("alchemy_pavilion", 28, 13, "building")
+    m.prop("pill_furnace", 28, 17.4); m.block |= {(27, 16), (28, 16)}
+    m.obj("npc", "gold_horn", 31, 17, sprite="court_official", dialogue="gold_horn", dir=4)
+    m.obj("sign", "furnace_vents", 24, 16, solid=True, prop="granary_lever", dialogue="furnace_vents")
+    hot = on("tushita.hot") + on("tushita.vents_shut", 0, "==")
+    for k, (x, y, w, h, delay) in enumerate(((20, 20, 17, 2, 0), (20, 24, 17, 2, 120)), 1):
+        m.objects.append(dict(type="lava", id=f"furnace_fire_{k}", x=x, y=y, w=w, h=h, p=dict(period=240.0, pause=110.0, delay=float(delay), **{"if": hot})))
+    m.prop("meditation_pavilion", 12, 12, "building")
+    m.obj("npc", "silver_horn", 13, 15, sprite="court_official", dialogue="silver_horn", dir=4)
+    m.shrine("tushita_shrine", 9, 16)
+    m.prop("medicine_shelf", 16.5, 12.5); m.prop("pill_jars", 18, 15)
+    for x, y in ((10, 28), (46, 28), (46, 10)): m.prop("cloud_pillar", x, y)
+    m.prop("alchemy_table", 40, 12); m.prop("pill_jars", 43, 12.4); m.prop("incense_table", 38, 28)
+
+    # --- the cistern hall, where the dry pipe from the Ministry of Rain comes up
+    m.prop("rain_ministry", 66, 11, "building")
+    m.obj("npc", "cistern_keeper", 64, 15, sprite="clerk", dialogue="cistern_keeper", dir=4, **{"if": on("tushita.cistern", 3, "<")})
+    m.obj("sign", "cistern_valve", 70, 15, solid=True, prop="iron_pillar", dialogue="cistern_valve")
+    m.prop("spirit_spring_basin", 61, 19); m.prop("water_jar", 72, 19.4)
+    m.obj("entry", "from_pipe", 72, 21, dir=4); m.obj("exit", "to_pipe", 73.2, 21, .8, 1.5, target="inner_heaven", entry="from_cistern_pipe")
+    m.prop("drain_culvert_w", 74, 22)
+    m.vault("terrace_out", 75, 12, 1, 3, 86, 13, cond=None); m.objects[-1]["p"]["power"] = "cloud"
+    m.vault("terrace_back", 84, 12, 1, 3, 73, 13, cond=None); m.objects[-1]["p"]["power"] = "cloud"
+
+    # --- the drying terrace: the sweet grass, and a chest
+    m.obj("chest", "terrace_chest", 90, 9, effects=[{"pearls": 120}, {"item": ["immortal_peach", 1]}])
+    m.obj("sign", "sweet_grass", 88, 16, dialogue="sweet_grass", **{"if": on("tushita.grass_taken", 0, "==")})
+    m.prop("herb_drying_rack", 87, 10); m.prop("herb_bed_tilled", 90.5, 16)
+
+    # --- the drying racks and the spoiled batches
+    for x, y in ((60, 34), (66, 34), (72, 34), (60, 41), (72, 41)): m.prop("herb_drying_rack", x, y)
+    m.obj("sign", "good_pill", 66, 41, dialogue="good_pill", solid=True, prop="pill_jars", **{"if": on("tushita.pill", 0, "==")})
+    for i, (x, y) in enumerate(((62, 37), (68, 36), (74, 38)), 1): m.enemy(f"rack_imp_{i}", "fire_imp", x, y, group="rack_imps_1")
+    for i, (x, y) in enumerate(((60, 44), (70, 43), (77, 42)), 4): m.enemy(f"rack_imp_{i}", "fire_imp", x, y, group="rack_imps_2")
+
+    # --- the ox's yard and stall
+    m.reserve(lambda x, y: 33 <= x <= 54 and 47 <= y <= 59)
+    m.prop("stable", 50, 47.6, "building")
+    free = on("tushita.ox", 0, "==")
+    m.obj("npc", "green_ox_npc", 43, 52, sprite="bull_demon_king", dialogue="green_ox", group="green_ox", dir=4, **{"if": free})
+    m.enemy("green_ox", "green_ox", 43, 52, group="green_ox", waits=True, once=True, **{"if": free})
+    m.obj("npc", "ox_home", 50, 49, sprite="bull_demon_king", dialogue="ox_home", dir=4, **{"if": on("tushita.ox")})
+    m.prop("trough_empty", 47, 47.6); m.prop("straw_bale", 36, 47.6)
+
+    start = (16, 57)
+    m.check(start, ("terrace_back",), links=m.links)
+    cells = lambda x, y, w, h: {(a, b) for a in range(x, x + w) for b in range(y, y + h)}
+    gate_cells = cells(15, 43, 2, 1)
+    assert (28, 22) not in m.reach(start, closed=gate_cells), "the Ninefold Gate does not close the furnace court"
+    assert (28, 22) in m.reach((72, 21), closed=gate_cells), "the cistern pipe does not reach the furnace court"
+    assert (88, 12) not in m.reach(start), "the drying terrace can be walked to"
+    busy = {c for c in cells(33, 47, 22, 13) if c in m.block}
+    assert any(not (cells(a, b, 20, 12) & busy) for a in range(33, 36) for b in range(47, 49)), "the ox's yard has no open 20 x 12 fighting space"
+    m.save()
+
 def scroll_marks():
     from PIL import ImageDraw
     path = ROOT / "assets/ui/scroll_map.png"; im = Image.open(path).convert("RGB"); d = ImageDraw.Draw(im)

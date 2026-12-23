@@ -70,6 +70,7 @@ void View::onEvent(const Game& g, const Event& e) {
     else if (e.type == "stunned") { burst(e.pos + Vec2{0, -14}, 16, pal::ochre, 2.4f, 1); shake(3); }
     else if (e.type == "fell") burst(e.pos, 18, pal::white, 1.6f, 3);
     else if (e.type == "cloud_dash") burst(e.pos, 12, pal::white, 1.2f, 3);
+    else if (e.type == "lava_flowed" && e.id.rfind("coin_fall", 0) == 0) { burst(e.pos, 16, pal::gold, 1.4f, 2); shake(2); }
     else if (e.type == "lava_flowed") { burst(e.pos, 20, pal::coral, 1.8f, 2); shake(2); }
     else if (e.type == "burned") { burst(e.pos + Vec2{0, -8}, 18, pal::red, 2, 1); burst(e.pos + Vec2{0, -8}, 8, pal::ochre, 1.2f, 2); shake(4); }
     else if (e.type == "sidestep") burst(e.pos, 8, pal::slate, 1.1f, 3);
@@ -165,7 +166,7 @@ void View::drawPlayer(const Game& g, Vec2 pos) {
     bool riding = p.state == Player::Dodge && p.cloudDash;
     for (auto& h : ghosts_) drawCharacter("stone_monkey", "qinggong", h.frame, h.dir, screen(h.pos), Fade(riding ? pal::white : pal::gold, .35f * (1 - h.t / 12.f)));
     shadow(s, 6);
-    if (riding) { lift = 6; puff({s.x, s.y - 2}, 26, 9, 7, std::min(1.f, (Game::CLOUD_TICKS + 6 - p.t) / 6.f)); }   // the cloud under the monkey's feet
+    if (riding) { lift = 6; puff({s.x, s.y - 2}, 26, 9, 7, std::min(1.f, (p.cloudTicks + 6 - p.t) / 6.f)); }   // the cloud under the monkey's feet
     if (p.state == Player::Vault) {   // the staff grows across the gap
         Vector2 a = screen(p.from + Vec2{0, -4}), b = screen(p.to + Vec2{0, -4});
         float k = std::min(1.f, p.t / 10.f);
@@ -218,7 +219,8 @@ void View::drawEnemy(const Game& g, const Enemy& e, Vec2 pos) {
         DrawTexturePro(t, {0, 0, (float)t.width, (float)t.height}, {snap(c.x - 6), snap(c.y - 6), 13, 13}, {0, 0}, 0, WHITE);
     };
     if (shielded && e.facing.y < -.3f) drawShield();
-    Color tint = e.flash > 4 ? pal::coral : e.def->id == "catfish_deceived" ? Color{255, 205, 205, 255} : e.wet > 0 ? Color{175, 205, 255, 255} : WHITE;
+    Color own{(unsigned char)e.def->tint[0], (unsigned char)e.def->tint[1], (unsigned char)e.def->tint[2], 255};
+    Color tint = e.flash > 4 ? pal::coral : e.def->id == "catfish_deceived" ? Color{255, 205, 205, 255} : e.wet > 0 ? Color{175, 205, 255, 255} : own;
     if (e.wet > 0 && e.state != Enemy::Dead && (clock_ + e.handle.index * 5) % 18 == 0) sparks_.push_back({pos + Vec2{(float)GetRandomValue(-5, 5), -10}, {0, .5f}, 22, 22, 2, .03f, pal::water});
     drawCharacter(who, anim, frame, dir, s, Fade(tint, alpha));
     if (shielded && e.facing.y >= -.3f) drawShield();
@@ -334,8 +336,17 @@ void View::drawClouds(const Game& g) {
         Rect r = g.cloudRect(i);
         if (!visible({r.x + r.w / 2, r.y + r.h / 2}, std::max(r.w, r.h) + 40)) continue;
         Vector2 a = screen({r.x, r.y});
+        auto& o = m.objects[i];
+        if (o.period > 0 && dist(g.player().pos, {r.x + r.w / 2, r.y + r.h / 2}) < 6 * 16) {   // a faint outline where it is going
+            bool home = std::abs(r.x - o.rect.x) + std::abs(r.y - o.rect.y) > std::abs(r.x - o.point.x) + std::abs(r.y - o.point.y);
+            Vector2 b = screen(home ? Vec2{o.rect.x, o.rect.y} : o.point);
+            DrawRectangleLinesEx({snap(b.x), snap(b.y), r.w, r.h}, 1, Fade(pal::white, .35f + .1f * std::sin(clock_ * .08f)));
+        }
         DrawEllipseV({snap(a.x + r.w / 2), snap(a.y + r.h + 6)}, r.w * .45f, r.h * .22f, Fade(pal::ink, .18f));   // its shadow on the sea below
-        puff({a.x + r.w / 2, a.y + r.h / 2}, r.w + 6, r.h * .55f + 4, (int)i);
+        bool shimmer = g.cloudAboutToMove(i);   // it is about to move: it trembles and brightens
+        float jiggle = shimmer ? std::sin(clock_ * .9f) * 1.2f : 0;
+        puff({a.x + r.w / 2 + jiggle, a.y + r.h / 2}, r.w + 6, r.h * .55f + 4, (int)i, 1);
+        if (shimmer) DrawEllipseV({snap(a.x + r.w / 2), snap(a.y + r.h / 2)}, r.w * .5f, r.h * .4f, Fade(pal::white, .25f + .2f * std::sin(clock_ * .5f)));
     }
 }
 
@@ -350,6 +361,25 @@ void View::drawLava(const Game& g) {
         Vector2 a = screen({r.x, r.y});
         bool hot = g.lavaFlowing(i);
         float warn = g.lavaWarning(i);
+        if (o.look == "coins") {   // the hoard spills from above: a glinting shadow before, then a heap that blocks the floor
+            if (!hot && warn <= 0) continue;
+            int n = (int)(r.w * r.h / 60) + 4;
+            if (!hot) {
+                DrawRectangleRec({snap(a.x), snap(a.y), r.w, r.h}, Fade(pal::ink, .12f + .25f * warn));
+                DrawRectangleLinesEx({snap(a.x), snap(a.y), r.w, r.h}, 1, Fade(pal::gold, .3f + .7f * warn));
+            }
+            for (int k = 0; k < n; k++) {
+                uint32_t h = (uint32_t)(i * 2654435761u + k * 40503u);
+                float x = a.x + (h % 1000) / 1000.f * (r.w - 3), y = a.y + ((h / 1000) % 1000) / 1000.f * (r.h - 2);
+                if (hot) DrawRectangleRec({snap(x), snap(y), 3, 2}, k % 3 ? pal::gold : pal::cream);
+                else if (warn > .3f) {   // coins on their way down
+                    float fall = (1 - warn) * 60 + (h % 13);
+                    DrawRectangleRec({snap(x), snap(y - fall), 2, 2}, Fade(pal::gold, warn));
+                }
+            }
+            if (hot) DrawRectangleLinesEx({snap(a.x) - 1, snap(a.y) - 1, r.w + 2, r.h + 2}, 1, Fade(pal::ochre, .8f));
+            continue;
+        }
         DrawRectangleRec({snap(a.x), snap(a.y), r.w, r.h}, hot ? Color{200, 72, 58, 255} : Color{58, 48, 52, 235});
         int n = (int)(r.w * r.h / 90) + 3;
         for (int k = 0; k < n; k++) {   // the same cracks every frame, from the object's index
@@ -635,12 +665,22 @@ void View::draw(const Game& g, float alpha, RenderTexture2D& target) {
     std::vector<const Pickup*> drops;
     g.pickups().each([&](const Pickup& k) { items.push_back({k.pos.y, 4, (int)drops.size()}); drops.push_back(&k); });
     items.push_back({player.y + .1f, 3, 0});
+    if (auto* a = g.ally(); a && a->hp > 0 && visible(a->pos)) items.push_back({a->pos.y, 5, 0});
     std::stable_sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.y < b.y; });
     for (auto& i : items) switch (i.kind) {
         case 0: drawProp(g, m.props[i.index], player); break;
         case 1: drawObject(g, (size_t)i.index); break;
         case 2: drawEnemy(g, *foes[i.index], at(*foes[i.index], alpha)); break;
         case 3: drawPlayer(g, player); break;
+        case 5: {   // the player's ally, in a friendly tint
+            auto* a = g.ally();
+            Vector2 s = screen(a->pos);
+            shadow(s, 6);
+            std::string anim = a->moving ? "walk" : a->cooldown > a->def->every - 18 ? "attack" : "idle";
+            int frame = anim == "walk" ? clock_ / 7 % 6 : anim == "attack" ? (a->def->every - a->cooldown) / 4 : clock_ / 12 % 4;
+            drawCharacter(a->def->sprite, anim, frame, direction8(a->facing), s, a->flash > 4 ? pal::coral : Color{225, 255, 225, 255});
+            break;
+        }
         case 4: {
             auto& k = *drops[i.index];
             Vector2 s = screen(k.pos);

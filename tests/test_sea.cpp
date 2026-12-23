@@ -200,7 +200,7 @@ TEST_CASE("The Drowned Fleet: fight, the roll, and the order") {
     {   // stepping on the deck starts it
         Game g = boarded(); REQUIRE(g.mode() == Mode::Dialogue);
         say(g, "Raise the staff"); step(g, 2);
-        REQUIRE(g.boss()); int crew = 0; g.enemies().each([&](const Enemy& e) { crew += e.group == "deck_crew"; }); CHECK(crew == 6);
+        REQUIRE(g.boss()); int crew = 0; g.enemies().each([&](const Enemy& e) { crew += e.group == "deck_crew"; }); CHECK(crew == 4);
         killGroup(g, "ghost_admiral");
         CHECK(g.world().flag("sea.fleet.outcome") == 1); CHECK(g.character().count("admirals_coat") == 1);
     }
@@ -244,12 +244,12 @@ TEST_CASE("the admiral's current starts in his second phase and turns with the t
     CHECK(first == doctest::Approx(1)); REQUIRE(turned); CHECK(g.flow(deck).x == doctest::Approx(-1));
 }
 
-// A level 7 player with bought gear: an iron staff and whatever armor is given.
-static int deckFights(const char* armor, bool crew, int n) {
+// The admiral's fight with one of his setups from tests/setups.json.
+static int deckFights(const char* which, bool crew, int n) {
     int won = 0;
     for (int i = 0; i < n; i++) {
-        Game g = boarded(); auto& c = D::character(g); c.level = 7; c.vitality = 3; c.strength = 3;
-        c.items.push_back({"iron_staff", 1, 1}); c.weapon = "iron_staff"; c.items.push_back({armor, 1, 0}); c.armor = armor;
+        Game g = boarded();
+        equip(g, bossSetup("ghost_admiral", which));
         if (!crew) D::world(g).flags["sea.fleet.roll_read"] = 1;
         step(g, 1 + i * 7); say(g, "Raise the staff"); step(g, 1 + i * 13); D::player(g).hp = g.maxHealth();
         Bot b;
@@ -259,8 +259,8 @@ static int deckFights(const char* armor, bool crew, int n) {
 }
 
 TEST_CASE("the admiral can be beaten on his own deck, and reading the roll makes it easier") {
-    int crew = deckFights("coral_cloak", true, 20), alone = deckFights("coral_cloak", false, 20);
-    MESSAGE("in a coral cloak, careful play wins " << crew << "/20 against the whole crew and " << alone << "/20 after the roll; in the first robe " << deckFights("monk_robe", true, 20) << "/20 and " << deckFights("monk_robe", false, 20) << "/20");
+    int crew = deckFights("half", true, 20), alone = deckFights("half", false, 20);
+    MESSAGE("with the Half setup, careful play wins " << crew << "/20 against the whole crew and " << alone << "/20 after the roll; with None " << deckFights("none", true, 20) << "/20 and " << deckFights("none", false, 20) << "/20");
     CHECK(crew >= 12); CHECK(alone >= 18);
 }
 

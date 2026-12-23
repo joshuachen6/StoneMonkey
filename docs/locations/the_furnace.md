@@ -15,9 +15,11 @@ The proof the Widow asks for, and a forge for anyone who wins it.
 | Who | Role |
 | --- | --- |
 | `furnace_guards`: two bull guards and two fire imps | Fight on sight unless the player backed the Bull |
-| Smith Gang, `smith_gang` | Once the guards are down: the war orders (`furnace_orders`, for the Widow), or the forge instead (the `furnace_forge` shop, with Furnace-Tempered Lamellar) |
+| Smith Gang, `smith_gang` | Once the guards are down: the war orders (`furnace_orders`, for the Widow), or the forge instead (the `furnace_forge` shop, with Furnace-Tempered Lamellar) Either way he gives one `furnace_ore`, the Reckoning's upgrade material, which the forge takes for +4 and +5. |
 
 Quest: *The Furnace*.
+
+Finishing *The Furnace* gives 450 essence, and the smiths tell the player how the Bull Demon King banks his embers: he fights without them (Task 7 of the work plan).
 
 ## Plan checklist
 

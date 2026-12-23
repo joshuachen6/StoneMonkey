@@ -225,14 +225,12 @@ TEST_CASE("people at Stone Ferry name both regions, and the new shops sell") {
     ridge(g); use(g, "innkeeper_hong"); say(g, "What do you sell"); REQUIRE(g.shop()); CHECK(g.shop()->id == "pass_inn");
 }
 
-// How a careful player does. Level 5 with a bought staff on the plain, level 7 on the ridge.
-static int wins(bool horse, bool alone, int n, int level, const char* staff, const char* armor, float* left = nullptr, int mistakes = 0) {
+// How a careful player does with a setup from tests/setups.json.
+static int wins(bool horse, bool alone, int n, const nlohmann::json& setup, float* left = nullptr, int mistakes = 0) {
     int won = 0; float hp = 0;
     for (int i = 0; i < n; i++) {
-        Game g = horse ? onPlain() : onRidge(); auto& c = D::character(g);
-        c.level = level; c.vitality = (level - 1) / 2; c.strength = level - 1 - c.vitality;
-        for (auto id : {staff, armor}) c.items.push_back({id, 1, 0});
-        c.weapon = staff; c.armor = armor;
+        Game g = horse ? onPlain() : onRidge();
+        equip(g, setup);
         if (alone) D::world(g).flags["plain.bell_given"] = 1;
         if (!horse) hall(g);
         step(g, 1 + i * 7);
@@ -247,15 +245,17 @@ static int wins(bool horse, bool alone, int n, int level, const char* staff, con
     return won;
 }
 TEST_CASE("Old Iron can be beaten, and the bell makes it easier") {
-    float a, b; int crew = wins(true, false, 20, 5, "iron_staff", "travel_cloak", &a), alone = wins(true, true, 20, 5, "iron_staff", "travel_cloak", &b);
-    MESSAGE("Old Iron, level 5: " << crew << "/20 with his gang (" << (int)(a * 100) << "% health left), " << alone << "/20 after the bell (" << (int)(b * 100) << "%)");
+    auto& s = arrival("cracked_plain");
+    float a, b; int crew = wins(true, false, 20, s, &a), alone = wins(true, true, 20, s, &b);
+    MESSAGE("Old Iron, level " << s["level"] << ": " << crew << "/20 with his gang (" << (int)(a * 100) << "% health left), " << alone << "/20 after the bell (" << (int)(b * 100) << "%)");
     CHECK(crew >= 11); CHECK(alone >= 17);
 }
 TEST_CASE("the White Bone Lady can be beaten in one visit") {
-    float a, b; int fine = wins(false, false, 20, 7, "temple_staff", "quilted_coat", &a), poor = wins(false, false, 20, 7, "iron_staff", "travel_cloak", &b);
-    MESSAGE("three faces, level 7: " << fine << "/20 with the pass's gear (" << (int)(a * 100) << "%), " << poor << "/20 with old gear (" << (int)(b * 100) << "%)");
+    auto& half = bossSetup("bone_lady", "half"); auto& none = bossSetup("bone_lady", "none");
+    float a, b; int fine = wins(false, false, 20, half, &a), poor = wins(false, false, 20, none, &b);
+    MESSAGE("three faces: " << fine << "/20 with the Half setup, level " << half["level"] << " (" << (int)(a * 100) << "%), " << poor << "/20 with None, level " << none["level"] << " (" << (int)(b * 100) << "%)");
     CHECK(fine >= 13);
-    int blunt = wins(false, false, 10, 7, "temple_staff", "quilted_coat", nullptr, 1);
+    int blunt = wins(false, false, 10, half, nullptr, 1);
     MESSAGE("never dodging wins " << blunt << "/10"); CHECK(blunt <= 1);
 }
 TEST_CASE("a tick on the new regions stays far below 4 ms") {

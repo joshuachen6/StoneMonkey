@@ -56,7 +56,7 @@ The result is stored in `plain.grain.outcome` as 1, 2 or 3. Auntie Sui then pays
 
 ### The Bell in the Barn
 
-Little Mi wants the bell from the old barn. She can keep it, or send it to Old Iron with the news that she untied him. If he gets it, his gang stands aside and he fights alone. She pays 20 pearls and 120 essence either way.
+Little Mi wants the bell from the old barn. She can keep it, or send it to Old Iron with the news that she untied him. If he gets it, his gang stands aside and he fights alone. She pays 20 pearls, 200 essence and a `cold_iron` either way. If Old Iron got the bell, he and his herd come to the last stand (+1 ally).
 
 ### Enemies
 
@@ -64,7 +64,7 @@ None inside the wall.
 
 ### Rewards
 
-**Ren's stock:** peach 18, iron staff, scythe staff 125 (×1.32), farmer's mail 165 (defense 33), prayer beads, and upgrades up to level 3. Prices follow `towns`. Food costs more here than anywhere else on the ground.
+**Ren's stock:** peach 18, iron staff (×1.10, heavy), scythe staff 125 (×1.20, sweep), farmer's mail 165 (defense 27), prayer beads, and upgrades up to level 3. Prices follow `towns`. Food costs more here than anywhere else on the ground.
 
 ### How it changes
 
@@ -75,7 +75,7 @@ None inside the wall.
 
 ### In the Reckoning
 
-The siege of Millet Cross (*The Siege of Millet Cross*). When the player first returns after the list, the town is besieged and its gates are barred (`siege_gate_*`): by Heaven's tax soldiers if Heaven is owed 4 or more, by the clans at infamy 60 or after backing the Bull, otherwise by bandits. Breaking the lines (towns +20) opens the gates; the militia captain then promises spears for the last stand. Auntie Sui is a witness to the double (`sui_account`) and dies in the siege if it still stands when the Register is settled. The granary cellar is a way in during the siege.
+The siege of Millet Cross (*The Siege of Millet Cross*). Lifting it, by any of its three ways, gives one `furnace_ore`. When the player first returns after the list, the town is besieged and its gates are barred (`siege_gate_*`): by Heaven's tax soldiers if Heaven is owed 4 or more, by the clans at infamy 60 or after backing the Bull, otherwise by bandits. Breaking the lines (towns +20) opens the gates; the militia captain then promises spears for the last stand. Auntie Sui is a witness to the double (`sui_account`) and dies in the siege if it still stands when the Register is settled. The granary cellar is a way in during the siege.
 
 ## Plan checklist
 

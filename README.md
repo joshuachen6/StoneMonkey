@@ -44,7 +44,7 @@ Settings also has the difficulty: Easy, Normal or Hard. It can be changed at any
 
 - `docs/locations/`: a design document for every location. `docs/story_decisions.md`: settled story points.
 - `data/`: attacks, enemies, items, shops, quests, dialogue. All text is in `data/text_en.json`.
-- `maps/`: Tiled maps, written by `tools/make_maps.py`. Running that tool again overwrites changes made in Tiled.
+- `maps/`: Tiled maps. **Edit them in Tiled**, or with a one-off script that only appends objects to existing layers. `tools/make_maps.py` laid them out once and now only writes maps that do not exist yet, or one named with `--overwrite <map id>`, which loses that map's edits. Every build holds edited maps to the layout rules the generator checked: everything can be reached, exits can be stepped into, encounters can be walked out of, nothing stands over the cloud sea, and the promises in `data/map_rules.json` (ways in, closed routes, 20 × 12 fighting spaces).
 - `src/logic/`: the whole game without graphics. `src/presentation/`: drawing, sound, input, screens. `src/debug/`: the debug panel.
 - `tests/`: `ctest --test-dir build`. Every build also checks the content and stops on a missing text, item or quest stage.
 - F1 opens the debug panel (teleport, spawn, flags, slow motion, single steps), F2 shows hitboxes. Saving a file in `data/` reloads it in the running game.
@@ -52,7 +52,7 @@ Settings also has the difficulty: Easy, Normal or Hard. It can be changed at any
 The art has 32 pixels to a tile and is drawn on a 1280 by 720 picture. The game itself measures in units of a sixteenth of a tile, so speeds, ranges and saves do not depend on the size of the art. Maps are measured in picture pixels, and the loader converts them.
 
 To make the assets again (Python with Pillow and NumPy, plus ffmpeg), unpack both art packs and run, in this order:
-`tools/make_sprites.py <Jianghu folder> <Immortal Peaks folder>` (which uses `tools/sea_art.py`, `tools/ground_art.py`, `tools/extra_art.py`, `tools/sky_art.py` and `tools/reck_art.py`), `tools/make_maps.py <Jianghu folder>` (which uses `tools/ground_maps.py`, `tools/sky_maps.py` and `tools/reck_maps.py`), `tools/make_audio.py`.
+`tools/make_sprites.py <Jianghu folder> <Immortal Peaks folder>` (which uses `tools/sea_art.py`, `tools/ground_art.py`, `tools/extra_art.py`, `tools/sky_art.py` and `tools/reck_art.py`), `tools/make_maps.py <Jianghu folder>` (which uses `tools/ground_maps.py`, `tools/sky_maps.py` and `tools/reck_maps.py`; it writes only maps that are missing, so it leaves the edited maps alone), `tools/make_audio.py`.
 
 ## A Windows download
 

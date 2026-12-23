@@ -37,7 +37,7 @@ def build(tools):
         def open_ground(s, x0, y0, x1, y1, w=20, h=12):
             return any(not (s.box(a, b, a + w, b + h) & s.block) for a in range(x0, x1 - w + 1) for b in range(y0, y1 - h + 1))
     globals()["Ground"] = Ground; globals()["ROCK_FILL"] = extra["fill"]
-    cracked_plain(); granary_cellar(); white_bone_ridge(); bone_hall()
+    cracked_plain(); granary_cellar(); white_bone_ridge(); bone_hall(); spirit_terrace()
     pocket("ambush_fields", True, [("bandit", 27, 13), ("bandit", 28, 20), ("bandit_archer", 33, 16)], ["dead_tree", "dry_willow", "dry_shrub"], 5)
     pocket("ambush_pass", False, [("bone_soldier", 27, 13), ("bone_soldier", 28, 20), ("tiger", 32, 16)], ["pine_twisted", "rock_spire_small", "boulder_a"], 6)
     scroll_marks()
@@ -125,7 +125,7 @@ def cracked_plain():
     m.enemy("road_bandit", "bandit", 60, 43, group="road"); m.enemy("road_archer", "bandit_archer", 64, 44, group="road")
     # the milestone field: a note under the scarecrow, for people who look at scarecrows
     m.obj("sign", "scarecrow", 10.5, 33, dialogue="scarecrow")
-    m.obj("chest", "field_chest", 107, 83, effects=[{"pearls": 55}, {"item": ["cold_iron", 1]}])
+    m.obj("chest", "field_chest", 107, 83, effects=[{"pearls": 80}])
     m.enemy("far_tiger", "tiger", 104, 82)
 
     # --- Horseshoe Quarry
@@ -383,7 +383,7 @@ def bone_hall():
         m.obj("npc", f"face_npc_{i}", 20, 8, sprite=sprite, dialogue="bone_lady", group=f"face_{i}", dir=0, **{"if": now})
         m.enemy(f"face_{i}", who, 20, 8, group=f"face_{i}", waits=True, once=True, **{"if": now})
     m.reserve(lambda x, y: 8 <= x <= 31 and 5 <= y <= 18)
-    m.obj("chest", "hall_chest", 33, 6, effects=[{"pearls": 80}, {"item": ["cold_iron", 1]}], **{"if": on(FACES)})
+    m.obj("chest", "hall_chest", 33, 6, effects=[{"pearls": 105}], **{"if": on(FACES)})
     m.prop("jar_broken", 8, 17, solid=False); m.prop("bones_a", 31, 16.5, solid=False); m.prop("bones_b", 9, 8, solid=False)
     m.prop("incense_table", 15, 4.8); m.prop("incense_table", 25, 4.8)
     m.prop("frost_lantern_post", 8.2, 5.4); m.prop("frost_lantern_post", 31.8, 5.4)
@@ -402,6 +402,107 @@ def pocket(name, dry, foes, trees, seed):
     m.reserve(lambda x, y: math.hypot((x - 23) / 1.5, y - 16) < 8)
     m.scatter(trees, .1, lambda x, y: True, spacing=2); m.scatter(["dry_shrub", "dry_stalks_c", "rock_small"] if dry else ["bones_a", "rock_small", "shrub_juniper"], .06, lambda x, y: True, solid=False)
     m.check((14, 16)); m.save()
+
+# ---------------------------------------------------------------- Spirit Terrace (task 8 of docs/work_plan.md; docs/locations/spirit_terrace.md)
+SWEPT = [{"stage": ["sweeping_steps", "complete"], "op": "<"}]
+def spirit_terrace():
+    """The ruined school on the Mountain of Mind and Heart. The Three Hundred Steps climb from the south to the courtyard before the
+    lecture hall; the Patriarch's rooms behind the hall open only from the back gate in the pine grove; a gorge cuts off the bell tower."""
+    m = Ground("spirit_terrace", 72, 56, "grass", "region", "mountain", seed=31)
+    n = m.n
+    edge = lambda x, y: min(x - 2, 69 - x, y - 2, 53 - y) + 1.4 * n(x, y, 6)
+    gorge = lambda x, y: abs(x - 51 - .6 * n(3, y, 5))
+    steps = [(30, 56), (30, 44), (31, 38), (30, 30)]
+    m.paint("soil", lambda x, y: edge(x, y) < 2.5)
+    m.paint("rock", lambda x, y: gorge(x, y) < 4.6 and edge(x, y) > -1)
+    m.paint("sand", lambda x, y: gorge(x, y) < 3.4); m.paint("shallow", lambda x, y: gorge(x, y) < 2.9); m.paint("river", lambda x, y: gorge(x, y) < 2.3)
+    m.paint("leaves", lambda x, y: 4 <= x <= 20 and 4 <= y <= 15 and n(x, y, 5) > -.3)
+    m.road("slab", steps, 1.4, wobble=0)
+    m.road("dirt", [(30, 42), (22, 42), (14, 43)], 1.1)
+    m.road("dirt", [(21, 22), (14, 18), (14, 9), (22, 6)], 1.0)
+    m.road("dirt", [(43, 23), (47, 23)], 1.0); m.road("dirt", [(55, 23), (61, 21)], 1.0)
+    m.paint("slab", lambda x, y: 21 <= x <= 43 and 16 <= y <= 29)
+    m.paint("slab", lambda x, y: 25 <= x <= 39 and 4 <= y <= 9)
+    m.fix(m.v)
+    m.obj("location", "spirit_terrace", 0, 0, 72, 56, text="location.spirit_terrace")
+
+    # --- the Three Hundred Steps, the sweeper's hut and the shrine at the top
+    m.obj("exit", "to_scroll", 27, 55, 7, 1, target="scroll", entry="spirit_terrace"); m.obj("entry", "from_scroll", 30, 51, dir=0)
+    m.reserve(lambda x, y: 26 <= x <= 34 and y >= 50)
+    for y in (48, 40, 33): m.prop("stone_lantern", 27.5, y); m.prop("stone_lantern", 33.5, y)
+    m.prop("gate_paifang", 30, 37.6, "building"); m.block -= m.box(29, 34, 32, 38)
+    for i, (x, y) in enumerate(((29, 47), (32, 45), (30, 43)), 1): m.enemy(f"steps_tiger_{i}", "tiger", x, y, group="steps_low", **{"if": SWEPT})
+    for i, (x, y) in enumerate(((29, 35), (32, 33), (31, 31)), 1): m.enemy(f"steps_tiger_{i + 3}", "tiger", x, y, group="steps_high", **{"if": SWEPT})
+    m.prop("bamboo_hut", 39, 33, "building"); m.prop("firewood_pile", 41.5, 33.6); m.prop("baskets", 36.5, 33.6)
+    m.burner("terrace_shrine", 35, 32)
+    m.obj("npc", "sweeper", 38, 35, sprite="elder_man", dialogue="sweeper", dir=6)
+
+    # --- the lower terraces, where looters camp
+    m.prop("bandit_tent", 15, 40, "building"); m.prop("campfire_lit", 18.5, 44); m.prop("broken_cart", 11.5, 45); m.prop("empty_crate", 21, 46); m.prop("barrel", 12, 41.5)
+    for x, y in ((9, 38), (23, 38), (9, 48)): m.prop("tattered_prayer_flags", x, y)
+    m.enemy("looter_1", "bandit", 16, 44, group="terrace_looters", **{"if": SWEPT}); m.enemy("looter_2", "bandit", 20, 42, group="terrace_looters", **{"if": SWEPT})
+    m.enemy("looter_3", "bandit_archer", 13, 46, group="terrace_looters", **{"if": SWEPT}); m.enemy("looter_4", "bandit_archer", 22, 45, group="terrace_looters", **{"if": SWEPT})
+
+    # --- the courtyard and the lecture hall
+    m.reserve(lambda x, y: 22 <= x <= 42 and 17 <= y <= 28)
+    m.prop("sect_hall", 32, 16, "building")
+    m.obj("sign", "hall_door", 31, 16, 2, 1, dialogue="hall_door")
+    for x in (24, 40): m.prop("sect_banner_white", x, 16.4); m.prop("stone_lantern", x - .5 if x < 30 else x + .5, 30)
+    m.prop("wing_chun_dummy", 21.5, 26); m.prop("wing_chun_dummy", 42.6, 26); m.prop("weapon_rack", 44.6, 19); m.prop("scripture_stand", 20.6, 19)
+    calm = on("terrace.ming", 0, "==")
+    m.obj("npc", "ming_npc", 32, 20, sprite="old_monkey", dialogue="brother_ming", group="brother_ming", dir=4, **{"if": calm})
+    m.enemy("brother_ming", "brother_ming", 32, 20, group="brother_ming", waits=True, once=True, **{"if": calm})
+    m.obj("npc", "ming_teacher", 29, 18, sprite="old_monkey", dialogue="brother_ming", dir=4, **{"if": on("terrace.ming", 2, "==")})
+    m.obj("npc", "ming_at_gate", 28, 31, sprite="old_monkey", dialogue="brother_ming", dir=4, **{"if": on("terrace.ming", 3, "==")})
+    m.obj("npc", "sister_lan", 26, 21, sprite="palace_lady", dialogue="sister_lan", dir=4)
+    taught = on("terrace.ming", 2, "==") + [{"stage": ["lecture_hall", "complete"], "op": "=="}]
+    for i, (x, y) in enumerate(((27, 19), (35, 19), (31, 22)), 1): m.obj("npc", f"pupil_{i}", x, y, sprite="child", dialogue="terrace_pupil", dir=0, **{"if": taught})
+
+    # --- the pine grove, the back gate and the Patriarch's rooms behind the hall
+    m.obj("location", "patriarch_rooms", 25, 3, 15, 7, text="location.patriarch_rooms")
+    for x in range(24, 41): m.wall(x, 3); m.wall(x, 10)
+    for y in range(4, 10):
+        m.wall(40, y)
+        if y != 6: m.wall(24, y)
+    gate = dict(type="barrier", id="back_gate", x=24, y=6, w=1, h=1, p={"solid": True, "dialogue": "back_gate", "prop": "third_door_temple", "if": off("terrace.gate_open")})
+    m.objects.append(gate)
+    m.obj("sign", "back_gate_open", 23, 7, dialogue="back_gate_open", **{"if": on("terrace.gate_open")})
+    m.prop("library", 32, 8, "building")
+    m.obj("sign", "patriarch_desk", 27, 5, dialogue="patriarch_desk", solid=True, prop="writing_desk")
+    m.prop("meditation_cushion_gold", 36, 7, solid=False); m.prop("bonsai_pine", 38.5, 5); m.prop("scroll_shelf", 26.5, 9)
+    m.obj("sign", "ridge_stele", 37, 9, dialogue="ridge_stele", solid=True, prop="cloud_stele", **{"if": [{"power": "cloud"}]})
+    m.reserve(lambda x, y: 16 <= x <= 24 and 5 <= y <= 8)
+    for x, y in ((8, 6), (11, 12), (18, 12), (6, 10), (17, 5)): m.prop("pine_twisted", x, y)
+
+    # --- the gorge, the broken bridge, and the bell tower on the east terraces
+    m.prop("cairn", 46.5, 21.4); m.prop("fallen_log", 46.5, 25.2)
+    m.obj("npc", "bell_keeper", 44, 24, sprite="abbot", dialogue="bell_keeper", dir=2)
+    m.reserve(lambda x, y: 44 <= x <= 58 and 21 <= y <= 25)
+    m.obj("gap", "bridge_out", 46, 22, 2, 2, to_x=56.5 * T, to_y=23 * T); m.obj("gap", "bridge_back", 55, 22, 2, 2, to_x=45.5 * T, to_y=23 * T)
+    m.prop("bell_tower", 62, 18.6, "building")
+    m.obj("sign", "third_watch_bell", 62, 19, dialogue="third_watch_bell")
+    m.obj("chest", "bell_chest", 66, 22, effects=[{"pearls": 40}, {"item": ["peach", 2]}])
+    m.prop("mountain_pavilion", 63, 30, "building"); m.prop("pine_leaning", 58.5, 27); m.prop("crane_statue_l", 59, 19.6)
+
+    # --- the mountain around it all
+    wild = lambda x, y: edge(x + .5, y + .5) < .5 and not (26 <= x <= 34 and y >= 49)
+    m.thicket(["pine_tree", "pine_tree", "rock_spire_medium", "pine_twisted", "boulder_a"], wild)
+    m.thicket(["rock_spire_small", "boulder_b"], lambda x, y: 3.4 <= gorge(x + .5, y + .5) < 4.4 and not 20 <= y <= 26)
+    m.scatter(["pine_tree", "bamboo_dense", "shrub_round"], .05, lambda x, y: (x < 21 and 16 <= y <= 36) or (x > 56 and y > 26) or (x < 19 and y < 15))
+    m.scatter(LITTER, .05, lambda x, y: True, solid=False)
+
+    start, links = (30, 51), [((46, 23), (56, 23))]
+    gate["p"]["solid"] = False   # the back gate opens to three knocks at night
+    m.check(start, ("bridge_back",), links=links)
+    inside = m.reach(start, links=links)
+    gate["p"]["solid"] = True
+    assert (28, 8) in inside, "the back gate does not lead into the Patriarch's rooms"
+    assert (28, 8) not in m.reach(start, links=links), "there is an unplanned way into the Patriarch's rooms"
+    assert (62, 22) not in m.reach(start), "there is a way round the gorge"
+    if not m.open_ground(21, 16, 44, 30):
+        print("\n".join("".join("#" if (x, y) in m.block else "." for x in range(18, 47)) for y in range(14, 32)))
+        raise SystemExit("spirit_terrace: the courtyard has no open 20 x 12 space")
+    m.save()
 
 def scroll_marks():
     """Paints the two regions and their connecting roads onto the finished scroll map."""

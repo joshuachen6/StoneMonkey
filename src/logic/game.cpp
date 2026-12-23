@@ -51,6 +51,7 @@ void Game::updateWorld(const Input& in) {
     lavaStep();
     playerMovement(in);
     enemyMovement();
+    allyStep();
     currentStep();
     footing();
     hitDetection();
@@ -100,7 +101,7 @@ void Game::closeTop() {
 
 // ---------------------------------------------------------------- maps
 
-void Game::clearEntities() { enemies_.clear(); projectiles_.clear(); pickups_.clear(); }
+void Game::clearEntities() { enemies_.clear(); projectiles_.clear(); pickups_.clear(); ally_ = {}; }
 
 Cell Game::cell(int x, int y) const {
     if (x < 0 || y < 0 || x >= map_.width || y >= map_.height) return Cell::Solid;
@@ -128,7 +129,7 @@ void Game::placePlayer(Vec2 p) {
     player_.pos = nearestOpen(p);
     player_.state = Player::Free; player_.t = 0; player_.attack = nullptr;
     player_.buffered = Player::None; player_.push = player_.vel = {};
-    player_.safe = player_.pos; player_.air = 0; player_.cloudDash = false;
+    player_.safe = player_.pos; player_.air = 0; player_.cloudDash = false; player_.disarmed = 0;
 }
 
 bool Game::enterMap(const std::string& id, const std::string& entry) {
@@ -148,6 +149,7 @@ bool Game::enterMap(const std::string& id, const std::string& entry) {
     placePlayer(e ? e->rect.centre() : Vec2{map_.width * TILE / 2.f, map_.height * TILE / 2.f});
     if (e) player_.facing = directionVector(e->dir);
     if (modes_.back() == Mode::Scroll) modes_.back() = Mode::Exploring;
+    emit("entry_used", entry, player_.pos);   // which way the player came in, for the playtest log
     emit("map_entered", id);
     autosave();
     return true;
@@ -201,6 +203,11 @@ Enemy* Game::spawn(const std::string& def, Vec2 pos, const std::string& id, cons
     if (!e) return nullptr;
     e->def = &it->second; e->pos = e->home = e->goal = pos; e->hp = e->def->hp;
     e->spawnId = id; e->group = group; e->t = rng_.range(0, 90); e->turn = rng_.chance(.5f) ? 1 : -1;
+    for (auto& w : e->def->weaknesses) if (test(w.conditions)) {   // what the player learned or did beforehand
+        e->weakDamage *= w.damage; e->weakStagger *= w.stagger;
+        e->weakWithout.insert(w.without.begin(), w.without.end());
+        if (!w.message.empty()) e->weakMessage = w.message;
+    }
     return e;
 }
 
@@ -273,7 +280,7 @@ void Game::interact() {
         if (!o.dialogue.empty()) talk(o.dialogue);
         dirty_ = true;
     } else if (o.type == "gap") {
-        if (!world_.powers.count("growing_staff")) { emit("message", "ui.gap_too_wide"); return; }
+        if (!world_.powers.count(o.power.empty() ? "growing_staff" : o.power)) { emit("message", o.power == "cloud" ? "ui.gap_needs_cloud" : "ui.gap_too_wide"); return; }
         if (inCombat()) { emit("message", "ui.not_in_combat"); return; }
         player_.state = Player::Vault; player_.t = 0;
         player_.from = player_.pos; player_.to = o.point;

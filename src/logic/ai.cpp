@@ -81,6 +81,43 @@ Vec2 Game::steer(Enemy& e, Vec2 goal) {
 
 // ---------------------------------------------------------------- choosing what to do
 
+Vec2 Game::foePos(const Enemy& e) const { return e.atAlly && ally_.def && ally_.hp > 0 ? ally_.pos : player_.pos; }
+
+// An earned ally comes to the first boss fight they belong to on this map, and the boss's weakness is announced.
+void Game::allyJoin(Enemy& boss) {
+    if (!boss.weakMessage.empty()) { emit("message", boss.weakMessage, boss.pos); boss.weakMessage.clear(); }
+    if (ally_.def) return;
+    for (auto& a : content_->allies) {
+        if (std::find(a.bosses.begin(), a.bosses.end(), boss.def->id) == a.bosses.end() || !test(a.conditions)) continue;
+        ally_ = {}; ally_.def = &a; ally_.hp = a.hp; ally_.cooldown = a.every / 2;
+        Vec2 side = (player_.pos - boss.pos).norm(); if (side.len() < .5f) side = {0, 1};
+        ally_.pos = nearestOpen(player_.pos + Vec2{-side.y, side.x} * 20);
+        emit("message", a.joins, ally_.pos);
+        emit("ally_joined", a.id, ally_.pos);
+        return;
+    }
+}
+
+// Walks to the boss and strikes it now and then. Never takes the player's place: the boss still turns mostly on the player.
+void Game::allyStep() {
+    if (!ally_.def || ally_.hp <= 0) return;
+    auto& a = *ally_.def;
+    ally_.t++; ally_.moving = false;
+    if (ally_.flash > 0) ally_.flash--;
+    Enemy* target = nullptr;
+    enemies_.each([&](Enemy& e) { if (e.def->boss() && e.state != Enemy::Dead && e.awake() && (!target || dist(e.pos, ally_.pos) < dist(target->pos, ally_.pos))) target = &e; });
+    if (!target || player_.state == Player::Dead) return;
+    float reach = target->def->radius + 16, gap = dist(ally_.pos, target->pos);
+    ally_.facing = (target->pos - ally_.pos).norm();
+    if (gap > reach) { Vec2 before = ally_.pos; move(ally_.pos, ally_.facing * a.speed, 5, true); ally_.moving = dist(before, ally_.pos) > .1f; }
+    if (ally_.cooldown > 0) { ally_.cooldown--; return; }
+    if (gap > reach + 4) return;
+    ally_.cooldown = a.every;
+    float amount = std::max(1.f, a.damage - target->def->defense * .5f);
+    target->hp -= amount; target->flash = 8;
+    emit("ally_hit", target->def->id, target->pos, amount);
+}
+
 void Game::wake(Enemy& e) {
     int fighters = 0;
     enemies_.each([&](Enemy& o) { fighters += o.awake(); });
@@ -88,9 +125,10 @@ void Game::wake(Enemy& e) {
     if (e.hidden()) emit("emerged", e.def->id, e.pos);
     e.state = Enemy::Chase; e.t = 0; e.rest = rng_.range(10, 40);
     emit("alerted", e.def->id, e.pos);
+    if (e.def->boss()) allyJoin(e);
     if (e.group.empty()) return;
     enemies_.each([&](Enemy& o) {   // friends join in
-        if (o.group == e.group && !o.awake() && o.state != Enemy::Dead && ++fighters < MAX_FIGHTERS) { o.state = Enemy::Chase; o.t = 0; o.rest = rng_.range(20, 70); }
+        if (o.group == e.group && !o.awake() && o.state != Enemy::Dead && ++fighters < MAX_FIGHTERS) { o.state = Enemy::Chase; o.t = 0; o.rest = rng_.range(20, 70); if (o.def->boss()) allyJoin(o); }
     });
 }
 
@@ -111,7 +149,7 @@ const AttackDef* Game::pickAttack(Enemy& e) {
     int total = 0;
     for (auto& id : e.def->attacks) {
         auto& a = content_->attacks.at(id);
-        if (a.phase > e.phase || d < a.minRange || d > a.maxRange) continue;
+        if (a.phase > e.phase || d < a.minRange || d > a.maxRange || e.weakWithout.count(id)) continue;
         auto r = e.ready.find(id);
         if (r != e.ready.end() && r->second > (int)tick_) continue;
         if (e.wet > 0 && a.element == "lightning") continue;                          // soaked: no spark
@@ -150,7 +188,7 @@ void Game::enemyDecisions() {
             if (e.token > 0) e.token--;
             for (size_t i = 0; i < d.phases.size(); i++)
                 if (e.phase == (int)i + 1 && e.hp < d.hp * d.phases[i]) {
-                    e.phase++; e.rest = 50; e.stagger = 0;
+                    e.phase++; e.rest = 50; e.stagger = 0; e.phaseSince = mapTicks_;
                     emit("phase_changed", d.id, e.pos);
                 }
         }
@@ -202,7 +240,10 @@ void Game::enemyDecisions() {
                 if (e.rest > 0) e.rest--;
                 if (e.rest == 0 && takeToken(e)) {
                     if (auto* a = pickAttack(e)) {
-                        e.attack = a; e.state = Enemy::Attack; e.t = 0; e.hitsDone = 0; e.aimPoint = player_.pos;
+                        e.attack = a; e.state = Enemy::Attack; e.t = 0; e.hitsDone = 0; e.allyHits = 0; e.aimPoint = player_.pos; e.followUp = false;
+                        // the ally draws one blow in three, when near enough to be worth turning for
+                        e.atAlly = d.boss() && ally_.def && ally_.hp > 0 && dist(e.pos, ally_.pos) < a->maxRange + 30 && rng_.chance(1 / 3.f);
+                        if (e.atAlly) { e.aimPoint = ally_.pos; e.facing = (ally_.pos - e.pos).norm(); }
                         e.ready[a->id] = (int)tick_ + a->cooldown + a->windup;
                         e.last[1] = e.last[0]; e.last[0] = a->id;
                         emit("enemy_windup", a->id, e.pos, a->mark ? 1.f : 0.f);
@@ -242,15 +283,29 @@ void Game::enemyTimers() {
         if (e.state == Enemy::Staggered && e.t > STAGGER_TICKS) { e.state = Enemy::Circle; e.t = 0; e.rest = 20; }
         if (e.state != Enemy::Attack) return;
         auto& a = *e.attack;
-        if (e.t <= a.windup - 6 && !a.mark) e.facing = (player_.pos - e.pos).norm();        // stops turning 6 ticks early
-        else if (a.mark && a.shape != AttackDef::Cross && e.t <= std::min(a.windup - 6, a.windup / 2)) e.facing = (player_.pos - e.pos).norm();
+        if (e.t <= a.windup - 6 && !a.mark) e.facing = (foePos(e) - e.pos).norm();        // stops turning 6 ticks early
+        else if (a.mark && a.shape != AttackDef::Cross && e.t <= std::min(a.windup - 6, a.windup / 2)) e.facing = (foePos(e) - e.pos).norm();
         if (e.t == a.windup + 1 && a.shape != AttackDef::Projectile) emit("enemy_swing", a.id, a.atTarget ? e.aimPoint : e.pos);
         else if (e.t > a.windup && a.hitAt(e.t) > 0 && a.hitAt(e.t - 1) < 0) emit("enemy_swing", a.id, a.atTarget ? e.aimPoint : e.pos);
         if (a.retarget && e.t > a.windup && e.t < a.windup + a.strike() && a.hitAt(e.t) < 0 && a.hitAt(e.t - 1) >= 0) {
-            e.aimPoint = player_.pos;
+            e.aimPoint = foePos(e);
             emit("enemy_windup", a.id, e.aimPoint, a.mark ? 1.f : 0.f);
         }
         if (e.t == a.windup + 1 && a.turnsTide) { tide_ = -tide_; emit("tide_turned", a.id, e.pos); }
+        // a combo: the second attack starts a few ticks into the first one's recovery, so the safe window comes after it
+        if (!a.then.empty() && !e.followUp && !e.atAlly && e.t == a.windup + a.strike() + a.thenAfter && player_.state != Player::Dead) {
+            std::vector<const AttackDef*> next;
+            for (auto& id : a.then) if (auto& n = content_->attacks.at(id); n.phase <= e.phase && !e.weakWithout.count(id)) next.push_back(&n);
+            if (!next.empty()) {
+                auto* n = next[(size_t)rng_.range(0, (int)next.size() - 1)];
+                e.attack = n; e.t = 0; e.hitsDone = 0; e.allyHits = 0; e.aimPoint = player_.pos; e.followUp = true;
+                e.facing = (player_.pos - e.pos).norm();
+                e.ready[n->id] = (int)tick_ + n->cooldown + n->windup;
+                e.last[1] = e.last[0]; e.last[0] = n->id;
+                emit("enemy_windup", n->id, e.pos, n->mark ? 1.f : 0.f);
+                return;
+            }
+        }
         if (e.t > a.total()) {
             e.state = Enemy::Circle; e.t = 0; e.attack = nullptr; e.token = 0;
             int pause = e.phase > 1 ? e.def->rest * 2 / 3 : e.def->rest;

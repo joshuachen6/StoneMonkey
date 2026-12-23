@@ -48,6 +48,10 @@ Grandmother Mo saw Wukong climb out of the salt pool with it. The Ghost Admiral 
 
 **Decision:** the Dragon Palace offers upgrade levels 4 and 5 through Master Tie's forge, paid with `cold_iron` rather than pearls. `cold_iron` is strictly reserved for master forges (`+4`/`+5`), so ordinary shops (`+1`–`+3`) always charge pearls and never consume cold iron. The Treasury's pieces can each be gained by Trust (`dragon` ≥ 40 and clearing the Trench ruins for Scout-Captain Lin), by Trial (defeating the Vault Warden), or by Theft at any time (`dragon` −60).
 
+**Changed by the work plan (tasks 4 and 5):** levels 4 and 5 now cost pearls as well as the act's material, and each master forge takes only its own: `cold_iron` at the Palace Forge, `star_silver` at the Cloud Market, `furnace_ore` at the Furnace. The main path gives one of each, so reaching +5 needs side content. Upgrade prices follow the item (max(25, base price × 0.3 × level), to the nearest 5 pearls), and a master forge can move an item's upgrades to another item of the same kind for a quarter of their price.
+
+**Changed by the work plan (task 7):** side content now changes boss fights. Every main boss has one weakness found in side content: it loses an attack, or hits softer, while the player has done what the weakness asks (the table is in `data/enemies/` and the location documents). Three allies fight in one boss fight each: Fisher Gao against the Catfish, one of Elder Xu's rogues against the Thunder General, and the retired star against Erlang Shen. An ally draws some blows and deals modest damage, and cannot win alone. Old Iron and Hunter Yao join the last stand. A region's side content gives at least 40% of its main quests' essence; `tools/economy.py --audit` checks this and the five kinds of reward.
+
 **Changed in milestone 7:** the Treasury's three weapons became the four Regalia of the Four Seas from [The Ascent](the_ascent.md). A gift taken in trust is a point of the Dragon Palace's debt.
 
 ## Lead to the Sky World

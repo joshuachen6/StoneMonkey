@@ -195,7 +195,7 @@
           {"flag": ["sky.ma.testify", 1]},
           {"power": "cloud"},
           {"flag": ["place.southern_gate", 1]},
-          {"stage": ["groom_remembers", "complete"]},
+          {"stage": ["groom_remembers", "complete"]}, {"item": ["star_silver", 1]},
           {"message": "message.stable_open"}
         ]
       },
@@ -319,7 +319,7 @@
       "orders": {
         "speaker": "speaker.elder_xu",
         "text": "dialogue.elder_xu.orders",
-        "effects": [{"flag": ["sky.rogues.allied", 1]}, {"message": "message.allied"}]
+        "effects": [{"flag": ["sky.rogues.allied", 1]}, {"essence": 200}, {"message": "message.allied"}]
       },
       "allied": {"speaker": "speaker.elder_xu", "text": "dialogue.elder_xu.allied"}
     }
@@ -628,7 +628,7 @@
       "chart": {
         "speaker": "speaker.retired_star",
         "text": "dialogue.retired_star.chart",
-        "effects": [{"item": ["star_chart", -1]}, {"flag": ["sky.star.testify", 1]}, {"stage": ["retired_star", "complete"]}]
+        "effects": [{"item": ["star_chart", -1]}, {"flag": ["sky.star.testify", 1]}, {"stage": ["retired_star", "complete"]}, {"item": ["star_silver", 1]}]
       },
       "after": {"speaker": "speaker.retired_star", "text": "dialogue.retired_star.after"}
     }
@@ -801,7 +801,7 @@
           {"item": ["millet_petition", -1]},
           {"item": ["rain_decree", 1]},
           {"flag": ["sky.decree.given", 1]},
-          {"stage": ["misfiled_village", "complete"]}
+          {"stage": ["misfiled_village", "complete"]}, {"item": ["star_silver", 1]}
         ]
       },
       "after": {"speaker": "speaker.clerk_bo", "text": "dialogue.clerk_bo.after"}

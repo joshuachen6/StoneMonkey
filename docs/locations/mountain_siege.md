@@ -26,7 +26,7 @@ Wave one is the strongest force that comes, wave two the next (or raiders); if a
 
 ## Who defends
 
-Allies are counted when the finale starts: Old Whisker (if he lives in the cave) +1, refugees +3 (everyone) or +2 (fighters), Millet Cross's militia +2 (siege lifted, column not turned away), the clans +3 (backed the Bull), the Widow +1, a patron garrison +2, a patron's army +4 (debt 6 or more, not an enemy) or +2 (debt 1–5), the sky's rogues +1, the watchtower +1, a cleared name +1, the sea's new ruler +1, Wagoner Ruo +1.
+Allies are counted when the finale starts: Old Whisker (if he lives in the cave) +1, refugees +3 (everyone) or +2 (fighters), Millet Cross's militia +2 (siege lifted, column not turned away), the clans +3 (backed the Bull), the Widow +1, a patron garrison +2, a patron's army +4 (debt 6 or more, not an enemy) or +2 (debt 1–5), the sky's rogues +1, the watchtower +1, a cleared name +1, the sea's new ruler +1, Wagoner Ruo +1, Old Iron and his herd (gave him the barn bell) +1, Hunter Yao (lit the cold lanterns) +1.
 
 ## How it plays
 

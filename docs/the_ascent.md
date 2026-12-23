@@ -20,7 +20,7 @@ The four pieces fill the four equipment slots exactly: one staff, one armor and 
 | --- | --- | --- | --- |
 | Ebb-Tide Staff | Staff | East Sea | Weapon multiplier 1.5. Heavy attacks release a wave 3 tiles long that makes targets **wet**. |
 | Golden Chain Mail | Armor | South Sea | Defense 40. Lightning cannot stun the wearer, and its damage is reduced by 30%. |
-| Cloud-Stepping Boots | Charm | North Sea | The wearer can stand on air for 12 ticks after leaving solid ground. Falls cost 5% of maximum health instead of 15%. |
+| Cloud-Stepping Boots | Charm | North Sea | The wearer can stand on air for 24 ticks after leaving solid ground, instead of everyone's 8. Falls cost a third as much. |
 | Phoenix-Feather Cap | Charm | West Sea | +20 spirit. Celestial guards recognize it as dragon regalia. |
 
 For comparison, the best ground staff is the iron staff (1.2) and the best ground armor is turtle-shell armor.
@@ -124,11 +124,11 @@ What was built, and where it differs from the design above.
 
 | Part | As built |
 | --- | --- |
-| The pieces | `ebb_tide_staff` (×1.8, wave 48), `golden_chain_mail` (defense 56, lightning guard, 30% lightning resist), `cloud_boots` (12 ticks on air, two thirds of a fall forgiven, 15% cheaper dodges), `phoenix_cap` (spirit +20, spirit on kills). They replace the Treasury's three old weapons; old saves are converted (save version 2). |
+| The pieces | `ebb_tide_staff` (×1.8, wave 48), `golden_chain_mail` (defense 56, lightning guard, 30% lightning resist), `cloud_boots` (24 ticks on air, two thirds of a fall forgiven, 15% cheaper dodges), `phoenix_cap` (spirit +20, spirit on kills). They replace the Treasury's three old weapons; old saves are converted (save version 2). |
 | Origins | `sea.treasury.<piece>`: 1 trust, 2 trial, 3 theft, and two more: 4 returned to Envoy Min, 5 reclaimed by the Dragon King after the player testified against him. |
 | Elements | Attacks have `element` (`water` or `lightning`) and `stun`. The ebb wave wets enemies for 180 ticks; a wet enemy cannot start or finish a lightning attack. The wave also removes lightning bolts in its lane and douses objects with a `douse` flag. |
 | `lei_javelin` | A thrown bolt rather than a lane, so that the wave can wash it out of the air. Damage 34, stun 30. |
-| The cloud sea | A fourth collision value, Gap. Walking stops at the edge; a fall costs 15% of maximum health and returns the player to the last firm ground. Enemies that are not flying or bosses fall for good. Drifting clouds (`cloud` objects) carry whoever stands on them. |
+| The cloud sea | A fourth collision value, Gap. Walking stops at the edge; anyone may stand on air for 8 ticks; a fall costs 15% of maximum health during a fight, 5% while no enemy is awake, and returns the player to the last firm ground (task 13). Enemies that are not flying or bosses fall for good. Drifting clouds (`cloud` objects, at least 3 × 3 tiles) carry whoever stands on them, and the player walks on them like ground. The feet stand on a cloud while a third of their width overlaps it. A cloud shimmers for the last 45 ticks of its pause, and an outline marks the other end of its path within 6 tiles. |
 | The cloud somersault | Power `cloud`: sprint and dodge to ride a cloud about twice as far, for 12 spirit. On the scroll map it is fast, safe from ambushes, and the only way to the Southern Gate. |
 | The arrest | Captain Lei waits at the mountain's path fork once *The Weight of the Sea* is complete. Losing the fight counts as going quietly. |
 | The hermit | Teaches on the new [Hermit's Cliffs](locations/hermit_cliffs.md) above the mountain, not in the clearing: the climb itself teaches the cloud sea. |

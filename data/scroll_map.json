@@ -38,6 +38,7 @@
       "power": "cloud",
       "reveal_radius": 60
     },
+    {"id": "spirit_terrace", "name": "place.spirit_terrace", "map": "spirit_terrace", "entry": "from_scroll", "icon": "mountain", "pos": [298, 250], "power": "growing_staff", "reveal_radius": 30},
     {"id": "burning_west", "name": "place.burning_west", "map": "burning_west", "entry": "from_scroll", "pos": [176, 88], "reveal_radius": 46}
   ],
   "areas": [

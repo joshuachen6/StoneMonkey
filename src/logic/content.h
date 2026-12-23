@@ -1,5 +1,6 @@
 // Everything designers define in data/: attacks, enemies, items, quests, dialogue, shops and the scroll map.
 #pragma once
+#include <array>
 #include <map>
 #include <string>
 #include <vector>
@@ -45,6 +46,9 @@ struct AttackDef {
     int lanes = 1; float spacing = 0;   // Lanes: several parallel lanes with safe ground between them
     bool sideways = false;     // knocks the player aside instead of back; a negative knockback pulls
     bool turnsTide = false;    // reverses the current that belongs to this boss
+    int disarm = 0;            // pulls the player's staff away for this many ticks: bare hands, light blows only
+    std::vector<std::string> then;   // a combo: one of these follows at once, `thenAfter` ticks into this attack's recovery
+    int thenAfter = 0;
     std::string weaponSprite;  // a prop swung round the attacker
     std::string fx;            // optional visual theme: water, jade, bone, snow
     std::string element;       // water makes the target wet; lightning cannot be used while wet, and may stun
@@ -60,8 +64,27 @@ struct AttackDef {
     }
 };
 
+// An optional way to make a boss easier, found in side content (task 7 of docs/work_plan.md). While its conditions hold
+// when the boss appears, it lacks some attacks, its blows land softer, or it staggers sooner.
+struct Weakness {
+    Conditions conditions;
+    std::vector<std::string> without;   // attacks it cannot use
+    float damage = 1, stagger = 1;      // multipliers on the damage of its blows and on its stagger meter
+    std::string message;                // shown when the fight starts
+};
+
+// Someone the player has earned, who fights at their side in one boss fight: draws some attacks, deals modest damage.
+struct AllyDef {
+    std::string id, name, sprite, joins, down;   // joins, down: messages when they arrive and when they fall back
+    std::vector<std::string> bosses;
+    Conditions conditions;
+    float hp = 100, damage = 6, speed = 1.1f; int every = 90;   // a blow of `damage` every `every` ticks while in reach
+};
+
 struct EnemyDef {
     std::string id, name, sprite, role = "minion";  // minion, elite, boss
+    std::vector<Weakness> weaknesses;
+    std::array<int, 3> tint{255, 255, 255};   // drawn in this colour: one sprite can stand for another
     float hp = 20, defense = 0, speed = 1, sight = 130, leash = 260, radius = 7, halfWidth = 5, keepDistance = 22;
     float staggerMax = 20, blockDegrees = 0;
     float hides = 0;           // lies hidden until the player is this close
@@ -85,12 +108,14 @@ struct ItemDef {
     float multiplier = 1, defense = 0, health = 0, stamina = 0, spirit = 0, damageBonus = 0, staminaRegen = 0, essenceBonus = 0;
     float heal = 0;
     float currentResist = 0, killSpirit = 0, dodgeSaving = 0;   // shares of 1, except killSpirit
+    float killStamina = 0;                                       // stamina back for each enemy defeated
     bool upgradeOre = false;   // pays for one upgrade
     std::string faction;       // blessing: stops working while the flag <faction>.blessings_suspended is set
     bool regalia = false;      // one of the Regalia of the Four Seas: remembers how it was gained (sea.treasury.<id>)
     float lightningGuard = 0, lightningResist = 0;   // 1: lightning never stuns the wearer; share of lightning damage ignored
     float wave = 0;            // heavy attacks send a wave this many pixels long that makes enemies wet
     float airTicks = 0, fallSaving = 0;              // ticks the wearer may stand on air; share of the cost of a fall saved
+    std::string trait;         // a staff's one trait: reach, quick, heavy, sweep or soak (Content::TRAITS)
     int maxCount = 99;
     bool equippable() const { return kind == "weapon" || kind == "armor" || kind == "charm"; }
 };
@@ -113,7 +138,11 @@ struct DialogueStart { Conditions conditions; std::string node; };
 struct DialogueDef { std::string id; std::vector<DialogueStart> starts; std::map<std::string, DialogueNode> nodes; };
 
 struct ShopEntry { std::string item; Conditions conditions; int price = 0; };   // price 0: the item's own
-struct ShopDef { std::string id, name, faction; int maxUpgrade = 5; std::vector<ShopEntry> stock; float discount = 0; Conditions discountIf; };   // faction may be empty: fixed prices
+struct ShopDef {   // faction may be empty: fixed prices
+    std::string id, name, faction; int maxUpgrade = 5; std::vector<ShopEntry> stock; float discount = 0; Conditions discountIf;
+    std::string ore;   // the material this forge takes for upgrades past +3 (a master forge's act material)
+    bool master = false;   // a master forge: can also move upgrades from one item to another
+};
 
 struct Place { std::string id, name, map, entry, icon, power; Vec2 pos; float revealRadius = 60; };   // reveal_radius: passing this close puts the place on the map; power: only someone who has it can find or enter it
 struct EncounterChoice { std::string map; int weight = 1; };
@@ -128,7 +157,10 @@ struct ScrollMapDef {
     const Place* place(const std::string& id) const;
 };
 
-struct PowerDef { std::string id, name, text, attack, icon; std::vector<std::string> keys; };   // keys: the actions pressed together to use it, as the menu shows them
+struct PowerDef {
+    std::string id, name, text, attack, icon; std::vector<std::string> keys;   // keys: the actions pressed together to use it, as the menu shows them
+    std::string stronger, strongerAttack;   // a flag that makes the power stronger, and the attack it then uses (task 8)
+};   // keys: the actions pressed together to use it, as the menu shows them
 
 // What a difficulty changes. Warning times and attack shapes are the same on all of them, so what the player learns stays true.
 struct DifficultyDef {
@@ -138,8 +170,14 @@ struct DifficultyDef {
 };
 
 struct Content {
+    static const std::vector<std::string>& TRAITS();
     std::string root;
     std::map<std::string, AttackDef> attacks;
+    std::vector<AllyDef> allies;
+    std::map<std::string, std::map<std::string, AttackDef>> traitAttacks;   // trait -> the player's light and heavy attacks with it
+    std::map<std::string, int> topPrice;     // kind -> the most a shop asks for one item of that kind
+    const AttackDef& playerAttack(const std::string& id, const std::string& trait) const;
+    int upgradeBase(const ItemDef& d) const { return d.price > 0 ? d.price : topPrice.count(d.kind) ? topPrice.at(d.kind) : 0; }
     std::map<std::string, EnemyDef> enemies;
     std::map<std::string, ItemDef> items;
     std::map<std::string, QuestDef> quests;

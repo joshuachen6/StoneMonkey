@@ -316,7 +316,12 @@ void Ui::hud(const Game& g) {
 
     // quest reminder
     std::string reminder = questFlash_ > 0 ? lastQuest_ : "";
-    if (reminder.empty()) { auto open = openQuests(g); if (!open.empty()) reminder = open[0]; }
+    if (reminder.empty()) {   // the pinned quest while it is open, else the latest main quest
+        auto open = openQuests(g);
+        std::string pin = g.pinnedQuest();
+        if (std::find(open.begin(), open.end(), pin) != open.end()) reminder = pin;
+        else if (!open.empty()) reminder = open[0];
+    }
     if (g.world().stages.count(reminder)) {
         auto& id = reminder;
         auto* q = g.content().quests.at(id).stage(g.world().stage(id));
@@ -456,8 +461,9 @@ std::string Ui::itemStats(const ItemDef& d, int up) const {
     auto two = [](float v) { char b[16]; std::snprintf(b, sizeof b, "%.2f", v); return std::string(b); };
     std::string s;
     auto add = [&](const std::string& t) { if (!t.empty()) s += (s.empty() ? "" : " · ") + t; };
-    if (d.kind == "weapon") add(replaceAll(T("ui.stat_weapon"), "{n}", two(d.multiplier + .08f * up)));
-    if (d.kind == "armor") add(replaceAll(T("ui.stat_armor"), "{n}", num(d.defense + 3.f * up)));
+    if (d.kind == "weapon") add(replaceAll(T("ui.stat_weapon"), "{n}", two(d.multiplier + Game::UPGRADE_MULTIPLIER * up)));
+    if (d.kind == "weapon" && !d.trait.empty()) add(T("trait." + d.trait));
+    if (d.kind == "armor") add(replaceAll(T("ui.stat_armor"), "{n}", num(d.defense + Game::UPGRADE_DEFENSE * up)));
     if (d.kind != "armor" && d.defense > 0) add("+" + num(d.defense) + " " + T("ui.defense"));
     if (d.health > 0) add("+" + num(d.health) + " " + T("ui.health"));
     if (d.stamina > 0) add("+" + num(d.stamina) + " " + T("ui.stamina"));
@@ -465,10 +471,24 @@ std::string Ui::itemStats(const ItemDef& d, int up) const {
     if (d.damageBonus > 0) add("+" + num(d.damageBonus * 100) + "% " + T("ui.damage_bonus"));
     if (d.staminaRegen > 0) add("+" + num(d.staminaRegen * 100) + "% " + T("ui.stamina_regen"));
     if (d.killSpirit > 0) add("+" + num(d.killSpirit) + " " + T("ui.kill_spirit"));
+    if (d.killStamina > 0) add("+" + num(d.killStamina) + " " + T("ui.kill_stamina"));
     if (d.dodgeSaving > 0) add("-" + num(d.dodgeSaving * 100) + "% " + T("ui.dodge_cost"));
     if (d.essenceBonus > 0) add("+" + num(d.essenceBonus * 100) + "% " + T("ui.essence_bonus"));
     if (d.currentResist > 0) add("-" + num(d.currentResist * 100) + "% " + T("ui.current"));
     return s;
+}
+
+// Every number an item card can compare, by the text key that names it (task 14: comparison with what is worn).
+std::vector<std::pair<std::string, float>> Ui::statValues(const ItemDef& d, int up) const {
+    std::vector<std::pair<std::string, float>> v;
+    auto add = [&](const char* k, float x) { if (std::abs(x) > 1e-4f) v.push_back({k, x}); };
+    if (d.kind == "weapon") add("ui.multiplier", d.multiplier + Game::UPGRADE_MULTIPLIER * up);
+    add("ui.defense", d.defense + (d.kind == "armor" ? Game::UPGRADE_DEFENSE * up : 0));
+    add("ui.health", d.health); add("ui.stamina", d.stamina); add("ui.spirit", d.spirit);
+    add("ui.damage_bonus", d.damageBonus * 100); add("ui.stamina_regen", d.staminaRegen * 100);
+    add("ui.kill_spirit", d.killSpirit); add("ui.kill_stamina", d.killStamina); add("ui.dodge_cost", d.dodgeSaving * -100);
+    add("ui.essence_bonus", d.essenceBonus * 100); add("ui.current", d.currentResist * -100);
+    return v;
 }
 
 void Ui::itemCard(const Game& g, const std::string& id, Rectangle r) {
@@ -481,7 +501,52 @@ void Ui::itemCard(const Game& g, const std::string& id, Rectangle r) {
     text(T(d.name) + (s && s->upgrade ? " +" + std::to_string(s->upgrade) : ""), r.x + 48, r.y + 3, pal::darkRed);
     std::string stats = itemStats(d, s ? s->upgrade : 0);
     text(stats.empty() ? T("ui.kind_" + d.kind) : stats, r.x + 48, r.y + 20, pal::brown);
-    paragraph(T(d.text), r.x, r.y + 50, r.width);
+    float y = r.y + 48;
+    if (d.equippable()) {   // what changes against what is worn in the same place: jade for better, coral for worse
+        auto& c = g.character();
+        std::string worn = d.kind == "weapon" ? c.weapon : d.kind == "armor" ? c.armor : c.charm[0].empty() || c.charm[1].empty() ? "" : c.charm[0];
+        bool on = worn == id || c.charm[0] == id || c.charm[1] == id;
+        if (!on) {
+            auto wi = g.content().items.find(worn);
+            const ItemDef* w = wi == g.content().items.end() ? nullptr : &wi->second;
+            auto* ws = w ? c.find(worn) : nullptr;
+            auto mine = statValues(d, s ? s->upgrade : 0), theirs = w ? statValues(*w, ws ? ws->upgrade : 0) : decltype(mine){};
+            std::vector<std::pair<std::string, Color>> parts;
+            auto two = [](float v) { char b[16]; std::snprintf(b, sizeof b, "%+.2f", v); return std::string(b); };
+            auto find = [](auto& v, const std::string& k) { for (auto& [a, b] : v) if (a == k) return b; return 0.f; };
+            std::vector<std::string> keys;
+            for (auto& [k, v] : mine) keys.push_back(k);
+            for (auto& [k, v] : theirs) if (std::find(keys.begin(), keys.end(), k) == keys.end()) keys.push_back(k);
+            for (auto& k : keys) {
+                float dv = find(mine, k) - find(theirs, k);
+                if (std::abs(dv) < 1e-4f) continue;
+                bool better = k == "ui.dodge_cost" ? dv < 0 : dv > 0;   // a dodge cost is shown as a saving
+                std::string n = k == "ui.multiplier" ? two(dv) : (dv > 0 ? "+" : "") + num(dv) + (k == "ui.damage_bonus" || k == "ui.stamina_regen" || k == "ui.dodge_cost" || k == "ui.essence_bonus" || k == "ui.current" ? "%" : "");
+                parts.push_back({n + " " + T(k), better ? pal::deepJade : pal::red});
+            }
+            std::string mt = d.kind == "weapon" ? d.trait : "", wt = w && w->kind == "weapon" ? w->trait : "";
+            if (mt != wt) {
+                if (!wt.empty()) parts.push_back({replaceAll(T("ui.trait_lost"), "{trait}", T("trait." + wt)), pal::red});
+                if (!mt.empty()) parts.push_back({replaceAll(T("ui.trait_gained"), "{trait}", T("trait." + mt)), pal::deepJade});
+            }
+            if (!parts.empty()) {
+                std::string head = w ? replaceAll(T("ui.compare"), "{item}", T(w->name)) : T("ui.compare_none");
+                text(head, r.x, y, pal::brown, true);
+                float x = r.x + width(head, true) + 6;
+                for (size_t i = 0; i < parts.size(); i++) {
+                    std::string t = parts[i].first + (i + 1 < parts.size() ? "," : "");
+                    if (x + width(t, true) > r.x + r.width) { x = r.x; y += 11; }
+                    text(t, x, y, parts[i].second, true);
+                    x += width(t, true) + 5;
+                }
+                y += 15;
+            }
+        }
+    }
+    if (d.kind == "weapon" && !d.trait.empty()) {   // what the staff's trait does, above its description
+        text(T("trait." + d.trait + ".text"), r.x, y, pal::darkRed);
+        paragraph(T(d.text), r.x, y + 16, r.width);
+    } else paragraph(T(d.text), r.x, y + 2, r.width);
 }
 
 void Ui::menu(Game& g) {
@@ -545,12 +610,25 @@ void Ui::itemsTab(Game& g, Rectangle r) {
             if (d.kind != kind) continue;
             bool on = c.weapon == s.id || c.armor == s.id || c.charm[0] == s.id || c.charm[1] == s.id;
             ids.push_back(s.id);
-            rows.push_back({T(d.name) + (s.upgrade ? " +" + std::to_string(s.upgrade) : ""), on ? T("ui.equipped") : s.count > 1 ? "×" + std::to_string(s.count) : "", true, d.icon});
+            std::string slot = c.charm[0] == s.id ? "[1] " : c.charm[1] == s.id ? "[2] " : "";
+            rows.push_back({T(d.name) + (s.upgrade ? " +" + std::to_string(s.upgrade) : ""), on ? slot + T("ui.equipped") : s.count > 1 ? "×" + std::to_string(s.count) : "", true, d.icon});
         }
+    if (!charmPick_.empty()) {   // both charm slots full: the player chooses which charm makes room
+        Rectangle p{r.x + 248, r.y + r.height - 78, r.width - 248, 62};
+        DrawRectangleRec(p, pal::paper2); DrawRectangleLinesEx(p, 1, pal::brown);
+        text(T("ui.which_charm"), p.x + 6, p.y + 4, pal::darkRed, true);
+        std::vector<Row> two;
+        for (int k = 0; k < 2; k++) two.push_back({replaceAll(replaceAll(T("ui.replace_charm"), "{n}", std::to_string(k + 1)), "{item}", T(g.content().items.at(c.charm[k]).name)), ""});
+        int k = list("charm_pick", {p.x + 2, p.y + 18, p.width - 4, 40}, two, true, 18);
+        if (k >= 0) { g.equip(charmPick_, k); charmPick_.clear(); click("select"); }
+        if (cancelled()) charmPick_.clear();
+        return;
+    }
     int pick = list("items", {r.x - 6, r.y, 230, r.height - 16}, rows, false, 19);
     if (pick >= 0) {
         auto& d = g.content().items.at(ids[pick]);
         if (c.charm[0] == d.id || c.charm[1] == d.id) g.unequip(d.id);
+        else if (d.kind == "charm" && !c.charm[0].empty() && !c.charm[1].empty()) { charmPick_ = d.id; cursors_["charm_pick"] = 0; }
         else if (d.equippable()) g.equip(d.id, 0);
         else click("denied");
     }
@@ -594,7 +672,7 @@ void Ui::questTab(Game& g, Rectangle r) {
     std::vector<Row> rows;
     for (auto& id : ids) {
         auto& q = g.content().quests.at(id);
-        std::string mark = q.main ? "*" : "";
+        std::string mark = id == g.pinnedQuest() ? T("ui.pinned") : q.main ? "*" : "";
         rows.push_back({fit(T(q.name), mark), mark, true, "", pal::darkRed});
     }
     for (auto& [id, stage] : g.world().stages) {
@@ -606,7 +684,9 @@ void Ui::questTab(Game& g, Rectangle r) {
     if (ids.empty()) {
         text(T("ui.no_quests"), r.x, r.y, pal::brown);
     } else {
-        list("quests", {r.x - 6, r.y, listW, r.height - powersH - 8}, rows, false, 18);
+        size_t open = openQuests(g).size();
+        int chosen = list("quests", {r.x - 6, r.y, listW, r.height - powersH - 8}, rows, false, 18);
+        if (chosen >= 0 && (size_t)chosen < open) { g.pinQuest(ids[chosen] == g.pinnedQuest() ? "" : ids[chosen]); click("select"); }
         const std::string& sel = ids[std::clamp(cursors_["quests"], 0, (int)ids.size() - 1)];
         auto& q = g.content().quests.at(sel);
         auto* st = q.stage(g.world().stage(sel));
@@ -682,7 +762,11 @@ void Ui::shop(Game& g) {
     auto& c = g.character();
     DrawRectangle(0, 0, VIEW_W, VIEW_H, Fade(pal::ink, .55f));
     Rectangle w{70, 36, 500, 288};
-    shopTab_ = tabs(w.x + 24, w.y - 18, {T("ui.buy"), T("ui.upgrade")}, shopTab_);
+    std::vector<std::string> names{T("ui.buy"), T("ui.upgrade")};
+    if (s->master) names.push_back(T("ui.transfer"));
+    int was = shopTab_;
+    shopTab_ = std::min(tabs(w.x + 24, w.y - 18, names, shopTab_), (int)names.size() - 1);
+    if (shopTab_ != was) transferFrom_.clear();
     panel(w);
     Rectangle r{w.x + 24, w.y + 22, w.width - 48, w.height - 44};
     text(T(s->name), r.x, r.y, pal::darkRed);
@@ -697,24 +781,49 @@ void Ui::shop(Game& g) {
             ids.push_back(d.id);
             rows.push_back({T(d.name), have ? T("ui.owned") : std::to_string(g.price(d)), !have && c.pearls >= g.price(d) && c.count(d.id) < d.maxCount, d.icon});
         }
-    } else for (auto& i : c.items) {
+    } else if (shopTab_ == 1) for (auto& i : c.items) {
         auto& d = g.content().items.at(i.id);
         if (d.kind != "weapon" && d.kind != "armor") continue;
         int cost = g.upgradePrice(i.id);
         bool oreOnly = g.upgradeNeedsOre(i.id);
         ids.push_back(i.id);
-        std::string label = cost && oreOnly ? (g.ore() ? T(g.content().items.at(g.ore()->id).name) : T("ui.needs_ore")) : cost ? std::to_string(cost) : T(i.upgrade < Game::MAX_UPGRADE ? "ui.shop_limit" : "ui.best");
-        rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), label, cost && (oreOnly ? g.ore() != nullptr : c.pearls >= cost), d.icon});
+        std::string oreName = !s->ore.empty() ? T(g.content().items.at(s->ore).name) : "";
+        std::string label = cost && oreOnly ? std::to_string(cost) + " + " + (g.ore() ? oreName : replaceAll(T("ui.needs_ore"), "{ore}", oreName))
+                          : cost ? std::to_string(cost) : T(i.upgrade < Game::MAX_UPGRADE ? "ui.shop_limit" : "ui.best");
+        rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), label, cost && c.pearls >= cost && (!oreOnly || g.ore() != nullptr), d.icon});
+    } else for (auto& i : c.items) {   // transfer: first the item to move from, then the one to move to
+        auto& d = g.content().items.at(i.id);
+        if (d.kind != "weapon" && d.kind != "armor") continue;
+        if (transferFrom_.empty()) {
+            if (i.upgrade < 1) continue;
+            ids.push_back(i.id);
+            rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), "", true, d.icon});
+        } else {
+            if (i.id == transferFrom_ || d.kind != g.content().items.at(transferFrom_).kind) continue;
+            int cost = g.transferPrice(transferFrom_, i.id);
+            ids.push_back(i.id);
+            rows.push_back({T(d.name) + " +" + std::to_string(i.upgrade), cost ? std::to_string(cost) : T("ui.shop_limit"), cost && c.pearls >= cost, d.icon});
+        }
     }
-    int pick = list(shopTab_ ? "upgrade" : "buy", {r.x - 6, r.y + 22, 230, r.height - 30}, rows, false, 19);
-    if (pick >= 0) { bool ok = shopTab_ ? g.upgrade(ids[pick]) : g.buy(ids[pick]); click(ok ? "coin" : "denied"); }
+    const char* listId = shopTab_ == 0 ? "buy" : shopTab_ == 1 ? "upgrade" : transferFrom_.empty() ? "transfer_from" : "transfer_to";
+    if (shopTab_ == 2) text(transferFrom_.empty() ? T("ui.transfer_from") : replaceAll(T("ui.transfer_to"), "{name}", T(g.content().items.at(transferFrom_).name)), r.x, r.y + 12, pal::brown);
+    int pick = list(listId, {r.x - 6, r.y + 22, 230, r.height - 30}, rows, false, 19);
+    if (pick >= 0) {
+        bool ok;
+        if (shopTab_ == 0) ok = g.buy(ids[pick]);
+        else if (shopTab_ == 1) ok = g.upgrade(ids[pick]);
+        else if (transferFrom_.empty()) { transferFrom_ = ids[pick]; ok = true; }
+        else { ok = g.transfer(transferFrom_, ids[pick]); if (ok) transferFrom_.clear(); }
+        click(ok ? (shopTab_ == 2 && !transferFrom_.empty() ? "select" : "coin") : "denied");
+    }
     if (!ids.empty()) {
-        auto& id = ids[std::clamp(cursors_[shopTab_ ? "upgrade" : "buy"], 0, (int)ids.size() - 1)];
+        auto& id = ids[std::clamp(cursors_[listId], 0, (int)ids.size() - 1)];
         itemCard(g, id, {r.x + 248, r.y + 24, r.width - 248, r.height});
-        if (shopTab_) text(T(g.content().items.at(id).kind == "weapon" ? "ui.upgrade_weapon" : "ui.upgrade_armor"), r.x + 248, r.y + r.height - 12, pal::brown, true);
+        if (shopTab_ == 1) text(T(g.content().items.at(id).kind == "weapon" ? "ui.upgrade_weapon" : "ui.upgrade_armor"), r.x + 248, r.y + r.height - 12, pal::brown, true);
+        if (shopTab_ == 2) text(T("ui.transfer_note"), r.x + 248, r.y + r.height - 12, pal::brown, true);
     }
     hints(controls_.usingPad ? T("ui.hint_menu_pad") : T("ui.hint_menu"));
-    if (cancelled()) g.closeTop();
+    if (cancelled()) { if (!transferFrom_.empty()) transferFrom_.clear(); else g.closeTop(); }
 }
 
 // ---------------------------------------------------------------- scroll map
@@ -827,8 +936,16 @@ bool Ui::slotScreen(Game& g, bool saving) {
         }
         rows.push_back(r);
     }
+    if (!overwrite_.empty()) {   // a used manual slot: ask before writing over it. The autosave never asks.
+        text(replaceAll(T("ui.overwrite"), "{slot}", T("ui." + overwrite_)), w.x + w.width / 2, w.y + 56, pal::darkRed, false, 1);
+        int yes = list("overwrite", {w.x + 100, w.y + 84, w.width - 200, 48}, {{T("ui.overwrite_yes"), ""}, {T("ui.overwrite_no"), ""}}, false, 22);
+        if (yes == 0) { std::string s = overwrite_; overwrite_.clear(); if (g.saveTo(s)) { sub_ = None; g.closeTop(); } else error_ = T("ui.save_failed"); }
+        if (yes == 1 || cancelled()) overwrite_.clear();
+        return sub_ != None;
+    }
     int pick = list(saving ? "save" : "load", {w.x + 20, w.y + 48, w.width - 40, 100}, rows, false, 24);
     if (!error_.empty()) paragraph(error_, w.x + 24, w.y + 160, w.width - 48, pal::red);
+    if (pick >= 0 && saving && g.saves() && g.saves()->exists(ids[pick])) { overwrite_ = ids[pick]; cursors_["overwrite"] = 1; pick = -1; }
     if (pick >= 0) {
         error_.clear();
         if (saving) { if (g.saveTo(ids[pick])) { sub_ = None; g.closeTop(); } else error_ = T("ui.save_failed"); }
@@ -873,10 +990,11 @@ bool Ui::settingsScreen() {
     for (int i = 0; i < count; i++) if (levels[i].id == settings_.difficulty) level = i;
     std::string langVal = T(settings_.language == "zh" ? "ui.lang_zh" : "ui.lang_en");
     std::vector<Row> rows{{T("ui.language"), langVal}, {T("ui.difficulty"), T(levels[level].name)}, {T("ui.music"), percent(settings_.music)}, {T("ui.sound"), percent(settings_.sound)}, {T("ui.text_speed"), T(speeds[settings_.textSpeed])},
-                          {T("ui.shake"), onOff(settings_.shake)}, {T("ui.fullscreen"), onOff(settings_.fullscreen)}, {T("ui.controls"), "..."}, {T("ui.back"), ""}};
-    int pick = list("settings", {w.x + 20, w.y + 42, w.width - 40, 182}, rows, false, 20);
+                          {T("ui.shake"), onOff(settings_.shake)}, {T("ui.fullscreen"), onOff(settings_.fullscreen)}, {T("ui.playtest_log"), onOff(settings_.playtestLog)},
+                          {T("ui.controls"), "..."}, {T("ui.back"), ""}};
+    int pick = list("settings", {w.x + 20, w.y + 42, w.width - 40, 200}, rows, false, 20);
     int at = cursors_["settings"], step = controls_.nav.right ? 1 : controls_.nav.left ? -1 : 0;
-    if (pick >= 0 && pick < 7) step = 1;
+    if (pick >= 0 && pick < 8) step = 1;
     if (step) {
         auto cycle = [&](float& v) { v = std::round((v + step * .1f) * 10) / 10; if (v > 1.01f) v = pick >= 0 ? 0 : 1; if (v < 0) v = 0; };
         if (at == 0) settings_.language = settings_.language == "zh" ? "en" : "zh";
@@ -886,10 +1004,12 @@ bool Ui::settingsScreen() {
         if (at == 4) settings_.textSpeed = (settings_.textSpeed + step + 4) % 4;
         if (at == 5) settings_.shake = !settings_.shake;
         if (at == 6) settings_.fullscreen = !settings_.fullscreen;
+        if (at == 7) settings_.playtestLog = !settings_.playtestLog;
         settings_.save(settingsFile_);
     }
-    if (at == 1) paragraph(T(levels[level].text), w.x + 28, w.y + 234, w.width - 56, pal::brown, true);
-    if (pick == 7) sub_ = KeysSub;
-    if (pick == 8 || cancelled()) sub_ = None;
+    if (at == 1) paragraph(T(levels[level].text), w.x + 28, w.y + 248, w.width - 56, pal::brown, true);
+    if (at == 7) paragraph(T("ui.playtest_log_text"), w.x + 28, w.y + 248, w.width - 56, pal::brown, true);
+    if (pick == 8) sub_ = KeysSub;
+    if (pick == 9 || cancelled()) sub_ = None;
     return true;
 }

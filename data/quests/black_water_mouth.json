@@ -1,0 +1,51 @@
+[
+  {
+    "id": "river_god_seat",
+    "name": "quest.river_god_seat.name",
+    "act": 2,
+    "stages": [
+      {"id": "asked", "text": "quest.river_god_seat.asked", "next": ["settled", "complete"]},
+      {"id": "settled", "text": "quest.river_god_seat.settled", "next": ["complete"]},
+      {"id": "complete", "text": "quest.river_god_seat.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "group_cleared",
+        "id": "tuolong",
+        "if": [{"flag": "mouth.tuolong", "op": "==", "value": 0}],
+        "effects": [{"flag": ["mouth.tuolong", 1]}, {"stage": ["river_god_seat", "settled"]}, {"message": "message.tuolong_fled"}]
+      },
+      {"event": "group_cleared", "id": "gate_crabs_1", "effects": [{"flag": ["mouth.crabs_1", 1]}]},
+      {"event": "group_cleared", "id": "gate_crabs_2", "effects": [{"flag": ["mouth.crabs_2", 1]}]},
+      {"event": "group_cleared", "id": "gate_crabs_3", "effects": [{"flag": ["mouth.crabs_3", 1]}]}
+    ]
+  },
+  {
+    "id": "toll_black_water",
+    "name": "quest.toll_black_water.name",
+    "act": 2,
+    "stages": [
+      {"id": "asked", "text": "quest.toll_black_water.asked", "next": ["complete"]},
+      {"id": "complete", "text": "quest.toll_black_water.complete", "end": true}
+    ],
+    "on": [
+      {
+        "event": "signal",
+        "id": "toll_gate",
+        "if": [
+          {"flag": "mouth.gate_1", "op": ">=", "value": 1},
+          {"flag": "mouth.gate_2", "op": ">=", "value": 1},
+          {"flag": "mouth.gate_3", "op": ">=", "value": 1},
+          {"stage": ["toll_black_water", "complete"], "op": "<"}
+        ],
+        "effects": [{"essence": 350}, {"item": ["cold_iron", 1]}, {"stage": ["toll_black_water", "complete"]}, {"message": "message.tolls_raised"}]
+      }
+    ]
+  },
+  {
+    "id": "deserters_brother",
+    "name": "quest.deserters_brother.name",
+    "act": 2,
+    "stages": [{"id": "met", "text": "quest.deserters_brother.met", "next": ["complete"]}, {"id": "complete", "text": "quest.deserters_brother.complete", "end": true}]
+  }
+]

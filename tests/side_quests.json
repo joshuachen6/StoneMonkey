@@ -1,0 +1,463 @@
+{
+ "about": "Side quests, for the tests and tools/economy.py only: the game never reads this file and never counts finished side quests. side_quests: every quest that is not a main quest, with the region it belongs to, how much it helps (0 to 10, used to rank), what it gives, and what a finished one leaves set that a fight can feel (flags for allies and weaknesses, powers, shops it opens). bosses: each main boss, the region it is fought in, the quest it belongs to, the bosses of the same region always beaten before it, and the side quests a player could have finished before reaching it, ranked from least to most helpful (ties by name). The Half setup takes the least helpful half (rounded up); the Quarter setup the most helpful ones, as many as stay under a quarter. main_powers: powers the main path gives, by the region after which the player has them. won_from: dialogues that only follow beating a boss, so their rewards come after that boss. same_fight: other forms of a boss met in its place, which use its setups. ending_flags: flags set only when the boss's quest is settled, by the fight or another way; a reward that sets one comes after the boss. sources: chests and dialogues that belong to side content: the side quest they come with, or \"optional\" for one no setup counts on (the sunken sword's cold iron needs Strength 4).",
+ "side_quests": [
+  {
+   "id": "barn_bell",
+   "region": "cracked_plain",
+   "help": 3,
+   "gives": "200 essence, 20 pearls, a cold iron; the horse bell, which sends Old Iron out without his gang; Old Iron at the last stand",
+   "flags": {
+    "plain.bell_taken": 1
+   }
+  },
+  {
+   "id": "cold_lanterns",
+   "region": "white_bone_ridge",
+   "help": 3,
+   "gives": "420 essence, 30 pearls; the everburning wick (charm: +20 health, stamina back faster); the lit pass takes the White Bone Lady's snow night; Hunter Yao at the last stand",
+   "flags": {
+    "ridge.lanterns_told": 1
+   }
+  },
+  {
+   "id": "one_secret",
+   "region": "upper_sea",
+   "help": 0,
+   "gives": "250 essence and a cold iron, for a secret told to the clam"
+  },
+  {
+   "id": "word_to_shore",
+   "region": "upper_sea",
+   "help": 4,
+   "gives": "200 essence; the bronze whistle (charm: dodges cost 30% less stamina); the Ghost Admiral's crew stops firing"
+  },
+  {
+   "id": "crab_deserter",
+   "region": "deep_sea",
+   "help": 5,
+   "gives": "550 essence; the crab charm (+12 defense); the sluice route into the Treasury, which floods the Vault Warden's falling arms"
+  },
+  {
+   "id": "dragon_armory",
+   "region": "deep_sea",
+   "help": 9,
+   "gives": "400 essence; the Regalia of the Four Seas: the best staff, armor and charms in the game, and a cold iron"
+  },
+  {
+   "id": "the_arrest",
+   "region": "outer_heaven",
+   "help": 1,
+   "gives": "the way up; no reward of its own"
+  },
+  {
+   "id": "groom_remembers",
+   "region": "outer_heaven",
+   "help": 7,
+   "gives": "400 essence; the cloud (the somersault and the way home), the stable road, a star silver, and Groom Ma's testimony at the trial",
+   "flags": {
+    "sky.stable.open": 1,
+    "sky.ma.testify": 1
+   },
+   "powers": [
+    "cloud"
+   ]
+  },
+  {
+   "id": "misfiled_village",
+   "region": "outer_heaven",
+   "help": 2,
+   "gives": "300 essence and a star silver; the rain decree, an argument at the trial, which makes Erlang Shen fight unsure"
+  },
+  {
+   "id": "retired_star",
+   "region": "outer_heaven",
+   "help": 3,
+   "gives": "350 essence and a star silver; the retired star's testimony at the trial, and the star at your side against Erlang Shen",
+   "flags": {
+    "sky.star.testify": 1
+   }
+  },
+  {
+   "id": "regalia_four_seas",
+   "region": "outer_heaven",
+   "help": 8,
+   "gives": "the confiscated regalia back after the trial"
+  },
+  {
+   "id": "burned_caravan",
+   "region": "reckoning",
+   "help": 3,
+   "gives": "450 essence and a furnace ore; Wagoner Ruo safe (an ally at the last stand), who tells how the Iron Fan raises her storm; a sponsor at Banana Leaf Market",
+   "flags": {
+    "ruo.safe": 1
+   }
+  },
+  {
+   "id": "the_furnace",
+   "region": "reckoning",
+   "help": 4,
+   "gives": "450 essence and a furnace ore; the smiths' forge in the west, which sells the furnace lamellar; the Bull cannot scatter his embers",
+   "shops": [
+    "furnace_forge"
+   ]
+  },
+  {
+   "id": "the_column",
+   "region": "reckoning",
+   "help": 6,
+   "gives": "refugees taken in: two or three more allies at the last stand; they hide Judge Cui's seal ink",
+   "flags": {
+    "reck.refugees": 1
+   }
+  },
+  {
+   "id": "lift_the_siege",
+   "region": "reckoning",
+   "help": 6,
+   "gives": "500 essence and a furnace ore; Millet Cross relieved: two more allies at the last stand",
+   "flags": {
+    "siege.state": 2
+   }
+  },
+  {
+   "id": "six_ears",
+   "region": "reckoning",
+   "help": 2,
+   "gives": "400 essence; knowing the Macaque before he comes: his blows land softer and he staggers sooner"
+  },
+  {
+   "id": "lecture_hall",
+   "region": "spirit_terrace",
+   "help": 3,
+   "gives": "the growing staff reaches half as far again; beating Brother Ming (the fight way) gives 350 essence and 40 pearls",
+   "flags": {
+    "staff.longer": 1,
+    "terrace.ming": 2
+   }
+  },
+  {
+   "id": "sweeping_steps",
+   "region": "spirit_terrace",
+   "help": 2,
+   "gives": "300 essence; the sweeper's straw bracelet (charm: 15 stamina back for each enemy defeated)"
+  },
+  {
+   "id": "three_knocks",
+   "region": "spirit_terrace",
+   "help": 1,
+   "gives": "250 essence; the Patriarch's rooms; the schoolmates at the last stand (+2, or +1 if Ming left)",
+   "flags": {
+    "terrace.gate_open": 1
+   }
+  },
+  {
+   "id": "river_god_seat",
+   "region": "black_water_mouth",
+   "help": 3,
+   "gives": "a cold iron; the river god's people at the last stand (+2); beating Tuolong (the fight way) gives 800 essence and 120 pearls",
+   "flags": {
+    "mouth.tuolong": 2
+   }
+  },
+  {
+   "id": "toll_black_water",
+   "region": "black_water_mouth",
+   "help": 2,
+   "gives": "350 essence, a cold iron",
+   "flags": {
+    "mouth.gate_1": 1,
+    "mouth.gate_2": 1,
+    "mouth.gate_3": 1
+   }
+  },
+  {
+   "id": "deserters_brother",
+   "region": "black_water_mouth",
+   "help": 1,
+   "gives": "250 essence; Tuolong's old scar: he staggers twice as fast and loses his tail sweep",
+   "flags": {
+    "mouth.scar_known": 1
+   }
+  },
+  {
+   "id": "cooling_cistern",
+   "region": "tushita_palace",
+   "help": 2,
+   "gives": "a star silver (the talk and trick ways); the rain goes back to the ground",
+   "flags": {
+    "tushita.cistern": 2
+   }
+  },
+  {
+   "id": "spoiled_batches",
+   "region": "tushita_palace",
+   "help": 3,
+   "gives": "350 essence; the Ninth-Turn gourd (charm: +30 health, 10% more essence)"
+  },
+  {
+   "id": "the_snare",
+   "region": "tushita_palace",
+   "help": 2,
+   "gives": "300 essence; the cloud somersault carries twice as far; beating the Green Ox (the fight way) gives 900 essence and 100 pearls",
+   "flags": {
+    "cloud.farther": 1,
+    "tushita.ox": 2
+   }
+  }
+ ],
+ "bosses": [
+  {
+   "boss": "catfish_demon",
+   "region": "river",
+   "quest": "stolen_river",
+   "before": [],
+   "beaten_first": [],
+   "ending_flags": [
+    "river.catfish.outcome"
+   ]
+  },
+  {
+   "boss": "catfish_deceived",
+   "region": "river",
+   "quest": "stolen_river",
+   "before": [],
+   "beaten_first": [],
+   "ending_flags": [
+    "river.catfish.outcome"
+   ]
+  },
+  {
+   "boss": "bone_lady",
+   "region": "white_bone_ridge",
+   "quest": "three_faces",
+   "before": [
+    "barn_bell",
+    "cold_lanterns"
+   ],
+   "beaten_first": [],
+   "ending_flags": [
+    "ridge.faces.outcome"
+   ]
+  },
+  {
+   "boss": "ghost_admiral",
+   "region": "upper_sea",
+   "quest": "pearl_tax",
+   "before": [
+    "one_secret",
+    "barn_bell",
+    "cold_lanterns",
+    "word_to_shore"
+   ],
+   "beaten_first": [],
+   "ending_flags": [
+    "sea.fleet.outcome"
+   ]
+  },
+  {
+   "boss": "vault_warden",
+   "region": "deep_sea",
+   "quest": "dragon_armory",
+   "before": [
+    "one_secret",
+    "barn_bell",
+    "cold_lanterns",
+    "word_to_shore",
+    "crab_deserter"
+   ],
+   "beaten_first": [],
+   "ending_flags": [
+    "sea.treasury.method",
+    "sea.treasury.trial_won"
+   ]
+  },
+  {
+   "boss": "thunder_general",
+   "region": "outer_heaven",
+   "quest": "withheld_rain",
+   "before": [
+    "one_secret",
+    "the_arrest",
+    "misfiled_village",
+    "barn_bell",
+    "cold_lanterns",
+    "retired_star",
+    "word_to_shore",
+    "crab_deserter",
+    "groom_remembers",
+    "regalia_four_seas",
+    "dragon_armory"
+   ],
+   "beaten_first": [],
+   "ending_flags": [
+    "sky.general.beaten"
+   ]
+  },
+  {
+   "boss": "erlang_shen",
+   "region": "inner_heaven",
+   "quest": "withheld_rain",
+   "before": [
+    "one_secret",
+    "the_arrest",
+    "misfiled_village",
+    "barn_bell",
+    "cold_lanterns",
+    "retired_star",
+    "word_to_shore",
+    "crab_deserter",
+    "groom_remembers",
+    "regalia_four_seas",
+    "dragon_armory"
+   ],
+   "beaten_first": [],
+   "ending_flags": []
+  },
+  {
+   "boss": "bull_demon_king",
+   "region": "reckoning",
+   "quest": "sworn_brother",
+   "before": [
+    "one_secret",
+    "the_arrest",
+    "misfiled_village",
+    "barn_bell",
+    "burned_caravan",
+    "cold_lanterns",
+    "retired_star",
+    "the_furnace",
+    "word_to_shore",
+    "crab_deserter",
+    "lift_the_siege",
+    "the_column",
+    "groom_remembers",
+    "regalia_four_seas",
+    "dragon_armory"
+   ],
+   "beaten_first": [],
+   "ending_flags": [
+    "west.told"
+   ]
+  },
+  {
+   "boss": "iron_fan_princess",
+   "region": "reckoning",
+   "quest": "sworn_brother",
+   "before": [
+    "one_secret",
+    "the_arrest",
+    "misfiled_village",
+    "barn_bell",
+    "burned_caravan",
+    "cold_lanterns",
+    "retired_star",
+    "the_furnace",
+    "word_to_shore",
+    "crab_deserter",
+    "lift_the_siege",
+    "the_column",
+    "groom_remembers",
+    "regalia_four_seas",
+    "dragon_armory"
+   ],
+   "beaten_first": [],
+   "ending_flags": [
+    "west.told"
+   ]
+  },
+  {
+   "boss": "judge_cui",
+   "region": "reckoning",
+   "quest": "register_of_death",
+   "before": [
+    "one_secret",
+    "the_arrest",
+    "misfiled_village",
+    "barn_bell",
+    "burned_caravan",
+    "cold_lanterns",
+    "retired_star",
+    "the_furnace",
+    "word_to_shore",
+    "crab_deserter",
+    "lift_the_siege",
+    "the_column",
+    "groom_remembers",
+    "regalia_four_seas",
+    "dragon_armory"
+   ],
+   "beaten_first": [],
+   "ending_flags": [
+    "reck.register"
+   ]
+  },
+  {
+   "boss": "six_eared_macaque",
+   "region": "reckoning",
+   "quest": "last_stand",
+   "before": [
+    "one_secret",
+    "the_arrest",
+    "misfiled_village",
+    "six_ears",
+    "barn_bell",
+    "burned_caravan",
+    "cold_lanterns",
+    "retired_star",
+    "the_furnace",
+    "word_to_shore",
+    "crab_deserter",
+    "lift_the_siege",
+    "the_column",
+    "groom_remembers",
+    "regalia_four_seas",
+    "dragon_armory"
+   ],
+   "beaten_first": [
+    "bull_demon_king",
+    "judge_cui"
+   ],
+   "same_fight": [
+    "macaque_ascendant"
+   ],
+   "ending_flags": [
+    "finale.done"
+   ]
+  }
+ ],
+ "main_powers": {
+  "river": [
+   "growing_staff"
+  ]
+ },
+ "won_from": {
+  "bull_beaten": "bull_demon_king",
+  "fan_beaten": "iron_fan_princess"
+ },
+ "sources": {
+  "chest:treasury/vault_secret_chest": "dragon_armory",
+  "chest:treasury/vault_iron_chest": "dragon_armory",
+  "chest:deep_sea/sluice_chest": "crab_deserter",
+  "dialogue:sunken_sword": "optional",
+  "hook:stolen_river/group_cleared:landing_tigers": "optional",
+  "dialogue:elder_xu": "optional",
+  "chest:hermit_clearing/hermit_chest": "optional",
+  "enemy:spirit_terrace/brother_ming": "lecture_hall",
+  "enemy:black_water_mouth/tuolong": "river_god_seat",
+  "enemy:tushita_palace/green_ox": "the_snare"
+ },
+ "weaknesses": [
+  {
+   "enemy": "iron_horse",
+   "region": "cracked_plain",
+   "from": "barn_bell",
+   "how": "the horse bell sends Old Iron out without his gang"
+  },
+  {
+   "enemy": "tuolong",
+   "region": "black_water_mouth",
+   "from": "deserters_brother",
+   "how": "the scar under his left foreleg: he staggers twice as fast and loses his tail sweep"
+  }
+ ]
+}

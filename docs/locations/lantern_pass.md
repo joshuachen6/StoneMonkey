@@ -56,7 +56,7 @@ The faces are met once each, in order: the girl in the town, an old woman in the
 
 ### Three Cold Lanterns
 
-Relight three lanterns, in any order: above the north gate, in the graves, before the bridge. The dead will not stand in lamplight, so the guards leave the bridge. Deng gives the everburning wick (faster stamina), 30 pearls and 150 essence.
+Relight three lanterns, in any order: above the north gate, in the graves, before the bridge. The dead will not stand in lamplight, so the guards leave the bridge. Deng gives the everburning wick (faster stamina and +20 health, which no shop charm gives), 30 pearls and 420 essence. With the pass lit, the White Bone Lady cannot use her snow night (see [White Bone Hall](white_bone_hall.md)), and Hunter Yao, who walks the pass at night, comes to the last stand (+1 ally).
 
 ### Enemies
 
@@ -68,7 +68,7 @@ None inside the wall.
 | --- | --- | --- |
 | `pagoda_chest` | 35 pearls, 1 peach | Behind the pagoda |
 
-**Hong's stock:** peach, pilgrim's iron staff 170 (×1.46), quilted snow coat 175 (defense 30, +15 stamina), incense pouch 110 (+20 spirit), red beads from level 3, and upgrades up to level 3. Prices follow `towns`.
+**Hong's stock:** peach, pilgrim's iron staff 170 (×1.32, reach), quilted snow coat 175 (defense 25, +15 stamina), incense pouch 110 (+20 spirit), red beads from level 3, and upgrades up to level 3. Prices follow `towns`.
 
 ### How it changes
 

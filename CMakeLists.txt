@@ -78,6 +78,13 @@ target_compile_options(sm_tests PRIVATE ${WARN})
 target_compile_definitions(sm_tests PRIVATE SM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 add_test(NAME content COMMAND check_content ${CMAKE_SOURCE_DIR})
 add_test(NAME rules COMMAND sm_tests)
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_test(NAME economy_totals COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/economy.py --check-totals $<TARGET_FILE:check_content>)
+  add_test(NAME economy_setups COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/economy.py --check-setups)
+  add_test(NAME economy_traits COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/economy.py --check-traits)
+  add_test(NAME economy_audit COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/economy.py --audit)
+endif()
 
 # ---- a folder that can be copied to another computer
 install(TARGETS stone_monkey RUNTIME DESTINATION .)

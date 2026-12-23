@@ -32,6 +32,7 @@ struct World {
     std::set<std::string> powers;
     std::set<std::string> changed;               // map/object ids altered for good
     std::set<std::string> defeated;              // enemies that stay down until the next rest
+    std::set<std::string> paid;                  // placed enemies (map/spawn id) whose first defeat paid pearls: never cleared
     std::map<std::string, std::string> moved;    // map/npc -> point object
     int flag(const std::string& id) const { auto i = flags.find(id); return i == flags.end() ? 0 : i->second; }
     int rep(const std::string& id) const { auto i = reputation.find(id); return i == reputation.end() ? 0 : i->second; }
@@ -54,6 +55,8 @@ struct Player {
     bool moving = false, sprinting = false;
     bool winded = false;             // ran out of breath: walks until some stamina is back
     bool cloudDash = false, bufferSprint = false;   // a dodge on a cloud, for those who know the cloud
+    int cloudTicks = 22;             // how long this cloud dash lasts: longer once the cloud is stronger
+    int disarmed = 0;                // ticks left with bare hands
     int stun = 0;                    // how long the current flinch lasts, when longer than usual
     int air = 0;                     // ticks spent over the cloud sea
     Vec2 safe;                       // last firm ground, where a fall ends
@@ -75,14 +78,29 @@ struct Enemy {
     std::map<std::string, int> ready;                       // attack -> tick when it may be used again
     uint32_t hitBySwing = 0;
     int hitsDone = 0;                                       // strikes of this swing that already reached the player
+    bool followUp = false;                                  // this swing is the second of a combo, and starts none itself
+    uint64_t phaseSince = 0;                                // the map tick its latest phase began
     bool moving = false;
     int flash = 0, pathTimer = 0;
     std::vector<Vec2> path;
+    float weakDamage = 1, weakStagger = 1;                  // from the boss's weaknesses that held when it appeared
+    std::set<std::string> weakWithout;
+    std::string weakMessage;
+    bool atAlly = false;                                    // this swing is aimed at the player's ally
+    int allyHits = 0;
     bool hidden() const { return def->hides > 0 && (state == Idle || state == Patrol); }
     bool awake() const { return state == Chase || state == Circle || state == Attack || state == Staggered; }
 };
 
-struct Projectile { Handle handle; Vec2 pos, vel, from; const AttackDef* attack = nullptr; int life = 0; };
+struct Ally {   // at most one, for the length of one boss fight
+    const AllyDef* def = nullptr;
+    Vec2 pos, facing{0, 1};
+    float hp = 0;
+    int cooldown = 0, flash = 0, t = 0;
+    bool moving = false;
+};
+
+struct Projectile { Handle handle; Vec2 pos, vel, from; const AttackDef* attack = nullptr; int life = 0; float scale = 1; };
 struct Pickup { Handle handle; Vec2 pos; std::string item; int count = 0, t = 0; };   // item "" = pearls
 
 struct Event { std::string type, id; Vec2 pos; float value = 0; };
@@ -105,7 +123,11 @@ public:
     static constexpr int INPUT_BUFFER = 9, STAMINA_DELAY = 36, DODGE_INVINCIBLE = 15, DODGE_RECOVERY = 9;
     static constexpr int EAT_WINDUP = 36, EAT_RECOVERY = 9, HURT_TICKS = 16, STAGGER_TICKS = 60, MAX_FIGHTERS = 12;
     static constexpr int MAX_LEVEL = 30, MAX_UPGRADE = 5;
+    static constexpr float UPGRADE_MULTIPLIER = .12f, UPGRADE_DEFENSE = 4;   // what one upgrade level adds to a staff or an armor
     static constexpr int WET_TICKS = 180, CLOUD_TICKS = 22, CLOUD_COST = 12;
+    static constexpr int AIR_GRACE = 8, CLOUD_SHIMMER = 45;   // ticks anyone may stand on air; a cloud shimmers this long before it moves
+    static constexpr float BARE_HANDS = .6f;   // the weapon multiplier while disarmed
+    bool stronger(const std::string& power) const;   // the power is known and its stronger form learned
 
     explicit Game(const Content& c, SaveStore* saves = nullptr, uint64_t seed = 1);
 
@@ -119,8 +141,11 @@ public:
     void choose(int index);                             // dialogue: pick a visible choice, or go on if there are none
     bool buy(const std::string& item);
     bool upgrade(const std::string& item);
+    bool transfer(const std::string& from, const std::string& to);   // at a master forge: move from's upgrades onto to
     bool equip(const std::string& item, int charmSlot = 0);
     void unequip(const std::string& item);
+    void pinQuest(const std::string& quest);   // the quest the screen keeps in view; an empty id unpins. Kept in the save as a flag.
+    std::string pinnedQuest() const;
     bool spendPoint(const std::string& stat);
     bool saveTo(const std::string& slot);
     bool loadFrom(const std::string& slot, std::string& error);
@@ -136,6 +161,7 @@ public:
     const Pool<Enemy, 64>& enemies() const { return enemies_; }
     const Pool<Projectile, 64>& projectiles() const { return projectiles_; }
     const Pool<Pickup, 64>& pickups() const { return pickups_; }
+    const Ally* ally() const { return ally_.def ? &ally_ : nullptr; }
     uint64_t tick() const { return tick_; }
     uint64_t playTicks() const { return playTicks_; }
     float maxHealth() const;
@@ -160,9 +186,12 @@ public:
     std::vector<VisibleChoice> choices() const;
     const ShopDef* shop() const { return shop_; }
     int price(const ItemDef& i) const;
-    const ItemStack* ore() const;                                     // something that pays for an upgrade, if the player has it
+    const ItemStack* ore() const;                                     // the open forge's material, if the player has it
     bool upgradeNeedsOre(const std::string& item) const;              // levels 4 and 5 cannot be bought with pearls
     int upgradePrice(const std::string& item) const;                  // 0 when it cannot be upgraded
+    int upgradeCost(const ItemDef& item, int level) const;             // pearls for reaching that upgrade level, before discounts
+    int transferPrice(const std::string& from, const std::string& to) const;   // 0 when the move is not allowed here
+    std::string weaponTrait() const;
     bool shopClosed() const;
     Vec2 marker() const { return marker_; }
     const Place* nearPlace() const;
@@ -171,11 +200,13 @@ public:
     Vec2 currentAt(Vec2 p) const;
     bool sweptAway(Vec2 p, float speed) const;
     Rect cloudRect(size_t object) const { return cloudAt(object, mapTicks_); }   // where a drifting cloud is now
+    bool cloudAboutToMove(size_t object) const;                                  // in the last moments of its pause
     bool onCloud(Vec2 p) const;
     bool supported(Vec2 p) const;                                     // firm ground or a cloud under these feet
     bool wearing(const std::string& item) const;
     bool lavaFlowing(size_t object) const { return object < lavaHot_.size() && lavaHot_[object]; }
     float lavaWarning(size_t object) const;                           // 0 while it is cool and far off, rising to 1 just before it flows
+    double lavaClock(size_t object) const;                            // ticks into its cycle; below 0 before its first flow, very low while its boss is not in phase 2
     float mirrorPower() const;                                        // how hard a mirror hits: the weight of the player's own weapon
     float mirrorDistance(const EnemyDef& d) const;                    // where a mirror stands: where the player likes to stand
     int warrant() const { return world_.flag("sky.warrant"); }
@@ -252,6 +283,9 @@ private:
     const AttackDef* pickAttack(Enemy& e);
     bool takeToken(Enemy& e);
     void wake(Enemy& e);
+    void allyJoin(Enemy& boss);
+    void allyStep();
+    Vec2 foePos(const Enemy& e) const;   // whom this enemy is fighting: the player, or the ally it turned on
     // quests.cpp
     void processEvents();
     void setStage(const std::string& quest, const std::string& stage);
@@ -281,6 +315,7 @@ private:
     Pool<Enemy, 64> enemies_;
     Pool<Projectile, 64> projectiles_;
     Pool<Pickup, 64> pickups_;
+    Ally ally_;
     std::vector<Event> events_, outbox_;
     std::set<std::string> fights_, inside_;                           // running fights, trigger areas the player is in
     std::string respawnMap_ = "flower_fruit_mountain"; Vec2 respawnPos_;
@@ -301,7 +336,7 @@ private:
 class SaveStore {
 public:
     explicit SaveStore(std::string dir) : dir_(std::move(dir)) {}
-    static constexpr int VERSION = 2;
+    static constexpr int VERSION = 4;
     using Migration = std::function<void(json&)>;
     static std::map<int, Migration>& migrations();                    // n -> converts version n to n + 1
     static bool upgradeSave(json& j, int target, std::string& error);

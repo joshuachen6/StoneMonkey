@@ -1,0 +1,180 @@
+[
+  {
+    "id": "river_god",
+    "starts": [
+      {"if": [{"stage": ["river_god_seat", "complete"], "op": "=="}], "node": "after"},
+      {"if": [{"stage": ["river_god_seat", "settled"], "op": "=="}], "node": "reward"},
+      {"if": [{"stage": ["river_god_seat", "asked"], "op": ">="}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.river_god", "text": "dialogue.river_god.hello", "next": "ask"},
+      "ask": {"speaker": "speaker.river_god", "text": "dialogue.river_god.ask", "effects": [{"stage": ["river_god_seat", "asked"]}], "next": ""},
+      "again": {"speaker": "speaker.river_god", "text": "dialogue.river_god.again", "next": ""},
+      "reward": {
+        "speaker": "speaker.river_god",
+        "text": "dialogue.river_god.reward",
+        "effects": [{"item": ["cold_iron", 1]}, {"stage": ["river_god_seat", "complete"]}],
+        "next": ""
+      },
+      "after": {"speaker": "speaker.river_god", "text": "dialogue.river_god.after", "next": ""}
+    }
+  },
+  {
+    "id": "tuolong",
+    "starts": [{"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.tuolong",
+        "text": "dialogue.tuolong.hello",
+        "choices": [
+          {"text": "dialogue.tuolong.hello.choice1", "if": [{"item": "ruler_writ"}, {"flag": "sea.ruler", "op": "==", "value": 1}], "next": "writ_king"},
+          {"text": "dialogue.tuolong.hello.choice2", "if": [{"item": "ruler_writ"}, {"flag": "sea.ruler", "op": "==", "value": 2}], "next": "writ_heir"},
+          {"text": "dialogue.tuolong.hello.choice3", "if": [{"item": "ruler_writ"}, {"flag": "sea.ruler", "op": "==", "value": 3}], "next": "writ_general"},
+          {"text": "dialogue.tuolong.hello.choice4", "effects": [{"fight": "tuolong"}], "next": "fight"},
+          {"text": "dialogue.tuolong.hello.choice5", "next": ""}
+        ]
+      },
+      "writ_king": {
+        "speaker": "speaker.tuolong",
+        "text": "dialogue.tuolong.writ_king",
+        "effects": [{"item": ["ruler_writ", -1]}, {"flag": ["mouth.tuolong", 2]}, {"stage": ["river_god_seat", "settled"]}, {"message": "message.tuolong_recalled"}],
+        "next": ""
+      },
+      "writ_heir": {
+        "speaker": "speaker.tuolong",
+        "text": "dialogue.tuolong.writ_heir",
+        "effects": [{"item": ["ruler_writ", -1]}, {"flag": ["mouth.tuolong", 2]}, {"stage": ["river_god_seat", "settled"]}, {"message": "message.tuolong_posted"}],
+        "next": ""
+      },
+      "writ_general": {
+        "speaker": "speaker.tuolong",
+        "text": "dialogue.tuolong.writ_general",
+        "effects": [{"item": ["ruler_writ", -1]}, {"flag": ["mouth.tuolong", 2]}, {"stage": ["river_god_seat", "settled"]}, {"message": "message.tuolong_marched"}],
+        "next": ""
+      },
+      "fight": {"speaker": "speaker.tuolong", "text": "dialogue.tuolong.fight", "next": ""}
+    }
+  },
+  {
+    "id": "toll_clerk",
+    "starts": [{"if": [{"stage": ["river_god_seat", "asked"], "op": ">="}], "node": "offer"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {"speaker": "speaker.toll_clerk", "text": "dialogue.toll_clerk.hello", "next": ""},
+      "offer": {
+        "speaker": "speaker.toll_clerk",
+        "text": "dialogue.toll_clerk.offer",
+        "choices": [
+          {
+            "text": "dialogue.toll_clerk.offer.choice1",
+            "effects": [{"flag": ["mouth.tuolong", 3]}, {"stage": ["river_god_seat", "settled"]}, {"message": "message.tuolong_ledger"}],
+            "next": "sent"
+          },
+          {"text": "dialogue.toll_clerk.offer.choice2", "next": ""}
+        ]
+      },
+      "sent": {"speaker": "speaker.toll_clerk", "text": "dialogue.toll_clerk.sent", "next": ""}
+    }
+  },
+  {
+    "id": "crab_brother",
+    "starts": [{"if": [{"stage": ["deserters_brother", "complete"], "op": "=="}], "node": "after"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.crab_brother",
+        "text": "dialogue.crab_brother.hello",
+        "effects": [{"stage": ["deserters_brother", "met"]}],
+        "choices": [{"text": "dialogue.crab_brother.hello.choice1", "next": "free"}, {"text": "dialogue.crab_brother.hello.choice2", "next": ""}]
+      },
+      "free": {
+        "speaker": "speaker.crab_brother",
+        "text": "dialogue.crab_brother.free",
+        "effects": [{"flag": ["mouth.scar_known", 1]}, {"essence": 250}, {"stage": ["deserters_brother", "complete"]}],
+        "next": ""
+      },
+      "after": {"speaker": "speaker.crab_brother", "text": "dialogue.crab_brother.after", "next": ""}
+    }
+  },
+  {
+    "id": "held_family",
+    "starts": [{"node": "hello"}],
+    "nodes": {"hello": {"speaker": "speaker.fish_family", "text": "dialogue.held_family.hello", "effects": [{"stage": ["toll_black_water", "asked"]}], "next": ""}}
+  },
+  {
+    "id": "toll_lever_1",
+    "starts": [{"node": "lever"}],
+    "nodes": {
+      "lever": {
+        "text": "dialogue.toll_lever_1.lever",
+        "choices": [
+          {
+            "text": "dialogue.toll_lever_1.lever.choice1",
+            "if": [{"flag": "mouth.crabs_1", "op": ">=", "value": 1}],
+            "effects": [{"flag": ["mouth.gate_1", 1]}, {"stage": ["toll_black_water", "asked"]}, {"signal": "toll_gate"}],
+            "next": "raised"
+          },
+          {
+            "text": "dialogue.toll_lever_1.lever.choice2",
+            "if": [{"flag": "mouth.writ", "op": ">=", "value": 1}, {"flag": "mouth.crabs_1", "op": "==", "value": 0}],
+            "effects": [{"flag": ["mouth.gate_1", 1]}, {"stage": ["toll_black_water", "asked"]}, {"signal": "toll_gate"}],
+            "next": "raised"
+          },
+          {"text": "dialogue.toll_lever_1.lever.choice3", "next": ""}
+        ]
+      },
+      "raised": {"text": "dialogue.toll_lever_1.raised", "next": ""}
+    }
+  },
+  {
+    "id": "toll_lever_2",
+    "starts": [{"node": "lever"}],
+    "nodes": {
+      "lever": {
+        "text": "dialogue.toll_lever_2.lever",
+        "choices": [
+          {
+            "text": "dialogue.toll_lever_2.lever.choice1",
+            "if": [{"flag": "mouth.crabs_2", "op": ">=", "value": 1}],
+            "effects": [{"flag": ["mouth.gate_2", 1]}, {"stage": ["toll_black_water", "asked"]}, {"signal": "toll_gate"}],
+            "next": "raised"
+          },
+          {
+            "text": "dialogue.toll_lever_2.lever.choice2",
+            "if": [{"flag": "mouth.writ", "op": ">=", "value": 1}, {"flag": "mouth.crabs_2", "op": "==", "value": 0}],
+            "effects": [{"flag": ["mouth.gate_2", 1]}, {"stage": ["toll_black_water", "asked"]}, {"signal": "toll_gate"}],
+            "next": "raised"
+          },
+          {"text": "dialogue.toll_lever_2.lever.choice3", "next": ""}
+        ]
+      },
+      "raised": {"text": "dialogue.toll_lever_2.raised", "next": ""}
+    }
+  },
+  {
+    "id": "toll_lever_3",
+    "starts": [{"node": "lever"}],
+    "nodes": {
+      "lever": {
+        "text": "dialogue.toll_lever_3.lever",
+        "choices": [
+          {
+            "text": "dialogue.toll_lever_3.lever.choice1",
+            "if": [{"flag": "mouth.crabs_3", "op": ">=", "value": 1}],
+            "effects": [{"flag": ["mouth.gate_3", 1]}, {"stage": ["toll_black_water", "asked"]}, {"signal": "toll_gate"}],
+            "next": "raised"
+          },
+          {
+            "text": "dialogue.toll_lever_3.lever.choice2",
+            "if": [{"flag": "mouth.writ", "op": ">=", "value": 1}, {"flag": "mouth.crabs_3", "op": "==", "value": 0}],
+            "effects": [{"flag": ["mouth.gate_3", 1]}, {"stage": ["toll_black_water", "asked"]}, {"signal": "toll_gate"}],
+            "next": "raised"
+          },
+          {"text": "dialogue.toll_lever_3.lever.choice3", "next": ""}
+        ]
+      },
+      "raised": {"text": "dialogue.toll_lever_3.raised", "next": ""}
+    }
+  },
+  {"id": "toll_lever_raised", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.toll_lever_raised.look", "next": ""}}},
+  {"id": "strongroom_door", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.strongroom_door.look", "next": ""}}}
+]

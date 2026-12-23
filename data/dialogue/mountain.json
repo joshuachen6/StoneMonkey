@@ -62,8 +62,9 @@
         "effects": [{"stage": ["stolen_river", "complete"]}, {"essence": 200}, {"stage": ["pearl_tax", "salt_water"]}],
         "next": ""
       },
-      "after": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.after", "next": ""},
-      "cave": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.cave", "effects": [{"stage": ["pearl_tax", "salt_water"]}], "next": ""},
+      "after": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.after", "next": "school"},
+      "cave": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.cave", "effects": [{"stage": ["pearl_tax", "salt_water"]}], "next": "school"},
+      "school": {"speaker": "speaker.old_ape", "text": "dialogue.old_ape.school", "effects": [{"flag": ["place.spirit_terrace", 1]}], "next": ""},
       "reck": {
         "speaker": "speaker.old_ape",
         "text": "dialogue.old_ape.reck",

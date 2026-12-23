@@ -1,7 +1,7 @@
 [
   {
     "id": "wooden_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "sweep",
     "icon": "weapons_staff_wooden",
     "multiplier": 1.0,
     "name": "item.wooden_staff.name",
@@ -9,16 +9,16 @@
   },
   {
     "id": "iron_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "heavy",
     "icon": "weapons_staff_iron",
-    "multiplier": 1.2,
+    "multiplier": 1.1,
     "price": 90,
     "name": "item.iron_staff.name",
     "text": "item.iron_staff.text"
   },
   {
     "id": "jawbone_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "heavy",
     "icon": "weapons_ji_halberd",
     "multiplier": 1.4,
     "name": "item.jawbone_staff.name",
@@ -38,7 +38,7 @@
     "id": "scale_armor",
     "kind": "armor",
     "icon": "armour_lamellar_armour",
-    "defense": 28,
+    "defense": 23,
     "price": 150,
     "name": "item.scale_armor.name",
     "text": "item.scale_armor.text"
@@ -90,7 +90,7 @@
     "kind": "consumable",
     "icon": "food_immortal_peach",
     "heal": 50,
-    "max": 9,
+    "max": 5,
     "price": 12,
     "name": "item.peach.name",
     "text": "item.peach.text"

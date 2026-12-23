@@ -37,7 +37,7 @@ The way into the Burning West: a dirt road through burned grass and basalt, cros
 
 ### Rewards
 
-`ruo_account`; the market's sponsorship; `lava_chest` (fire fruit, 120 pearls); `ash_shrine` at the fork.
+`ruo_account`; one `furnace_ore` for clearing the `ash_hounds`; the market's sponsorship; `lava_chest` (fire fruit, 120 pearls); `ash_shrine` at the fork.
 
 ### How it changes
 

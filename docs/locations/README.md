@@ -49,12 +49,17 @@ The [game plan](../../Stone%20Monkey%20game%20plan.md) sets the rules for all of
 | [The Ten Thousand Graves](ten_thousand_graves.md) | Wilds, hub | `ten_thousand_graves` | 6 of 7 |
 | [The Gate of Shadows](gate_of_shadows.md) | Lair, boss | `gate_of_shadows` | 6 of 7 |
 | [The Last Stand on the Mountain](mountain_siege.md) | Finale | `flower_fruit_mountain`, `water_curtain_cave` | 5 of 7 |
+| [Spirit Terrace](spirit_terrace.md) | Wilds and ruin, side region after the river | `spirit_terrace` | 7 of 7 |
+| [Black Water Mouth](black_water_mouth.md) | Wilds and lair, side region after the Deep Sea | `black_water_mouth` | 7 of 7 |
+| [Tushita Palace](tushita_palace.md) | Lair and halls, side region after Inner Heaven | `tushita_palace` | 7 of 7 |
 
 The ground now has all 3 of the plan's regions, all 3 towns and all 4 minion types, with 5 of its 8 quests and 2 of its 3 bosses. The Reckoning, the last act, adds the Burning West and the Yellow Plains (the Cracked Plain after the sky) with their bosses (the Bull Demon King or the Iron Fan Widow, and Judge Cui of the Underworld), and the finale, [the last stand on the mountain](mountain_siege.md) against the Six-Eared Macaque. How it fits together is in [The Reckoning](../the_reckoning.md).
 
 The sea world now holds all 6 of the plan's sea quests, both of its sea bosses and all 3 of its sea enemy types across the Upper Sea and Deep Sea.
 
 The sky now has Outer and Inner Heaven, the arrest and its three ways up, *The Withheld Rain* with its three endings, both sky bosses (the Thunder General and Erlang Shen) and its minions: celestial guards, storm spirits and cloud cranes. How it fits together is in [The Ascent](../the_ascent.md) and [Patrons and Their Price](../patrons_and_price.md).
+
+Task 8 of the [work plan](../work_plan.md) added three side regions, one after each of the first three worlds: Spirit Terrace (the ruined school, act 1), Black Water Mouth (Tuolong's toll delta, act 2) and Tushita Palace (Laozi's alchemy halls, act 3). Each has three side quests with a fight, a talk and a trick way where there is a conflict, one optional fight (Brother Ming, Tuolong, the Green Ox) and one new enemy type. Their quests are listed in `tests/side_quests.json`.
 
 The plan asks the checklist of every *major* location. Which ones count as major is my reading, not something the plan says.
 
@@ -99,7 +104,8 @@ The plan gives the later ground regions no names. The Cracked Plain and White Bo
 - **In the game** sections describe what the files contain today. **Proposals** and **Open questions** are not built and not decided.
 - IDs in `code` are the permanent ones in Tiled, the data files and saves. Positions are tiles from the top left of the map.
 - Start a new document from [the template](TEMPLATE.md).
-- The labelled maps are made from the real map files. After changing a map, run:
+- Maps are edited in Tiled now. `tools/make_maps.py` never overwrites a map in `maps/` unless it is run with `--overwrite <map id>`, which loses that map's edits. The content checker holds edited maps to the generator's layout rules, including the promises listed in `data/map_rules.json`.
+- The labelled maps are drawn from the generator's layout of each map. To draw them, run the commands below. A map edited in Tiled since it was laid out is drawn as it was laid out, without the edits, until a tool draws previews from the map files themselves.
 
 ```text
 python3 tools/make_maps.py <Jianghu folder> <preview folder>

@@ -36,7 +36,7 @@ Jade roofs, gold lanterns and crab barracks built round a quiet court that no lo
 | Chancellor Gui, `court_chancellor`, & Court Officials | Order in the court | Turtle Prime Minister, Minister of Tides, Imperial Scribe, Court Chamberlain, Lady Pearl, and four Golden Honor Guards inside `palace_throne`; plus Ministers, Censors, Noble Ladies, Pagoda Monk, a weaver, Couriers, and Avenue Guards across the city's courtyards and lanes. |
 | Innkeeper Su (`jade_inn`), Captain Feng (`garrison_hall`) and Archivist Wen (`imperial_archive`) | Local life and records | Run the city's visitable interiors alongside off-duty guards, pearl brokers, the Coral Bard, uniformed Crab Armourers, and junior scribes. |
 | Prince Ao Mo, `dragon_heir` | The sea steadied to spare Pearl Village and the outer reefs first | Heir to the throne. Represents Ruler 2. |
-| General Yin, `sea_general` | The currents locked tight around the palace and surface folk kept out | Commander who hates Wukong and secretly doubled the pearl tax. Represents Ruler 3, or fights the player in the courtyard. |
+| General Yin, `sea_general` | The currents locked tight around the palace and surface folk kept out | Commander who hates Wukong and secretly doubled the pearl tax. In a fight his cleave runs straight into a slam or a charge (task 9). Represents Ruler 3, or fights the player in the courtyard. |
 | Collector Xie, `court_xie` / `disgraced_xie` | Depends on *The Pearl Tax* | Present in the Royal Court as an ally after the talk outcome; waiting angrily in the Night Market after the trick outcome. |
 | Private Bao, `crab_deserter` | To shed his palace crest and slip away through the Trench | Hiding by the barracks alley. Start of *Out of Shell*. |
 | Sergeant Qiao, `barracks_sergeant` | Bao back on the muster roll | Crab officer at the barracks. Other side of *Out of Shell*. |
@@ -101,15 +101,15 @@ Private Bao wants to desert General Yin's barracks. Three solutions (`sea.desert
 | Where | What | How to get it |
 | --- | --- | --- |
 | `barracks_chest` | Forged muster pass (`forged_pass`), 40 pearls | Behind the crab barracks |
-| `garden_chest` | Cold iron, 40 pearls | North-west canal garden near `north_canal_back` |
-| `palace_chest` | Cold iron, 2 peaches, 60 pearls | North-east garden behind the Jade Dragon Hall |
+| `garden_chest` | 65 pearls | North-west canal garden near `north_canal_back` |
+| `palace_chest` | 2 peaches, 85 pearls | North-east garden behind the Jade Dragon Hall |
 | `market_chest` | 65 pearls, 2 peaches | Hidden behind the southern Night Market huts |
-| `court_xie` | Cold iron, `dragon` +5 | Talk outcome of *The Pearl Tax* |
+| `court_xie` | 60 pearls (Xie's old pay), `dragon` +5 | Talk outcome of *The Pearl Tax* |
 | *The Weight of the Sea* | 800 essence, 150 pearls, cold iron | Any ruler |
 
 **Shops:**
 - **Night Market (`night_market`):** peach 15, forged pass 40 (while Bao is still hiding), deep-sea cloak 260, sea-jade beads 180. Fixed prices, never closes.
-- **Palace Forge (`palace_forge`):** upgrades weapons and armor up to **+5** (levels +4 and +5 require cold iron, not pearls), plus sells deep-sea armor and dragon-scale bracers (`faction: "dragon"`).
+- **Palace Forge (`palace_forge`):** upgrades weapons and armor up to **+5** (levels +4 and +5 require cold iron, not pearls; only this forge takes cold iron, as the Cloud Market takes star silver and the Furnace furnace ore), plus sells deep-sea armor and dragon-scale bracers (`faction: "dragon"`).
 
 ### How it changes
 

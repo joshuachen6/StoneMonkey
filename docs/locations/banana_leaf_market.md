@@ -30,7 +30,7 @@ None in the market.
 
 ### Rewards
 
-The `banana_market` shop: peaches (twice the price once every refugee was taken in), fire fruit, the Ash-Walker's Cloak. `market_chest`.
+The `banana_market` shop: peaches (twice the price once every refugee was taken in), fire fruit, the Ash-Walker's Cloak. Upgrades up to +4; +4 takes `furnace_ore`. `market_chest`.
 
 ### How it changes
 

@@ -77,8 +77,8 @@ bool loadMap(const std::string& root, const std::string& id, MapData& out, std::
                 b.text = prop(o, "text"); b.prop = prop(o, "prop");
                 b.dir = (int)number(o, "dir", 0); b.solid = flag(o, "solid"); b.waits = flag(o, "waits"); b.once = flag(o, "once");
                 b.point = {number(o, "to_x", 0) * k, number(o, "to_y", 0) * k};
-                b.flow = {number(o, "flow_x", 0), number(o, "flow_y", 0)}; b.boss = prop(o, "boss"); b.standsFor = prop(o, "stands_for"); b.ambient = number(o, "ambient", 1);
-                b.period = number(o, "period", 0); b.pause = number(o, "pause", 0); b.douse = prop(o, "douse"); b.delay = number(o, "delay", 0);
+                b.flow = {number(o, "flow_x", 0), number(o, "flow_y", 0)}; b.boss = prop(o, "boss"); b.look = prop(o, "look"); b.standsFor = prop(o, "stands_for"); b.ambient = number(o, "ambient", 1);
+                b.period = number(o, "period", 0); b.pause = number(o, "pause", 0); b.douse = prop(o, "douse"); b.delay = number(o, "delay", 0); b.power = prop(o, "power");
                 b.conditions = conditionsOf(prop(o, "if"));
                 std::string e = prop(o, "effects");
                 if (!e.empty()) b.effects = parseEffects(json::parse(e));

@@ -66,7 +66,10 @@ private:
     std::deque<Toast> toasts_;
     std::string banner_; int bannerLife_ = 0;
     int clock_ = 0, menuTab_ = 0, shopTab_ = 0, savedLife_ = 0, questFlash_ = 0;
+    std::string transferFrom_;   // the transfer tab: the item whose upgrades are being moved, once chosen
     std::string lastQuest_;
+    std::string charmPick_, overwrite_;   // a charm waiting for the slot it replaces; a save slot waiting for the overwrite to be confirmed
+    std::vector<std::pair<std::string, float>> statValues(const sm::ItemDef& d, int upgrade) const;
     enum Sub { None, SettingsSub, KeysSub, SaveSub, LoadSub } sub_ = None;
     int capturing_ = -1;
     sm::Mode lastMode_ = sm::Mode::Title;

@@ -16,6 +16,8 @@ The inside of the Thunder Ministry, described with it in [The Thunder Ministry](
 
 `from_ministry` and `to_ministry` to the yard. The hall seals during the boss fight.
 
+**Weakness and ally (Task 7 of the work plan).** If the rogues are allied (see [The Rogue Camp](rogue_camp.md)), the General fights without his lightning pillars and one of Elder Xu's rogues joins the fight.
+
 ## Proposals
 
 

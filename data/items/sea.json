@@ -37,7 +37,7 @@
     "id": "coral_cloak",
     "kind": "armor",
     "icon": "armour_robe_jade",
-    "defense": 24,
+    "defense": 20,
     "current_resist": 0.15,
     "price": 110,
     "name": "item.coral_cloak.name",
@@ -47,16 +47,16 @@
     "id": "turtle_armor",
     "kind": "armor",
     "icon": "armour_leather_armour",
-    "defense": 36,
+    "defense": 29,
     "price": 210,
     "name": "item.turtle_armor.name",
     "text": "item.turtle_armor.text"
   },
   {
     "id": "reef_staff",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "quick",
     "icon": "weapons_trident_spear",
-    "multiplier": 1.5,
+    "multiplier": 1.36,
     "price": 160,
     "name": "item.reef_staff.name",
     "text": "item.reef_staff.text"

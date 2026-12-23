@@ -26,7 +26,7 @@ json Game::toSave() const {
     j["marker"] = {marker_.x, marker_.y};
     j["respawn"] = {{"map", respawnMap_}, {"x", respawnPos_.x}, {"y", respawnPos_.y}};
     j["flags"] = world_.flags; j["reputation"] = world_.reputation; j["stages"] = world_.stages;
-    j["powers"] = world_.powers; j["changed"] = world_.changed; j["defeated"] = world_.defeated; j["moved"] = world_.moved;
+    j["powers"] = world_.powers; j["changed"] = world_.changed; j["defeated"] = world_.defeated; j["paid"] = world_.paid; j["moved"] = world_.moved;
     return j;
 }
 
@@ -58,6 +58,7 @@ bool Game::fromSave(const json& source, std::string& error) try {
     for (std::string id : j.at("powers")) if (content_->powers.count(id)) w.powers.insert(id);
     w.changed = j.at("changed").get<std::set<std::string>>();
     w.defeated = j.at("defeated").get<std::set<std::string>>();
+    w.paid = j.at("paid").get<std::set<std::string>>();
     w.moved = j.at("moved").get<std::map<std::string, std::string>>();
 
     character_ = c; world_ = w; player_ = {};
@@ -116,6 +117,12 @@ std::map<int, SaveStore::Migration>& SaveStore::migrations() {
                 if (flags.value(taken, 0) || had) flags[std::string("sea.treasury.") + piece] = method ? method : 2;
                 flags.erase(taken);
             }
+        }},
+        // 3 -> 4: only an enemy's first defeat pays pearls; older saves start with nothing recorded.
+        {3, [](json& j) { j["paid"] = json::array(); }},
+        // 2 -> 3: each act got its own upgrade material, and the sky's became star silver; a thunder stone turns into one.
+        {2, [](json& j) {
+            for (auto& s : j["player"]["items"]) if (s.value("id", "") == "thunder_stone") s["id"] = "star_silver";
         }},
     };
     return m;

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "cooling_cistern",
+    "name": "quest.cooling_cistern.name",
+    "act": 3,
+    "stages": [{"id": "asked", "text": "quest.cooling_cistern.asked", "next": ["complete"]}, {"id": "complete", "text": "quest.cooling_cistern.complete", "end": true}],
+    "on": [
+      {
+        "event": "map_entered",
+        "id": "inner_heaven",
+        "if": [{"flag": "tushita.stamped", "op": "==", "value": 1}],
+        "effects": [{"flag": ["tushita.stamped", 2]}, {"crime": "minor"}, {"message": "message.stamp_traced"}]
+      },
+      {"event": "group_cleared", "id": "ninefold_guards", "effects": [{"flag": ["tushita.gate_open", 1]}]}
+    ]
+  },
+  {
+    "id": "spoiled_batches",
+    "name": "quest.spoiled_batches.name",
+    "act": 3,
+    "stages": [{"id": "asked", "text": "quest.spoiled_batches.asked", "next": ["complete"]}, {"id": "complete", "text": "quest.spoiled_batches.complete", "end": true}],
+    "on": [
+      {"event": "group_cleared", "id": "rack_imps_1", "effects": [{"flag": ["tushita.imps_1", 1]}]},
+      {"event": "group_cleared", "id": "rack_imps_2", "effects": [{"flag": ["tushita.imps_2", 1]}]}
+    ]
+  },
+  {
+    "id": "the_snare",
+    "name": "quest.the_snare.name",
+    "act": 3,
+    "stages": [{"id": "asked", "text": "quest.the_snare.asked", "next": ["complete"]}, {"id": "complete", "text": "quest.the_snare.complete", "end": true}],
+    "on": [
+      {
+        "event": "group_cleared",
+        "id": "green_ox",
+        "if": [{"flag": "tushita.ox", "op": "==", "value": 0}],
+        "effects": [
+          {"flag": ["tushita.ox", 1]},
+          {"essence": 300},
+          {"flag": ["cloud.farther", 1]},
+          {"stage": ["the_snare", "complete"]},
+          {"message": "message.ox_beaten"}
+        ]
+      }
+    ]
+  }
+]

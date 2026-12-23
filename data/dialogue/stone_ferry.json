@@ -359,8 +359,9 @@
     "starts": [{"if": [{"flag": "sea.clam.told_hermit"}], "node": "annoyed"}, {"if": [{"flag": "travel.met_hermit"}], "node": "again"}, {"node": "hello"}],
     "nodes": {
       "hello": {"speaker": "speaker.hermit", "text": "dialogue.hermit.hello", "effects": [{"flag": ["travel.met_hermit", 1]}], "next": "lesson"},
-      "lesson": {"speaker": "speaker.hermit", "text": "dialogue.hermit.lesson", "next": ""},
-      "again": {"speaker": "speaker.hermit", "text": "dialogue.hermit.again", "next": ""},
+      "lesson": {"speaker": "speaker.hermit", "text": "dialogue.hermit.lesson", "next": "gate"},
+      "again": {"speaker": "speaker.hermit", "text": "dialogue.hermit.again", "next": "gate"},
+      "gate": {"speaker": "speaker.hermit", "text": "dialogue.hermit.gate", "effects": [{"flag": ["place.spirit_terrace", 1]}], "next": ""},
       "annoyed": {"speaker": "speaker.hermit", "text": "dialogue.hermit.annoyed", "next": ""}
     }
   },

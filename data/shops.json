@@ -42,7 +42,7 @@
     ]
   },
   {
-    "id": "palace_forge",
+    "id": "palace_forge", "master": true, "ore": "cold_iron",
     "name": "shop.palace_forge.name",
     "faction": "dragon",
     "max_upgrade": 5,
@@ -82,7 +82,7 @@
     ]
   },
   {
-    "id": "cloud_market",
+    "id": "cloud_market", "master": true, "ore": "star_silver",
     "name": "shop.cloud_market.name",
     "faction": "heaven",
     "max_upgrade": 5,
@@ -103,7 +103,7 @@
     "stock": [{"item": "blessing_vigor"}, {"item": "blessing_breath"}, {"item": "blessing_insight"}]
   },
   {
-    "id": "banana_market",
+    "id": "banana_market", "ore": "furnace_ore",
     "name": "shop.banana_market.name",
     "faction": "demons",
     "max_upgrade": 4,
@@ -114,5 +114,5 @@
       {"item": "ash_cloak"}
     ]
   },
-  {"id": "furnace_forge", "name": "shop.furnace_forge.name", "max_upgrade": 5, "stock": [{"item": "furnace_lamellar"}]}
+  {"id": "furnace_forge", "master": true, "ore": "furnace_ore", "name": "shop.furnace_forge.name", "max_upgrade": 5, "stock": [{"item": "furnace_lamellar"}]}
 ]

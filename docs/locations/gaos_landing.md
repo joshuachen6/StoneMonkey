@@ -32,7 +32,9 @@ A pier, a boat, and a fisher who has been whispering for days because of the tig
 
 ### Rewards
 
-Clearing the tigers gives `towns` +10 and Gao's favor, even if the player has not spoken to him first. There is no chest.
+Clearing the tigers gives `towns` +10, 500 essence and Gao's favor, even if the player has not spoken to him first. There is no chest.
+
+Gao's favor also makes the Catfish Demon's fight easier: Gao shows the player the shallow channel, where the Catfish cannot raise his flood ring, and he wades into the fight with his gaff (an ally, see [The Black Dam](black_dam.md)).
 
 ### How it changes
 

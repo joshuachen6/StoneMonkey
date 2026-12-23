@@ -34,7 +34,7 @@
     "half_width": 6,
     "keep_distance": 50,
     "stagger": 90,
-    "rest": 44,
+    "rest": 33,
     "essence": 320,
     "pearls": [40, 60],
     "peach_chance": 0.5,
@@ -55,7 +55,7 @@
     "half_width": 6,
     "keep_distance": 60,
     "stagger": 130,
-    "rest": 34,
+    "rest": 26,
     "essence": 450,
     "pearls": [60, 60],
     "faction": "heaven",
@@ -104,6 +104,7 @@
   },
   {
     "id": "thunder_general",
+    "weaknesses": [{"if": [{"flag": "sky.rogues.allied"}], "without": ["general_pillars"], "damage": 0.6, "message": "weak.thunder_general"}],
     "name": "enemy.thunder_general",
     "sprite": "thunder_general",
     "role": "boss",
@@ -125,6 +126,7 @@
   },
   {
     "id": "erlang_shen",
+    "weaknesses": [{"if": [{"stage": ["misfiled_village", "complete"]}], "without": ["erlang_cut"], "damage": 0.7, "message": "weak.erlang_shen"}],
     "name": "enemy.erlang_shen",
     "sprite": "erlang_shen",
     "role": "boss",
@@ -158,7 +160,7 @@
     "half_width": 6,
     "keep_distance": 56,
     "stagger": 150,
-    "rest": 40,
+    "rest": 30,
     "essence": 700,
     "pearls": [80, 80],
     "faction": "demons",
@@ -178,11 +180,12 @@
     "half_width": 6,
     "keep_distance": 48,
     "stagger": 90,
-    "rest": 62,
+    "rest": 37,
     "essence": 380,
     "pearls": [40, 40],
     "faction": "demons",
     "dry": true,
     "attacks": ["twin_lantern", "twin_slash"]
-  }
+  },
+  {"id": "green_ox", "name": "enemy.green_ox", "sprite": "bull_demon_king", "tint": [150, 225, 150], "role": "boss", "hp": 800, "defense": 18, "speed": 1.1, "sight": 240, "leash": 460, "radius": 12, "half_width": 8, "keep_distance": 50, "stagger": 200, "rest": 28, "essence": 900, "pearls": [100, 100], "phases": [0.5], "attacks": ["ox_horns", "ox_charge", "ox_stamp", "ox_snare"]}
 ]

@@ -31,7 +31,7 @@
       "event": "group_cleared",
       "id": "landing_tigers",
       "if": [{"flag": "river.fisher.favor", "op": "==", "value": 0}],
-      "effects": [{"flag": ["river.fisher.favor", 1]}, {"reputation": ["towns", 10]}, {"message": "quest.stolen_river.on2.message"}]
+      "effects": [{"flag": ["river.fisher.favor", 1]}, {"reputation": ["towns", 10]}, {"essence": 500}, {"message": "quest.stolen_river.on2.message"}]
     },
     {
       "event": "group_cleared",

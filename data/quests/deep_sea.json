@@ -141,7 +141,7 @@
       {"id": "theft", "text": "quest.dragon_armory.theft", "next": ["complete"]},
       {"id": "complete", "text": "quest.dragon_armory.complete", "end": true}
     ],
-    "on": [
+    "on": [{"event": "quest_stage", "id": "dragon_armory.complete", "effects": [{"essence": 400}]},
       {
         "event": "group_cleared",
         "id": "vault_stairs_guards",

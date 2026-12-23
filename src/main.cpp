@@ -1,8 +1,11 @@
 // The main loop: logic at a fixed 60 ticks per second, drawing as fast as the display allows.
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
+#include <fstream>
 #include "audio_events.h"
 #include "game.h"
+#include "playtest_log.h"
 #include "input.h"
 #include "raylib.h"
 #include "resources.h"
@@ -48,6 +51,8 @@ int main(int argc, char** argv) {
     sm::Content content = sm::Content::load(root);
     for (auto& e : content.errors) TraceLog(LOG_ERROR, "%s", e.c_str());
     sm::SaveStore saves(saveDir);
+    sm::PlaytestLog playtest;
+    std::ofstream playtestFile;
     sm::Game game(content, &saves, (uint64_t)std::time(nullptr));
 
     Settings settings;
@@ -100,7 +105,19 @@ int main(int argc, char** argv) {
             view.beforeTick(game);
             game.update(controls.pending);
             controls.pending.clearPresses();
-            for (auto& e : game.takeEvents()) { view.onEvent(game, e); ui.onEvent(game, e); audio.onEvent(game, e); }
+            auto events = game.takeEvents();
+            for (auto& e : events) { view.onEvent(game, e); ui.onEvent(game, e); audio.onEvent(game, e); }
+            if (settings.playtestLog) {   // task 15: the playtest log stays on this computer, in the saves folder
+                auto lines = playtest.take(game, events);
+                if (!lines.empty()) {
+                    if (!playtestFile.is_open()) {
+                        std::time_t now = std::time(nullptr); char day[16]; std::strftime(day, sizeof day, "%Y-%m-%d", std::localtime(&now));
+                        playtestFile.open(saveDir + "/playtest_" + day + ".log", std::ios::app);
+                    }
+                    for (auto& l : lines) playtestFile << l << '\n';
+                    playtestFile.flush();
+                }
+            }
             view.update(game);
             ui.tick(game);
             accumulator -= TICK;

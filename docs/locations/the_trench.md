@@ -61,7 +61,7 @@ Both `pillar_trench_north` and `pillar_trench_south` turn when the growing staff
 | --- | --- | --- |
 | `trench_chest` | 2 peaches, 55 pearls | Behind the sunken archway |
 | `vent_chest` | 2 peaches, 45 pearls | Behind the north-east thermal vents and shipwreck |
-| `trench_secret_chest` | Cold iron, abyssal lantern charm (+20 spirit, +30% current resist), 45 pearls | Across the western fissure with the growing staff (`chasm_out`) |
+| `trench_secret_chest` | Abyssal lantern charm (+20 spirit, +30% current resist), 70 pearls | Across the western fissure with the growing staff (`chasm_out`) |
 | `sluice_chest` | Cold iron, 35 pearls | Behind the sunken warship in the south basin |
 | `sunken_sword` | Cold iron shard | Pry loose from the colossal sunken blade (`strength` ≥ 4) |
 | `trench_captain` | Palace favor (`sea.palace.favor`), `dragon` +15, 250 essence | Clear `trench_ruins` |

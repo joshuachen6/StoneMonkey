@@ -22,7 +22,7 @@
   },
   {
     "id": "mixed_iron_cudgel",
-    "kind": "weapon",
+    "kind": "weapon", "trait": "reach",
     "icon": "weapons_staff_iron",
     "multiplier": 2.0,
     "price": 1200,
@@ -33,7 +33,7 @@
     "id": "furnace_lamellar",
     "kind": "armor",
     "icon": "armour_dragon_lamellar",
-    "defense": 66,
+    "defense": 50,
     "health": 20,
     "price": 980,
     "name": "item.furnace_lamellar.name",
@@ -43,7 +43,7 @@
     "id": "ash_cloak",
     "kind": "armor",
     "icon": "armour_travel_cloak",
-    "defense": 58,
+    "defense": 46,
     "stamina": 15,
     "price": 760,
     "name": "item.ash_cloak.name",
@@ -58,5 +58,14 @@
     "price": 45,
     "name": "item.fire_fruit.name",
     "text": "item.fire_fruit.text"
+  },
+  {
+    "id": "furnace_ore",
+    "kind": "ore",
+    "icon": "peaks_stones_spirit_fire_essence",
+    "upgrade_ore": true,
+    "max": 9,
+    "name": "item.furnace_ore.name",
+    "text": "item.furnace_ore.text"
   }
 ]

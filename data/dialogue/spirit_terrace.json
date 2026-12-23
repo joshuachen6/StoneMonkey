@@ -1,0 +1,161 @@
+[
+  {
+    "id": "sister_lan",
+    "starts": [
+      {"if": [{"stage": ["lecture_hall", "complete"], "op": "=="}, {"flag": "terrace.ming", "op": "==", "value": 1}], "node": "alone"},
+      {"if": [{"stage": ["lecture_hall", "complete"], "op": "=="}, {"flag": "terrace.ming", "op": "==", "value": 2}], "node": "together"},
+      {"if": [{"stage": ["lecture_hall", "complete"], "op": "=="}, {"flag": "terrace.ming", "op": "==", "value": 3}], "node": "after_trick"},
+      {"if": [{"stage": ["lecture_hall", "asked"], "op": ">="}], "node": "waiting"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.sister_lan", "text": "dialogue.sister_lan.hello", "next": "ask"},
+      "ask": {
+        "speaker": "speaker.sister_lan",
+        "text": "dialogue.sister_lan.ask",
+        "effects": [{"stage": ["lecture_hall", "asked"]}],
+        "choices": [{"text": "dialogue.sister_lan.ask.choice1", "next": "why"}, {"text": "dialogue.sister_lan.ask.choice2", "next": ""}]
+      },
+      "why": {"speaker": "speaker.sister_lan", "text": "dialogue.sister_lan.why", "next": ""},
+      "waiting": {"speaker": "speaker.sister_lan", "text": "dialogue.sister_lan.waiting", "next": ""},
+      "alone": {"speaker": "speaker.sister_lan", "text": "dialogue.sister_lan.alone", "next": ""},
+      "together": {"speaker": "speaker.sister_lan", "text": "dialogue.sister_lan.together", "next": ""},
+      "after_trick": {"speaker": "speaker.sister_lan", "text": "dialogue.sister_lan.after_trick", "next": ""}
+    }
+  },
+  {
+    "id": "brother_ming",
+    "starts": [
+      {"if": [{"flag": "terrace.ming", "op": "==", "value": 2}], "node": "teacher"},
+      {"if": [{"flag": "terrace.ming", "op": "==", "value": 3}], "node": "bitter"},
+      {"if": [{"stage": ["lecture_hall", "asked"], "op": ">="}], "node": "door"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.brother_ming", "text": "dialogue.brother_ming.hello", "next": ""},
+      "door": {
+        "speaker": "speaker.brother_ming",
+        "text": "dialogue.brother_ming.door",
+        "choices": [
+          {"text": "dialogue.brother_ming.door.choice1", "if": [{"item": "old_coin"}], "next": "coin"},
+          {"text": "dialogue.brother_ming.door.choice2", "effects": [{"fight": "brother_ming"}], "next": "challenge"},
+          {"text": "dialogue.brother_ming.door.choice3", "next": ""}
+        ]
+      },
+      "coin": {
+        "speaker": "speaker.brother_ming",
+        "text": "dialogue.brother_ming.coin",
+        "effects": [{"flag": ["terrace.ming", 2]}, {"flag": ["staff.longer", 1]}, {"stage": ["lecture_hall", "complete"]}, {"message": "message.staff_longer"}],
+        "next": ""
+      },
+      "challenge": {"speaker": "speaker.brother_ming", "text": "dialogue.brother_ming.challenge", "next": ""},
+      "teacher": {"speaker": "speaker.brother_ming", "text": "dialogue.brother_ming.teacher", "next": ""},
+      "bitter": {"text": "dialogue.brother_ming.bitter", "next": ""}
+    }
+  },
+  {
+    "id": "sweeper",
+    "starts": [
+      {"if": [{"stage": ["sweeping_steps", "complete"], "op": "=="}], "node": "after"},
+      {
+        "if": [
+          {"stage": ["sweeping_steps", "asked"], "op": ">="},
+          {"flag": "terrace.swept_low", "op": ">=", "value": 1},
+          {"flag": "terrace.swept_high", "op": ">=", "value": 1},
+          {"flag": "terrace.swept_looters", "op": ">=", "value": 1}
+        ],
+        "node": "done"
+      },
+      {"if": [{"stage": ["sweeping_steps", "asked"], "op": ">="}], "node": "waiting"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.sweeper", "text": "dialogue.sweeper.hello", "next": "ask"},
+      "ask": {"speaker": "speaker.sweeper", "text": "dialogue.sweeper.ask", "effects": [{"stage": ["sweeping_steps", "asked"]}], "next": ""},
+      "waiting": {"speaker": "speaker.sweeper", "text": "dialogue.sweeper.waiting", "next": ""},
+      "done": {
+        "speaker": "speaker.sweeper",
+        "text": "dialogue.sweeper.done",
+        "effects": [{"essence": 300}, {"item": ["straw_bracelet", 1]}, {"stage": ["sweeping_steps", "complete"]}],
+        "next": ""
+      },
+      "after": {"speaker": "speaker.sweeper", "text": "dialogue.sweeper.after", "next": ""}
+    }
+  },
+  {
+    "id": "bell_keeper",
+    "starts": [
+      {"if": [{"stage": ["three_knocks", "complete"], "op": "=="}], "node": "after"},
+      {"if": [{"stage": ["three_knocks", "riddle"], "op": ">="}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.bell_keeper", "text": "dialogue.bell_keeper.hello", "next": "riddle"},
+      "riddle": {"speaker": "speaker.bell_keeper", "text": "dialogue.bell_keeper.riddle", "effects": [{"stage": ["three_knocks", "riddle"]}], "next": ""},
+      "again": {"speaker": "speaker.bell_keeper", "text": "dialogue.bell_keeper.again", "next": ""},
+      "after": {"speaker": "speaker.bell_keeper", "text": "dialogue.bell_keeper.after", "next": ""}
+    }
+  },
+  {
+    "id": "back_gate",
+    "starts": [{"if": [{"stage": ["three_knocks", "riddle"], "op": ">="}, {"flag": "terrace.night", "op": ">=", "value": 1}], "node": "night"}, {"node": "day"}],
+    "nodes": {
+      "day": {
+        "text": "dialogue.back_gate.day",
+        "choices": [{"text": "dialogue.back_gate.day.choice1", "next": "nobody"}, {"text": "dialogue.back_gate.day.choice2", "next": ""}]
+      },
+      "nobody": {"text": "dialogue.back_gate.nobody", "next": ""},
+      "night": {
+        "text": "dialogue.back_gate.night",
+        "choices": [
+          {
+            "text": "dialogue.back_gate.night.choice1",
+            "effects": [{"flag": ["terrace.gate_open", 1]}, {"stage": ["three_knocks", "complete"]}, {"essence": 250}, {"message": "message.three_knocks"}],
+            "next": "open"
+          },
+          {"text": "dialogue.back_gate.night.choice2", "next": "nobody"},
+          {"text": "dialogue.back_gate.night.choice3", "next": ""}
+        ]
+      },
+      "open": {"text": "dialogue.back_gate.open", "next": ""}
+    }
+  },
+  {"id": "back_gate_open", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.back_gate_open.look", "next": ""}}},
+  {
+    "id": "hall_door",
+    "starts": [{"if": [{"stage": ["lecture_hall", "complete"], "op": "=="}], "node": "open"}, {"node": "shut"}],
+    "nodes": {"shut": {"text": "dialogue.hall_door.shut", "next": ""}, "open": {"text": "dialogue.hall_door.open", "next": ""}}
+  },
+  {"id": "patriarch_desk", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.patriarch_desk.look", "next": ""}}},
+  {"id": "ridge_stele", "starts": [{"node": "look"}], "nodes": {"look": {"text": "dialogue.ridge_stele.look", "next": ""}}},
+  {
+    "id": "third_watch_bell",
+    "starts": [
+      {
+        "if": [
+          {"stage": ["lecture_hall", "asked"], "op": ">="},
+          {"flag": "terrace.ming", "op": "==", "value": 0},
+          {"stage": ["three_knocks", "complete"], "op": "=="}
+        ],
+        "node": "ready"
+      },
+      {"node": "bell"}
+    ],
+    "nodes": {
+      "bell": {"text": "dialogue.third_watch_bell.bell", "next": ""},
+      "ready": {
+        "text": "dialogue.third_watch_bell.ready",
+        "choices": [
+          {
+            "text": "dialogue.third_watch_bell.ready.choice1",
+            "effects": [{"flag": ["terrace.ming", 3]}, {"flag": ["staff.longer", 1]}, {"stage": ["lecture_hall", "complete"]}, {"message": "message.staff_longer"}],
+            "next": "ring"
+          },
+          {"text": "dialogue.third_watch_bell.ready.choice2", "next": ""}
+        ]
+      },
+      "ring": {"text": "dialogue.third_watch_bell.ring", "next": ""}
+    }
+  },
+  {"id": "terrace_pupil", "starts": [{"node": "hello"}], "nodes": {"hello": {"speaker": "speaker.pupil", "text": "dialogue.terrace_pupil.hello", "next": ""}}}
+]

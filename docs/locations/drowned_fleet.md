@@ -50,19 +50,19 @@ New type: the **drowned sailor** throws a harpoon on a chain. A hit pulls the pl
 
 | Attack | Windup | Active | Recovery | Damage | What it asks |
 | --- | --- | --- | --- | --- | --- |
-| Saber cut | 26 | 6 | 34 | 29 | Dodge through |
-| Triple cut | 26 | 6, thrice | 46 | 21 each | Wait out all three slashes before countering |
-| Anchor swing | 44 | 10 | 54 | 42 | Move out of the wide marked circle, or dodge through |
-| Boarding charge | 36 | 24 | 48 | 36 | Step aside. It is too long to dodge through. |
-| Ghost volley, phase two | 36 | 4 | 38 | 26 | Weave between or dodge through 3 pulling harpoons |
-| Broadside, phase two | 50 | 12 | 48 | 36 | Stand between the marked lanes |
-| Turn of the tide, phase two | 44 | 8 | 58 | 32 | Both strips reverse. Use them. |
+| Saber cut | 26 | 6 | 34 | 58 | Dodge through |
+| Triple cut | 26 | 6, thrice | 46 | 42 each | Wait out all three slashes before countering |
+| Anchor swing | 44 | 10 | 54 | 84 | Move out of the wide marked circle, or dodge through |
+| Boarding charge | 36 | 24 | 48 | 72 | Step aside. It is too long to dodge through. |
+| Ghost volley, phase two | 36 | 4 | 38 | 52 | Weave between or dodge through 3 pulling harpoons |
+| Broadside, phase two | 50 | 12 | 48 | 72 | Stand between the marked lanes |
+| Turn of the tide, phase two | 44 | 8 | 58 | 64 | Both strips reverse. Use them. |
 
 In phase two a current runs along the north and south rails, three rows each and in opposite directions. It pushes everyone in it by 1 pixel per tick, except the Admiral. The eight rows in the middle stay calm, so he can always be reached.
 
 Stepping onto the main deck starts his first words. The stern rail behind him, `deck_gate`, stays chained until he is settled. The hatch to the hold is on the stern deck, which can be reached from the east without meeting him.
 
-In tests, a careful level 7 player in a coral cloak won 16 of 20 fights against the whole crew, and 20 of 20 after reading the roll.
+In tests (task 9 of the work plan), a careful player with the Half setup wins 15 of 20 fights against the whole crew, and 20 of 20 after reading the roll. Alone, at the expected level on arrival, careful play beats him 10 of 10 and a player who never dodges 0 of 10. The deck crew is four sailors.
 
 ### Ways to settle him
 
@@ -76,6 +76,8 @@ He attacks monkeys on sight, but only aboard the flagship. The fight can be made
 
 The result is stored in `sea.fleet.outcome` as 1, 2 or 3.
 
+**Weakness (Task 7 of the work plan).** If *Word to Shore* is finished, Shen's whistle has called the crew home, and the Admiral fights without his ghost volley, staggers half again as fast, and his blows land at a quarter of their strength.
+
 ### Rewards
 
 | Where | What | How to get it |
@@ -85,7 +87,7 @@ The result is stored in `sea.fleet.outcome` as 1, 2 or 3.
 | `muster_roll` | The names of the crew | On the desk in the hold |
 | `tax_boat` | Zhu's knife, for Pearl Village | In the eastern wreck |
 | `captain_chest` | 60 pearls, 2 peaches | Eastern wreck |
-| `mast_chest` | Cold iron, which pays for one upgrade at any shop, and 25 pearls | Western wreck, with the growing staff laid across the broken hull |
+| `mast_chest` | 50 pearls | Western wreck, with the growing staff laid across the broken hull |
 
 No legendary weapon is found here. The plan keeps those in the Treasury.
 

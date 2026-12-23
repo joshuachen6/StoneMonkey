@@ -47,11 +47,13 @@ The yard is reached by the bridge, the ford or the growing staff, described in [
 - A broken face stays broken (`ridge.faces_broken`), even if the player falls. Coming back, the talk and trick outcomes are still open.
 - In an automatic test at level 7, a careful player wins 20 of 20 in one visit with the pass's gear. One who never dodges wins 0 of 10.
 
+**Weakness (Task 7 of the work plan).** Once the three cold lanterns in [Lantern Pass](lantern_pass.md) are lit, the White Bone Lady fights without her snow night.
+
 ### Rewards
 
 | Where | What | How to get it |
 | --- | --- | --- |
-| `hall_chest` | 80 pearls, 1 cold iron | After any outcome |
+| `hall_chest` | 105 pearls | After any outcome |
 
 ### How it changes
 

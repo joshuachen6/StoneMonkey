@@ -1,0 +1,214 @@
+[
+  {
+    "id": "ninefold_guard",
+    "starts": [{"if": [{"flag": "tushita.gate_open", "op": ">=", "value": 1}], "node": "open"}, {"node": "halt"}],
+    "nodes": {
+      "halt": {
+        "speaker": "speaker.ninefold_guard",
+        "text": "dialogue.ninefold_guard.halt",
+        "choices": [
+          {
+            "text": "dialogue.ninefold_guard.halt.choice1",
+            "if": [{"item": "celestial_pass"}],
+            "effects": [{"flag": ["tushita.gate_open", 1]}],
+            "next": "pass"
+          },
+          {"text": "dialogue.ninefold_guard.halt.choice2", "effects": [{"crime": "minor"}, {"fight": "ninefold_guards"}], "next": "force"},
+          {"text": "dialogue.ninefold_guard.halt.choice3", "next": ""}
+        ]
+      },
+      "pass": {"speaker": "speaker.ninefold_guard", "text": "dialogue.ninefold_guard.pass", "next": ""},
+      "force": {"speaker": "speaker.ninefold_guard", "text": "dialogue.ninefold_guard.force", "next": ""},
+      "open": {"text": "dialogue.ninefold_guard.open", "next": ""}
+    }
+  },
+  {
+    "id": "gold_horn",
+    "starts": [
+      {"if": [{"stage": ["cooling_cistern", "complete"], "op": "=="}, {"flag": "tushita.cistern", "op": "==", "value": 1}], "node": "hates"},
+      {"if": [{"stage": ["cooling_cistern", "complete"], "op": "=="}], "node": "after"},
+      {"if": [{"stage": ["cooling_cistern", "asked"], "op": ">="}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.gold_horn", "text": "dialogue.gold_horn.hello", "effects": [{"stage": ["cooling_cistern", "asked"]}], "next": "again"},
+      "again": {
+        "speaker": "speaker.gold_horn",
+        "text": "dialogue.gold_horn.again",
+        "choices": [
+          {"text": "dialogue.gold_horn.again.choice1", "if": [{"item": "rain_decree"}], "next": "decree"},
+          {"text": "dialogue.gold_horn.again.choice2", "next": ""}
+        ]
+      },
+      "decree": {
+        "speaker": "speaker.gold_horn",
+        "text": "dialogue.gold_horn.decree",
+        "effects": [
+          {"flag": ["tushita.cistern", 2]},
+          {"flag": ["tushita.rain_freed", 1]},
+          {"item": ["star_silver", 1]},
+          {"stage": ["cooling_cistern", "complete"]},
+          {"message": "message.cistern_freed"}
+        ],
+        "next": ""
+      },
+      "after": {"speaker": "speaker.gold_horn", "text": "dialogue.gold_horn.after", "next": ""},
+      "hates": {"text": "dialogue.gold_horn.hates", "next": ""}
+    }
+  },
+  {
+    "id": "cistern_keeper",
+    "starts": [{"if": [{"stage": ["cooling_cistern", "complete"], "op": "=="}], "node": "after"}, {"node": "hello"}],
+    "nodes": {
+      "hello": {
+        "speaker": "speaker.cistern_keeper",
+        "text": "dialogue.cistern_keeper.hello",
+        "choices": [
+          {
+            "text": "dialogue.cistern_keeper.hello.choice1",
+            "effects": [
+              {"flag": ["tushita.cistern", 3]},
+              {"flag": ["tushita.rain_freed", 1]},
+              {"flag": ["tushita.stamped", 1]},
+              {"item": ["star_silver", 1]},
+              {"stage": ["cooling_cistern", "complete"]},
+              {"message": "message.cistern_restamped"}
+            ],
+            "next": "restamped"
+          },
+          {"text": "dialogue.cistern_keeper.hello.choice2", "next": ""}
+        ]
+      },
+      "restamped": {"speaker": "speaker.cistern_keeper", "text": "dialogue.cistern_keeper.restamped", "next": ""},
+      "after": {"speaker": "speaker.cistern_keeper", "text": "dialogue.cistern_keeper.after", "next": ""}
+    }
+  },
+  {
+    "id": "cistern_valve",
+    "starts": [{"if": [{"stage": ["cooling_cistern", "complete"], "op": "=="}], "node": "done"}, {"node": "valve"}],
+    "nodes": {
+      "valve": {
+        "text": "dialogue.cistern_valve.valve",
+        "choices": [
+          {
+            "text": "dialogue.cistern_valve.valve.choice1",
+            "effects": [
+              {"flag": ["tushita.cistern", 1]},
+              {"flag": ["tushita.hot", 1]},
+              {"flag": ["tushita.rain_freed", 1]},
+              {"stage": ["cooling_cistern", "complete"]},
+              {"message": "message.cistern_broken"}
+            ],
+            "next": "broken"
+          },
+          {"text": "dialogue.cistern_valve.valve.choice2", "next": ""}
+        ]
+      },
+      "broken": {"text": "dialogue.cistern_valve.broken", "next": ""},
+      "done": {"text": "dialogue.cistern_valve.done", "next": ""}
+    }
+  },
+  {
+    "id": "furnace_vents",
+    "starts": [{"if": [{"flag": "tushita.hot", "op": ">=", "value": 1}, {"flag": "tushita.vents_shut", "op": "==", "value": 0}], "node": "hot"}, {"node": "cold"}],
+    "nodes": {
+      "hot": {
+        "text": "dialogue.furnace_vents.hot",
+        "choices": [
+          {"text": "dialogue.furnace_vents.hot.choice1", "effects": [{"flag": ["tushita.vents_shut", 1]}, {"message": "message.vents_shut"}], "next": ""},
+          {"text": "dialogue.furnace_vents.hot.choice2", "next": ""}
+        ]
+      },
+      "cold": {"text": "dialogue.furnace_vents.cold", "next": ""}
+    }
+  },
+  {
+    "id": "silver_horn",
+    "starts": [
+      {"if": [{"stage": ["spoiled_batches", "complete"], "op": "=="}], "node": "after"},
+      {"if": [{"item": "good_pill"}, {"flag": "tushita.imps_1", "op": ">=", "value": 1}, {"flag": "tushita.imps_2", "op": ">=", "value": 1}], "node": "pill"},
+      {"if": [{"stage": ["spoiled_batches", "asked"], "op": ">="}], "node": "again"},
+      {"node": "hello"}
+    ],
+    "nodes": {
+      "hello": {"speaker": "speaker.silver_horn", "text": "dialogue.silver_horn.hello", "effects": [{"stage": ["spoiled_batches", "asked"]}], "next": ""},
+      "again": {"speaker": "speaker.silver_horn", "text": "dialogue.silver_horn.again", "next": ""},
+      "pill": {
+        "speaker": "speaker.silver_horn",
+        "text": "dialogue.silver_horn.pill",
+        "effects": [{"item": ["good_pill", -1]}, {"essence": 350}, {"item": ["ninth_turn_gourd", 1]}, {"stage": ["spoiled_batches", "complete"]}],
+        "next": ""
+      },
+      "after": {"speaker": "speaker.silver_horn", "text": "dialogue.silver_horn.after", "next": ""}
+    }
+  },
+  {
+    "id": "good_pill",
+    "starts": [{"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.good_pill.look",
+        "choices": [
+          {
+            "text": "dialogue.good_pill.look.choice1",
+            "effects": [{"flag": ["tushita.pill", 1]}, {"item": ["good_pill", 1]}, {"stage": ["spoiled_batches", "asked"]}],
+            "next": ""
+          },
+          {
+            "text": "dialogue.good_pill.look.choice2",
+            "effects": [{"flag": ["tushita.pill", 2]}, {"crime": "minor"}, {"item": ["immortal_peach", 1]}, {"message": "message.pill_stolen"}],
+            "next": ""
+          },
+          {"text": "dialogue.good_pill.look.choice3", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "sweet_grass",
+    "starts": [{"node": "look"}],
+    "nodes": {
+      "look": {
+        "text": "dialogue.sweet_grass.look",
+        "choices": [
+          {"text": "dialogue.sweet_grass.look.choice1", "effects": [{"flag": ["tushita.grass_taken", 1]}, {"item": ["sweet_grass", 1]}], "next": ""},
+          {"text": "dialogue.sweet_grass.look.choice2", "next": ""}
+        ]
+      }
+    }
+  },
+  {
+    "id": "green_ox",
+    "starts": [{"node": "asleep"}],
+    "nodes": {
+      "asleep": {
+        "text": "dialogue.green_ox.asleep",
+        "effects": [{"stage": ["the_snare", "asked"]}],
+        "choices": [
+          {
+            "text": "dialogue.green_ox.asleep.choice1",
+            "if": [{"item": "sweet_grass"}],
+            "effects": [
+              {"item": ["sweet_grass", -1]},
+              {"flag": ["tushita.ox", 2]},
+              {"essence": 300},
+              {"flag": ["cloud.farther", 1]},
+              {"stage": ["the_snare", "complete"]},
+              {"message": "message.ox_led_home"}
+            ],
+            "next": "home"
+          },
+          {"text": "dialogue.green_ox.asleep.choice2", "effects": [{"fight": "green_ox"}], "next": "wake"},
+          {"text": "dialogue.green_ox.asleep.choice3", "next": ""}
+        ]
+      },
+      "home": {"text": "dialogue.green_ox.home", "next": ""},
+      "wake": {"text": "dialogue.green_ox.wake", "next": ""}
+    }
+  },
+  {
+    "id": "ox_home",
+    "starts": [{"if": [{"flag": "tushita.ox", "op": "==", "value": 1}], "node": "sore"}, {"node": "content"}],
+    "nodes": {"sore": {"text": "dialogue.ox_home.sore", "next": ""}, "content": {"text": "dialogue.ox_home.content", "next": ""}}
+  }
+]

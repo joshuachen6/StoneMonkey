@@ -36,7 +36,7 @@ None.
 
 | Where | What | How to get it |
 | --- | --- | --- |
-| `hermit_chest` | Hermit's coin: 15% more essence | Free |
+| `hermit_chest` | Hermit's coin: 15% more essence, which no shop charm gives | Free |
 
 ### How it changes
 

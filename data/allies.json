@@ -1,0 +1,11 @@
+[
+  {"id": "fisher_gao", "name": "ally.fisher_gao", "sprite": "fisher", "bosses": ["catfish_demon", "catfish_deceived"],
+   "if": [{"flag": "river.fisher.favor"}], "hp": 110, "damage": 7, "every": 100,
+   "joins": "ally.fisher_gao.joins", "down": "ally.fisher_gao.down"},
+  {"id": "rogue_xu", "name": "ally.rogue_xu", "sprite": "rogue", "bosses": ["thunder_general"],
+   "if": [{"flag": "sky.rogues.allied"}], "hp": 200, "damage": 14, "every": 100,
+   "joins": "ally.rogue_xu.joins", "down": "ally.rogue_xu.down"},
+  {"id": "retired_star", "name": "ally.retired_star", "sprite": "retired_star", "bosses": ["erlang_shen"],
+   "if": [{"flag": "sky.star.testify"}], "hp": 240, "damage": 16, "every": 100,
+   "joins": "ally.retired_star.joins", "down": "ally.retired_star.down"}
+]

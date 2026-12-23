@@ -82,11 +82,12 @@ TEST_CASE("Pearl Tax outcome carries into Dragon Palace: gate barred, Xie in cou
         killGroup(g, "gate_guards");
         CHECK_FALSE(g.objectActive(npc(g, "palace_gate")));
     }
-    {   // Talk outcome: gate open, Xie stands in Royal Court and gifts cold iron
+    {   // Talk outcome: gate open, Xie stands in Royal Court and gives the player his old pay
         Game g = inDeep(2);
         CHECK_FALSE(g.objectActive(npc(g, "palace_gate")));
+        int pearls = g.character().pearls;
         go(g, 84, 26); use(g, "court_xie"); finish(g);
-        CHECK(g.character().count("cold_iron") == 1);
+        CHECK(g.character().pearls == pearls + 60);
     }
     {   // Trick outcome: disgraced Xie waits in the Night Market and can be paid off or fought
         Game g = inDeep(3);
@@ -272,6 +273,21 @@ TEST_CASE("Palace Forge upgrades to +5, and levels 4 and 5 require cold iron rat
     CHECK(g.character().count("cold_iron") == 0);
 }
 
+TEST_CASE("each master forge takes only its own act's material past +3") {
+    for (auto [shop, own] : {std::pair{"palace_forge", "cold_iron"}, {"cloud_market", "star_silver"}, {"furnace_forge", "furnace_ore"}}) {
+        CAPTURE(shop);
+        Game g = arena(); auto& c = D::character(g);
+        c.pearls = 5000; c.items.push_back({"iron_staff", 1, 3});
+        for (auto ore : {"cold_iron", "star_silver", "furnace_ore"}) if (std::string(ore) != own) c.items.push_back({ore, 1, 0});
+        D::openShop(g, shop);
+        CHECK_FALSE(g.upgrade("iron_staff"));            // another act's material does not pay
+        c.items.push_back({own, 1, 0});
+        CHECK(g.upgrade("iron_staff"));
+        CHECK(c.find("iron_staff")->upgrade == 4);
+        CHECK(c.count(own) == 0);
+    }
+}
+
 TEST_CASE("Vault Warden's unique attacks: inward-safe ring, 4-way cross, retargeting drops, and 8-way jade nova") {
     auto forceAttack = [](Game& g, Enemy& e, const char* id, Vec2 facing) {
         e.state = Enemy::Attack; e.attack = &content().attacks.at(id); e.t = 0; e.hitsDone = 0;
@@ -326,10 +342,7 @@ TEST_CASE("the Vault Warden can be defeated by careful play with late-sea gear, 
         int won = 0, died = 0, timeout = 0;
         for (int i = 0; i < n; i++) {
             Game g = inDeep(2, 1, nullptr, 17 + i * 31);
-            auto& c = D::character(g);
-            c.level = 9; c.vitality = 4; c.strength = 4;
-            c.items.push_back({"reef_staff", 1, 2}); c.weapon = "reef_staff";
-            c.items.push_back({"admirals_coat", 1, 1}); c.armor = "admirals_coat";
+            equip(g, bossSetup("vault_warden", "half"));
             g.enterMap("treasury", "from_palace"); step(g, 1 + i % 10 * 7);
             go(g, 20, 14); use(g, "warden_npc"); say(g, "Trial of Arms"); step(g, 2 + i % 10 * 11);
             D::player(g).hp = g.maxHealth();
@@ -360,10 +373,10 @@ TEST_CASE("the regalia and sea armors apply their distinct passive perks") {
     CHECK(g.equip("golden_chain_mail"));
     CHECK(g.defense() == doctest::Approx(56));
     CHECK(g.equip("dragon_armor"));
-    CHECK(g.defense() == doctest::Approx(54));
+    CHECK(g.defense() == doctest::Approx(44));
     CHECK(g.charms(&ItemDef::airTicks) == 0);
     CHECK(g.equip("cloud_boots"));
-    CHECK(g.charms(&ItemDef::airTicks) == doctest::Approx(12));
+    CHECK(g.charms(&ItemDef::airTicks) == doctest::Approx(24));
     CHECK(g.charms(&ItemDef::fallSaving) == doctest::Approx(.67f));
 }
 
@@ -566,15 +579,126 @@ TEST_CASE("theft brings guards, then reinforcements, and more for every further 
     }
     int won = 0, idle = 0;
     for (int careful : {1, 0}) for (int seed = 0; seed < 10; seed++) {
-        Game g = inDeep(2, 1, nullptr, 100 + seed); auto& c = D::character(g);
-        c.level = 9; c.vitality = 4; c.strength = 4;
-        c.items.push_back({"reef_staff", 1, 2}); c.weapon = "reef_staff"; c.items.push_back({"admirals_coat", 1, 1}); c.armor = "admirals_coat";
+        Game g = inDeep(2, 1, nullptr, 100 + seed);
+        equip(g, arrival("deep_sea"));
         g.enterMap("treasury", "from_palace"); step(g, 1); D::player(g).hp = g.maxHealth();
         use(g, "rack_mail"); say(g, "Pry the seal"); finish(g);
         Bot bot;
         for (int i = 0; i < 60 * 240 && g.player().state != Player::Dead; i++) { Input in = bot.think(g); if (!careful) in.dodge = false; g.update(in); if (awake(g) == 0) break; }
         if (g.player().state != Player::Dead && awake(g) == 0) (careful ? won : idle)++;
     }
-    MESSAGE("both waves, level 9: careful play wins " << won << "/10, never dodging " << idle << "/10");
+    MESSAGE("both waves, level " << arrival("deep_sea")["level"] << ": careful play wins " << won << "/10, never dodging " << idle << "/10");
     CHECK(won >= 5);
+}
+
+// ---------------------------------------------------------------- task 5: upgrades that last, traits
+
+static Game withStaff(const char* staff, int upgrade = 0) {
+    Game g = arena(); auto& c = D::character(g);
+    c.items.push_back({staff, 1, upgrade}); c.weapon = staff;
+    return g;
+}
+// One swing at a tiger standing right in front; what the swing was and how it left the tiger.
+struct Swing { const AttackDef* attack = nullptr; float stagger = 0; int wet = 0; int ticks = 0; };
+static Swing swingAt(const char* staff, bool heavy) {
+    Game g = withStaff(staff);
+    g.spawn("tiger", g.player().pos + Vec2{18, 0});
+    Input in; in.aim = {1, 0}; (heavy ? in.heavy : in.light) = true;
+    Swing s; g.update(in); s.attack = g.player().attack;
+    for (int t = 1; t < 120 && g.player().state == Player::Attack; t++) g.update({});
+    for (int t = 0; t < 120 && g.player().state != Player::Free; t++) g.update({});
+    g.enemies().each([&](const Enemy& e) { s.stagger = e.stagger; s.wet = e.wet; });
+    return s;
+}
+
+TEST_CASE("each staff trait changes the swing as its table says") {
+    auto& light = content().attacks.at("player_light"); auto& heavy = content().attacks.at("player_heavy");
+    REQUIRE(content().items.at("temple_staff").trait == "reach");
+    REQUIRE(content().items.at("reef_staff").trait == "quick");
+    REQUIRE(content().items.at("iron_staff").trait == "heavy");
+    REQUIRE(content().items.at("scythe_staff").trait == "sweep");
+    REQUIRE(content().items.at("ebb_tide_staff").trait == "soak");
+    SUBCASE("reach: attack shapes 15% longer") {
+        auto s = swingAt("temple_staff", false);
+        CHECK(s.attack->reach == doctest::Approx(light.reach * 1.15f));
+        CHECK(swingAt("temple_staff", true).attack->reach == doctest::Approx(heavy.reach * 1.15f));
+        CHECK(swingAt("iron_staff", false).attack->reach == doctest::Approx(light.reach));
+    }
+    SUBCASE("quick: light windup and recovery 3 ticks shorter") {
+        auto quick = swingAt("reef_staff", false);
+        CHECK(quick.attack->windup == light.windup - 3); CHECK(quick.attack->recovery == light.recovery - 3);
+        CHECK(swingAt("reef_staff", true).attack->windup == heavy.windup);   // heavy swings are unchanged
+        CHECK(swingAt("iron_staff", false).attack->windup == light.windup);
+    }
+    SUBCASE("heavy: 40% more stagger per hit") {
+        auto hard = swingAt("iron_staff", false), plain = swingAt("scythe_staff", false);
+        REQUIRE(plain.stagger > 0);
+        CHECK(hard.stagger - plain.stagger == doctest::Approx(light.stagger * .4f));   // the meter drains the same in both
+    }
+    SUBCASE("sweep: light attack arc 30% wider") {
+        CHECK(swingAt("scythe_staff", false).attack->degrees == doctest::Approx(light.degrees * 1.3f));
+        CHECK(swingAt("scythe_staff", true).attack->degrees == doctest::Approx(heavy.degrees));
+    }
+    SUBCASE("soak: heavy attacks make the target wet") {
+        CHECK(content().playerAttack("player_heavy", "soak").element == "water");
+        CHECK(content().playerAttack("player_light", "soak").element.empty());
+        CHECK(swingAt("ebb_tide_staff", true).wet > 0);
+        CHECK(swingAt("iron_staff", true).wet == 0);
+    }
+}
+
+TEST_CASE("upgrade prices follow the item") {
+    Game g = withStaff("iron_staff");
+    auto& items = content().items;
+    CHECK(g.upgradeCost(items.at("iron_staff"), 1) == 25);    // 90 x 0.3 = 27, to the nearest 5 is 25
+    CHECK(g.upgradeCost(items.at("iron_staff"), 3) == 80);    // 81
+    CHECK(g.upgradeCost(items.at("star_iron_staff"), 2) == 385);   // 640 x 0.6 = 384
+    int dearest = 0;   // a reward with no price counts as the dearest staff sold
+    for (auto& [id, s] : content().shops) for (auto& e : s.stock) if (items.at(e.item).kind == "weapon") dearest = std::max(dearest, e.price ? e.price : items.at(e.item).price);
+    CHECK(g.upgradeCost(items.at("jawbone_staff"), 1) == std::max(25, (int)std::lround(dearest * .3 / 5) * 5));
+    D::openShop(g, "pearl_merchant");
+    D::character(g).pearls = 1000;
+    CHECK(g.upgradePrice("iron_staff") == g.upgradeCost(items.at("iron_staff"), 1));
+    CHECK(g.upgrade("iron_staff")); CHECK(g.character().pearls == 1000 - 25);
+}
+
+TEST_CASE("an early staff at +3 keeps up with the next one, which still ends stronger") {
+    std::vector<const ItemDef*> sold;
+    for (auto& [id, s] : content().shops) for (auto& e : s.stock) {
+        auto& d = content().items.at(e.item);
+        if (d.kind == "weapon" && std::find(sold.begin(), sold.end(), &d) == sold.end()) sold.push_back(&d);
+    }
+    std::sort(sold.begin(), sold.end(), [](auto* a, auto* b) { return a->multiplier < b->multiplier; });
+    REQUIRE(sold.size() >= 3);
+    for (size_t i = 0; i + 1 < sold.size(); i++) {
+        CAPTURE(sold[i]->id); CAPTURE(sold[i + 1]->id);
+        float early = sold[i]->multiplier + 3 * Game::UPGRADE_MULTIPLIER;
+        CHECK(early >= sold[i + 1]->multiplier);
+        CHECK(sold[i + 1]->multiplier + 3 * Game::UPGRADE_MULTIPLIER > early);
+    }
+}
+
+TEST_CASE("a master forge moves upgrades between items of a kind, for a quarter of their price") {
+    Game g = withStaff("iron_staff", 3); auto& c = D::character(g);
+    c.items.push_back({"scythe_staff", 1, 0}); c.items.push_back({"field_mail", 1, 2});
+    c.pearls = 1000;
+    D::openShop(g, "pearl_merchant");                       // an ordinary shop cannot
+    CHECK(g.transferPrice("iron_staff", "scythe_staff") == 0);
+    CHECK_FALSE(g.transfer("iron_staff", "scythe_staff"));
+    g.closeTop();
+    D::openShop(g, "palace_forge");
+    CHECK(g.transferPrice("iron_staff", "field_mail") == 0);   // never between kinds
+    CHECK_FALSE(g.transfer("iron_staff", "field_mail"));
+    int full = 0;
+    for (int l = 1; l <= 3; l++) full += g.upgradeCost(content().items.at("scythe_staff"), l);
+    int price = g.transferPrice("iron_staff", "scythe_staff");
+    CHECK(price == (int)std::lround(full * .25 / 5) * 5);   // the forge has no discount for this player
+    CHECK(g.transfer("iron_staff", "scythe_staff"));
+    CHECK(c.pearls == 1000 - price);
+    CHECK(c.find("scythe_staff")->upgrade == 3);
+    CHECK(c.find("iron_staff")->upgrade == 0);              // the old staff keeps its base value at +0
+    CHECK_FALSE(g.transfer("iron_staff", "scythe_staff"));  // nothing left to move
+    for (auto& i : c.items) if (i.id == "field_mail") i.upgrade = 4;
+    c.items.push_back({"scale_armor", 1, 2});
+    CHECK(g.transferPrice("field_mail", "scale_armor") == 0);   // the total may not pass +5
 }

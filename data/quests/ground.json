@@ -66,7 +66,7 @@
     ]
   },
   {
-    "id": "barn_bell",
+    "id": "barn_bell", "on": [{"event": "quest_stage", "id": "barn_bell.complete", "effects": [{"item": ["cold_iron", 1]}]}],
     "name": "quest.barn_bell.name",
     "act": 1,
     "stages": [

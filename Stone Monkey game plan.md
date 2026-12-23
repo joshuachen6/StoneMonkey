@@ -8,16 +8,19 @@ This document specifies how Stone Monkey is built: its systems, data, limits and
 
 **The game:** a 2D top-down action RPG set after *Journey to the West*. A newborn stone monkey grows stronger to protect Flower Fruit Mountain, through dodge-based combat, open exploration and quests with several solutions.
 
-| Content | First playable version | First release |
-| --- | --- | --- |
-| Ground regions | 1 (river region) | 3 |
-| Sea regions | 0 | 2 (Upper Sea, Deep Sea) |
-| Sky regions | 0 | 2 (Outer Heaven, Inner Heaven) |
-| Bosses | 1 (catfish demon) | 7 |
-| Minion types | 3 | 10 |
-| Quests | 1 with 3 outcomes | 20 |
-| Powers | 1 | 4 |
-| Endings | 0 | 3 |
+| Content | First playable version | First release (planned) | Built today |
+| --- | --- | --- | --- |
+| Ground regions | 1 (river region) | 3 | 6: Flower Fruit Mountain, Stone Ferry, Cracked Plain, White Bone Ridge, the Burning West, Spirit Terrace |
+| Sea regions | 0 | 2 (Upper Sea, Deep Sea) | 3: Upper Sea, Deep Sea, Black Water Mouth |
+| Sky regions | 0 | 2 (Outer Heaven, Inner Heaven) | 3: Outer Heaven, Inner Heaven, Tushita Palace |
+| Bosses | 1 (catfish demon) | 7 | 11 main bosses, 16 with the optional ones |
+| Elite types | – | – | 15 |
+| Minion types | 3 | 10 | 23 |
+| Quests | 1 with 3 outcomes | 20 | 36: 11 main, 25 side |
+| Powers | 1 | 4 | 2: growing staff, cloud |
+| Endings | 0 | 3 | 5 epilogue endings for who rules the mountain: free king, ally of Heaven or the sea, vassal of Heaven or the sea |
+
+The "Built today" column is printed by `tools/count_content.py`, from `data/` and `maps/`. It also counts 154 attacks, 92 items, 10 shops, 269 dialogues and 2,478 English text strings.
 
 **Out of scope for the first release:** multiplayer, voice acting, crafting, randomly generated maps, a physics engine, a custom map editor, and seamless travel between regions.
 
@@ -37,11 +40,11 @@ This document specifies how Stone Monkey is built: its systems, data, limits and
 | --- | --- | --- |
 | Language | C++17 | High: affects all code |
 | Platforms | Windows, Mac and Linux | Medium |
-| Art | Pixel art, 16-pixel tiles, 640×360 internal resolution | High: affects all art and maps |
+| Art | Pixel art, 32-pixel tiles drawn at 1280×720 (the logic works in 16-unit tiles on a 640×360 view, drawn at twice the size) | High: affects all art and maps |
 | Input | Keyboard and mouse, plus controller | Low if built in from the start |
 | Death | Return to the last shrine and keep all items | Low |
 | Story deadline | Staged pressure, with no game-ending timer | Medium: affects main quests |
-| World sizes | 3 large ground regions, plus 2 medium regions each for sea and sky | Low until milestone 6 |
+| World sizes | 3 large ground regions, plus 2 medium regions each for sea and sky. Built: 6 ground, 3 sea and 3 sky regions, the largest 128 × 128 tiles | Low until milestone 6 |
 
 ## 3. Architecture
 
@@ -105,7 +108,7 @@ Only one map is loaded at a time. Each region is one continuous map containing i
 | Map type | Maximum size (tiles) | Enemies return |
 | --- | --- | --- |
 | Ground region | 192 × 192 | When the player rests at a shrine |
-| Sea or sky region | 128 × 128 (two per world) | When the player rests at a shrine |
+| Sea or sky region | 128 × 128 (three per world today) | When the player rests at a shrine |
 | Interior | 40 × 24 | With its region |
 | Encounter | 48 × 32 | New each time |
 
@@ -238,6 +241,8 @@ The player is always in exactly one state. Attacks cannot be cancelled once star
 | Dodge | 0 | 15 invincible | 9 | 25 | – |
 | Eat a peach | 36, then heals | – | 9 | 0 | – |
 
+A peach heals 50 health or 45% of maximum health, whichever is more. The player carries at most 5 (task 9 of `docs/work_plan.md`: with 9, a player who never dodged could heal through any fight).
+
 - **Stamina:** starts at 100 and refills at 35 per second, beginning 36 ticks after the last use. Sprinting costs 12 per second.
 - **Input buffer:** a button pressed up to 9 ticks early still counts, so controls feel responsive.
 - **One hit per swing:** each attack can damage a given target only once.
@@ -337,9 +342,9 @@ essence to next level = round(100 × level ^ 1.5)     level 1: 100     level 5: 
 
 | Stat | Per point | Also used for |
 | --- | --- | --- |
-| Vitality | +10 health (starts at 100) | – |
+| Vitality | +15 health (starts at 100) | – |
 | Endurance | +5 stamina (starts at 100) | – |
-| Strength | +3% attack damage | Moving heavy obstacles |
+| Strength | +5% attack damage | Moving heavy obstacles |
 | Spirit | +5 spirit (starts at 50) | Dialogue checks |
 
 Spirit is spent on powers. Each power works in fights and in the world, so quests can check for it.
@@ -347,8 +352,8 @@ Spirit is spent on powers. Each power works in fights and in the world, so quest
 | Power | In combat | In the world | Earned from |
 | --- | --- | --- | --- |
 | Growing staff | Long sweep that clears minions | Cross gaps, press distant switches | First boss |
-| Hair clones | Distract minions | Create a diversion | Teacher |
-| Transformation | Counter one kind of attack | Sneak in, impersonate | Artifact |
+| Hair clones | Distract minions | Create a diversion | Teacher (not built yet) |
+| Transformation | Counter one kind of attack | Sneak in, impersonate | Artifact (not built yet) |
 | Cloud | Fast repositioning | Fast travel, reach Heaven | Main quest |
 
 **Equipment:** one staff, one armor and two charms. Items are defined once in data. The inventory stores only an item ID, a count and an upgrade level (0–5).
@@ -364,6 +369,46 @@ price = base price × (1 − reputation / 400)     from 25% off at 100 to 12.5% 
 - **Trust:** reach 40 `dragon` reputation and complete a favor.
 - **Trial:** defeat the weapon’s guardian in a formal duel.
 - **Theft:** break into the Treasury. This works at any time, but costs 60 `dragon` reputation, which usually turns the palace hostile.
+
+### Expected levels
+
+The level a player is expected to have on arriving in each region: the level of the Half setup there, a player who has done the least helpful half of the side quests before it, with the best gear its pearls buy. `tools/economy.py --write-setups` works these out from the data into `tests/setups.json`, and every fight test for minions and elites uses them. A test fails if the file is out of date with the data.
+
+| Region | Level on arrival | Gear |
+| --- | --- | --- |
+| The river | 1 | Wooden staff +0, Red robe +0 |
+| Cracked Plain | 5 | Iron staff +3, Fish-scale armor +2 |
+| Spirit Terrace | 5 | Iron staff +3, Fish-scale armor +2 |
+| White Bone Ridge | 6 | Scythe staff +3, Farmer's mail +3 |
+| Upper Sea | 7 | Pilgrim's iron staff +3, Farmer's mail +3 |
+| Deep Sea | 9 | Reef staff +3, Admiral's coat +2 |
+| Black Water Mouth | 11 | Reef staff +5, Dragon-scale armor +4 |
+| Outer Heaven | 11 | Reef staff +5, Dragon-scale armor +5 |
+| Inner Heaven | 12 | Star-Iron Staff +4, Dragon-scale armor +5 |
+| Tushita Palace | 12 | Star-Iron Staff +4, Dragon-scale armor +5 |
+| The Reckoning | 13 | Star-Iron Staff +5, Deep-sea cloak +5 |
+
+### Balancing by side quests
+
+Every main boss is measured against three setups from `tests/setups.json`: **Half** (the least helpful half of the side quests before it done), **Quarter** and **None**. A setup's flags bring the weaknesses and allies its side quests earn. `tests/test_boss_balance.cpp` holds each boss to these targets, and `tests/test_side.cpp` checks that each main boss's weakness, found in side content, raises careful play's lowest health by at least 15 points. Elites and hunters are measured in `tests/test_elite_balance.cpp`, and the sea's fights in `tests/test_sea_balance.cpp`, all at Normal difficulty.
+
+| Setup | Careful play | Never dodging | Perfect play |
+| --- | --- | --- | --- |
+| Half | Wins 8 in 10 or more, lowest health 25% to 50% | Wins 1 in 10 or fewer | Always wins |
+| Quarter | Wins 2 in 10 or fewer | Never wins | Wins half the time or more |
+| None | Wins 1 in 10 or fewer | Never wins | Wins 3 in 10 or more |
+
+The Half targets are mostly met. The Quarter and None targets are not: the setups differ by little more than a weakness and an upgrade, so their results stay close to Half's (see the task 11 report).
+
+### Upgrades and traits
+
+- **An upgrade level** adds 0.12 to a staff's damage multiplier or 4 to an armor's defense, up to +5.
+- **Its price** follows the item: `max(25, round(base price × 0.3 × next level))`, rounded to the nearest 5 pearls. Items with no price use the dearest item of the same kind sold anywhere. Reputation discounts apply.
+- **Levels +4 and +5** also need the act's material at its master forge: `cold_iron` at the Palace Forge, `star_silver` at the Cloud Market and `furnace_ore` at the Furnace. The main path gives at most one of each.
+- **Upgrades carry over:** a master forge moves an item's levels to another item of the same kind for 25% of the target's upgrade cost.
+- **The regalia ceiling:** no item sold in a shop has a higher base value than the regalia piece of its slot. The content checker enforces this.
+- **Each staff has one trait:** `reach` (shapes 15% longer), `quick` (light attack windup and recovery 3 ticks shorter), `heavy` (40% more stagger), `sweep` (light arc 30% wider) or `soak` (heavy attacks make the target wet). Armor has none.
+- **A peach** heals 50 health or 45% of maximum health, whichever is more. The player carries at most 5.
 
 ## 11. Saving
 
@@ -443,10 +488,24 @@ Each milestone must pass its test before the next begins. Placeholder shapes are
 | 2 | World | Tiled maps, collision, camera, scroll map, 1 encounter | The player can travel from the mountain to town and survive an ambush |
 | 3 | Quest core | Dialogue, flags, reputation, quests, saving | All 3 outcomes of The Stolen River work after a save and reload |
 | 4 | Growth | Levels, inventory, equipment, ground shop, growing staff | A level 5 player beats the elite in clearly fewer hits than at level 1 |
-| 5 | First playable version | Final-quality art, sound and menus for 1 region | 5 new players finish it without help |
+| 5 | First playable version | Final-quality art, sound and menus for 1 region | 5 new players finish it without help (**not yet done**: no playtest with new players has been run; see `docs/playtest_guide.md`) |
 | 6 | Sea world | Currents, 2 regions, 2 settlements, 2 bosses, 6 quests | The sea story can be finished with each of its 3 rulers |
 | 7 | Sky world | Drifting clouds, warrants, 2 regions, 3 settlements, 2 bosses, 6 quests | The rain story can be finished by exposing, bargaining or rebelling |
 | 8 | First release | 2 more ground regions, remaining powers and bosses, endings | The first-release list in section 1 is complete and performance targets are met |
+
+### The areas added by the work plan
+
+`docs/work_plan.md` added three areas, each with its own document in `docs/locations/`: **Spirit Terrace** (a ground region: the ruined school on the Mountain of Mind and Heart, reached by the scroll map), **Black Water Mouth** (a sea region, home of the optional boss Tuolong) and **Tushita Palace** (a sky region above the Celestial Court, with the optional Green Ox).
+
+### Documents that extend this plan
+
+| Document | What it adds |
+| --- | --- |
+| `docs/the_ascent.md` | The sky chapter: the three ways up, the Regalia of the Four Seas, the cloud sea |
+| `docs/patrons_and_price.md` | Heaven's and the Dragon King's help, and what it costs |
+| `docs/the_reckoning.md` | The last act: the Burning Night, the finale and the epilogue |
+| `docs/story_decisions.md` | How the story's open choices were settled |
+| `docs/locations/` | One document per location |
 
 ## 15. Risks and open questions
 

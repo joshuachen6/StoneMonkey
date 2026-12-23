@@ -25,6 +25,8 @@ The Underworld's door on the ground: Ox-Head and Horse-Face keep a line across t
 
 Every approach ends the list (`reck.list` = 2). If Millet Cross is still besieged when it ends, Auntie Sui has already died in the siege.
 
+**Weakness (Task 7 of the work plan).** If the column was taken in, Headman Wu's people have hidden the Judge's seal ink among their bundles: he fights without his seal.
+
 ## Plan checklist
 
 | Requirement | Met? | How |

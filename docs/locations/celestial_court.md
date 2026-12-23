@@ -29,7 +29,7 @@ The Hall of Heaven on its golden isle, with crane statues, dragon pillars, and o
 | Taibai Jinxing, `taibai` | Peace, which is expensive | Offers the title `celestial_title` and rain: `heaven.debt` +4, the bargain ending of the rain |
 | Attendant of Blessings | Grateful customers | Shop `blessings`: three blessings, each a point of Heaven's debt and five of infamy. They stop working while Heaven's blessings are suspended. |
 | Envoy Min of the West Sea, `envoy_min` | The stolen regalia back | Takes back stolen pieces (each pleases the palace). When both debts are 4 or more, brings the Summons: defend the Dragon King, testify against him, or refuse. |
-| Old Star Ling, `retired_star` | His chart | *The Retired Star*: bring the `star_chart` from the hidden isle and he testifies |
+| Old Star Ling, `retired_star` | His chart | *The Retired Star*: bring the `star_chart` from the hidden isle and he testifies, and gives one `star_silver` |
 | Court guards and a golden guard | Bows | Fight at warrant 2; the golden guard (`heaven_elite`) at 3 |
 
 ### Enemies

@@ -49,7 +49,7 @@ At 0 or less the monkey is cleared: the regalia comes back with its upgrades and
 | --- | --- | --- |
 | Censor Wen | The law, followed exactly | Holds the trial |
 | Taibai Jinxing | A quiet verdict | Speaks for the prosecution |
-| Erlang Shen | A fair fight, if possible | Heaven's Champion |
+| Erlang Shen | A fair fight, if possible | Heaven's Champion. If the retired star testified, the star stands beside the monkey in the fight (240 health, a 16-damage blow every 100 ticks): fair, the star says, because the court brought a champion. If the rain decree was found (*The Misfiled Village*), Erlang has read it and fights without his cutting blow, and 30% softer |
 
 ### Enemies
 

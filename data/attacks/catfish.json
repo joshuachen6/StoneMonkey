@@ -1,14 +1,14 @@
 [
   { "id": "catfish_slap", "anim": "attack_palm", "mark": true, "shape": { "type": "lane", "reach": 50, "width": 30 },
-    "windup": 38, "active": 7, "recovery": 48, "damage": 24, "knockback": 4, "cooldown": 90, "weight": 4, "range": [0, 48], "phase": 1 },
+    "windup": 38, "active": 7, "recovery": 48, "damage": 43, "knockback": 4, "cooldown": 90, "weight": 4, "range": [0, 48], "phase": 1 },
   { "id": "catfish_tail_sweep", "anim": "attack_slam", "mark": true, "shape": { "type": "arc", "reach": 72, "degrees": 160 },
-    "windup": 48, "active": 8, "recovery": 72, "damage": 35, "knockback": 6, "cooldown": 300, "weight": 3, "range": [0, 80], "phase": 1 },
+    "windup": 48, "active": 8, "recovery": 72, "damage": 63, "knockback": 6, "cooldown": 300, "weight": 3, "range": [0, 80], "phase": 1, "then": ["catfish_slap"], "then_after": 6 },
   { "id": "catfish_charge", "anim": "attack_dash", "mark": true, "shape": { "type": "lane", "reach": 30, "width": 26 },
-    "windup": 46, "active": 15, "recovery": 60, "damage": 28, "knockback": 6, "cooldown": 260, "weight": 3, "range": [60, 170], "lunge": 7 },
+    "windup": 46, "active": 15, "recovery": 60, "damage": 50, "knockback": 6, "cooldown": 260, "weight": 3, "range": [60, 170], "lunge": 7 },
   { "id": "catfish_spit", "anim": "attack_palm", "shape": { "type": "projectile", "reach": 260, "speed": 2.6, "count": 3, "spread": 22, "sprite": "water" },
-    "windup": 36, "active": 4, "recovery": 44, "damage": 16, "cooldown": 220, "weight": 2, "range": [70, 240], "phase": 1 },
+    "windup": 36, "active": 4, "recovery": 44, "damage": 29, "cooldown": 220, "weight": 2, "range": [70, 240], "phase": 1 },
   { "id": "catfish_whirlpool", "anim": "attack_slam", "mark": true, "at_target": true, "shape": { "type": "circle", "reach": 40 },
-    "windup": 60, "active": 45, "recovery": 40, "damage": 26, "knockback": 3, "cooldown": 340, "weight": 4, "range": [0, 240], "phase": 2 },
+    "windup": 60, "active": 45, "recovery": 40, "damage": 47, "knockback": 3, "cooldown": 340, "weight": 4, "range": [0, 240], "phase": 2 },
   { "id": "catfish_flood_ring", "anim": "attack_slam", "shape": { "type": "projectile", "reach": 200, "speed": 2.1, "count": 12, "spread": 30, "sprite": "water" },
-    "windup": 54, "active": 4, "recovery": 70, "damage": 18, "cooldown": 420, "weight": 3, "range": [0, 200], "phase": 2 }
+    "windup": 54, "active": 4, "recovery": 70, "damage": 32, "cooldown": 420, "weight": 3, "range": [0, 200], "phase": 2 }
 ]

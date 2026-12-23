@@ -37,6 +37,8 @@ The map tool refuses to build the map if either land route fails or if an unplan
 | `inner_gate` | `gate_5`, one archer | Inside the wall |
 | `catfish_boss` | Old Whisker, the Catfish Demon | 380 health, six attacks. The last two begin at half health. |
 
+**Weakness and ally (Task 7 of the work plan).** With Gao's favor (from [Gao's Landing](gaos_landing.md)), either form of the Catfish fights without the flood ring, and Fisher Gao joins the fight: 110 health, a 7-damage blow every 100 ticks, and he draws about one blow in three. He falls back to his boat when beaten; the Catfish still wins against a player who does nothing.
+
 ### Rewards
 
 | Outcome | Gained | Reputation |

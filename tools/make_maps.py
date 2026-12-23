@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Lays out the maps and writes them as Tiled files (maps/*.tmj). Needs Pillow.
+"""Lays out new maps and writes them as Tiled files (maps/*.tmj). Needs Pillow.
 
-    python3 tools/make_maps.py <path to the unpacked "Jianghu" folder> [preview folder]
+    python3 tools/make_maps.py <path to the unpacked "Jianghu" folder> [preview folder] [--overwrite <map id>]...
 
 Run tools/make_sprites.py first: the sea's props and tiles are made there.
 
-The .tmj files open in Tiled and can be edited there. Running this again overwrites those edits.
+The maps in maps/ are edited in Tiled now, so this script never overwrites one that exists: it lays out every map and
+checks it, but writes only maps that are not there yet, and those named with --overwrite (which loses any edits made
+to them in Tiled). Previews are drawn for every map. The content checker holds edited maps to the same layout rules
+(data/map_rules.json and checkContent's layout checks).
 """
 import json, math, random, sys
 from collections import deque
@@ -14,8 +17,15 @@ from PIL import Image, ImageDraw
 import extra_art, sea_art
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK = Path(sys.argv[1]) / "PNG" / "32x32"
-PREVIEW = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+OVERWRITE, ARGS, _a = set(), [], sys.argv[1:]
+while _a:
+    if _a[0] == "--overwrite" and len(_a) > 1: OVERWRITE.add(_a[1]); _a = _a[2:]
+    else: ARGS.append(_a[0]); _a = _a[1:]
+if not [a for a in ARGS if not a.startswith("--")]: sys.exit(__doc__)
+ARGS = [a for a in ARGS if not a.startswith("--")]
+PACK = Path(ARGS[0]) / "PNG" / "32x32"
+PREVIEW = Path(ARGS[1]) if len(ARGS) > 1 else None
+KEPT = []                                                # maps that exist and were not written
 T = 32                                                   # pixels in a tile
 
 # ---------------------------------------------------------------- terrain tiles
@@ -262,7 +272,9 @@ class Map:
         doc = dict(type="map", version="1.10", tiledversion="1.11.2", orientation="orthogonal", renderorder="right-down", infinite=False, compressionlevel=-1,
                    width=s.w, height=s.h, tilewidth=T, tileheight=T, nextlayerid=len(layers) + 1, nextobjectid=oid, layers=layers, tilesets=tilesets,
                    properties=prop_list(dict(name=f"map.{s.name}", kind=s.kind, music=s.music, ambient=float(s.ambient), **({"sea": True} if s.sea else {}), **({"boss_seals": True} if s.boss_seals else {}), **({"sky": True} if s.sky else {}))))
-        (ROOT / "maps" / f"{s.name}.tmj").write_text(json.dumps(doc, separators=(",", ":")))
+        out = ROOT / "maps" / f"{s.name}.tmj"
+        if out.exists() and s.name not in OVERWRITE: KEPT.append(s.name)        # edited in Tiled: never overwritten unasked
+        else: out.write_text(json.dumps(doc, separators=(",", ":")))
         if PREVIEW: s.preview(base, flood)
         print(f"{s.name}: {s.w}x{s.h}, {len(s.props)} props, {sum(o['type'] == 'enemy' for o in s.objects)} enemies")
 
@@ -864,7 +876,7 @@ def upper_sea():
     m.prop("wreck_c", 99, 81); m.obj("sign", "tax_boat", 98, 81, 2, 1, dialogue="tax_boat"); m.obj("chest", "captain_chest", 104, 82, effects=[{"pearls": 60}, {"item": ["peach", 2]}])
     # the western wreck, open only to the staff
     rocks([(x, y) for x in range(31, 39) for y in range(108, 116) if x in (31, 38) or y in (108, 115)]); m.reserve(lambda x, y: 31 <= x <= 42 and 108 <= y <= 115)
-    m.obj("chest", "mast_chest", 34, 111, effects=[{"item": ["cold_iron", 1]}, {"pearls": 25}])
+    m.obj("chest", "mast_chest", 34, 111, effects=[{"pearls": 50}])
     m.obj("gap", "mast_out", 39, 110, 2, 4, to_x=36.5 * T, to_y=113 * T); m.obj("gap", "mast_back", 36, 111, 2, 3, to_x=40.6 * T, to_y=113 * T)
     # --- The 40-Ship Imperial Armada (1 colossal Flagship + 39 distinct wrecks in battle formation)
     # Reserve navigable lanes: north approach, Shen's cove, east stern boarding, keel tunnel & lantern shrine
@@ -1069,7 +1081,7 @@ def deep_sea():
 
     # --- The Trench: Western Fissure secret (staff vault)
     m.obj("gap", "chasm_out", 16, 69, 2, 3, to_x=9.5 * T, to_y=71 * T); m.obj("gap", "chasm_back", 9, 69, 2, 3, to_x=18.5 * T, to_y=71 * T)
-    m.obj("chest", "trench_secret_chest", 6, 70, effects=[{"item": ["cold_iron", 1]}, {"item": ["abyssal_lantern", 1]}, {"pearls": 45}])
+    m.obj("chest", "trench_secret_chest", 6, 70, effects=[{"item": ["abyssal_lantern", 1]}, {"pearls": 70}])
     m.prop("abyssal_vent", 7.5, 67); m.prop("reef_cairn", 5.5, 74); m.prop("coral_gold", 8.5, 74); m.prop("kelp_tall", 5, 68, solid=False)
 
     # --- The Trench: North Deep Pillar & Palace Causeway Stream
@@ -1318,7 +1330,7 @@ def deep_sea():
     m.prop("coral_planter", 87, 33); m.prop("coral_planter", 109, 33)
     for x, y in ((86, 21), (110, 21), (86, 27), (110, 27), (86, 32), (110, 32), (76, 17), (120, 17)): m.prop("jade_lantern", x, y)
     m.obj("npc", "palace_scholar", 115, 22, sprite="turtle_elder", dialogue="palace_scholar", dir=6)
-    m.obj("chest", "garden_chest", 75, 11, effects=[{"item": ["cold_iron", 1]}, {"pearls": 40}])
+    m.obj("chest", "garden_chest", 75, 11, effects=[{"pearls": 65}])
     m.reserve(lambda x, y: 86 <= x < 108 and 18 <= y < 31)                                  # open 22 x 13 Royal Courtyard
     # Heart Pillar stands at the ceremonial center of the Royal Courtyard; Dragon King Ao Guang holds court inside Jade Dragon Hall
     m.obj("sign", "heart_pillar", 98, 18, solid=True, prop="heart_pillar", dialogue="heart_pillar", **{"if": unset("sea.steadied")})
@@ -1329,7 +1341,7 @@ def deep_sea():
     for i, (k, x, y) in enumerate((("palace_guard", 89, 25), ("palace_guard", 107, 25), ("crab_soldier", 93, 28), ("crab_soldier", 103, 28)), 1):
         m.enemy(f"rguard_{i}", k, x, y, group="royal_guards", waits=True, once=True, **{"if": unset("sea.steadied")})
     m.obj("npc", "court_xie", 84, 24, sprite="crab_collector", dialogue="court_xie", dir=2, **{"if": outcome_of("sea.tax.outcome", 2)})
-    m.obj("chest", "palace_chest", 119, 11, effects=[{"item": ["cold_iron", 1]}, {"item": ["peach", 2]}, {"pearls": 60}])
+    m.obj("chest", "palace_chest", 119, 11, effects=[{"item": ["peach", 2]}, {"pearls": 85}])
     # Grand Vault Stairs (NORTH entrance of Treasury): guarded by Vault Stairs Guards until fought through or granted favor
     m.reserve(lambda x, y: 85 <= x <= 93 and 78 <= y <= 86)
     m.prop("vault_stairs_s", 89, 84, solid=False); m.block |= {(87, 81), (87, 82), (87, 83), (90, 81), (90, 82), (90, 83), (87, 84), (88, 84), (89, 84), (90, 84)}
@@ -1377,6 +1389,107 @@ def deep_sea():
     assert (89, 82) not in reach(set(), "palace_gate"), "vault_gate does not guard the front Treasury stairs"
     assert (89, 82) in reach(set(), "palace_gate", "vault_gate"), "opening vault_gate does not reach the front Treasury stairs"
     m.objects = opened("palace_gate", "vault_gate"); m.check(start, ("trench_secret_chest", "chasm_back")); m.objects = everything
+    m.save()
+
+# ---------------------------------------------------------------- Black Water Mouth (task 8 of docs/work_plan.md; docs/locations/black_water_mouth.md)
+def black_water_mouth():
+    """The delta where the Black Water meets the sea. One channel runs east from the Trench to Tuolong's hall, crossed by three
+    toll gates. Each gate is a sluice: shut, its current runs too hard to swim against; raised, it carries the player east. The reed
+    maze on the north bank goes round the second gate."""
+    m = Map("black_water_mouth", 96, 64, "river", "region", "deep_sea", ambient=.6, sea=True, seed=47)
+    n = m.n
+    box = lambda x, y, x0, y0, x1, y1: min(x - x0, x1 - x, y - y0, y1 - y)
+    channel = lambda x, y: box(x, y, -2, 29.5, 64, 41.5) + .3 * n(x, y, 4)
+    hut = lambda x, y: box(x, y, 6.5, 11.5, 20.5, 29.5) + .6 * n(x, y, 4)
+    maze = lambda x, y: box(x, y, 26.5, 9.5, 56.5, 26.5) + .4 * n(x, y, 5)
+    necks = lambda x, y: max(box(x, y, 30.5, 24, 33.5, 31), box(x, y, 51.5, 24, 54.5, 31))
+    hall = lambda x, y: box(x, y, 60.5, 15.5, 93.5, 50.5) + .5 * n(x, y, 6)
+    land = lambda x, y: max(channel(x, y), hut(x, y), maze(x, y), necks(x, y), hall(x, y))
+    m.paint("shallow", lambda x, y: land(x, y) > -1.1)
+    m.paint("sand", lambda x, y: land(x, y) >= 0)
+    m.paint("shallow", lambda x, y: 67 <= x <= 91 and 29 <= y <= 44)          # Tuolong's flooded courtyard
+    m.paint("slab", lambda x, y: 72 <= x <= 88 and 18 <= y <= 26)
+    m.fix(m.v)
+    def stream(id_, x, y, w, h, fx, fy, cond=None):
+        m.obj("current", id_, x, y, w, h, flow_x=float(fx), flow_y=float(fy), **({"if": cond} if cond else {})); m.reserve(lambda a, b: x <= a < x + w and y <= b < y + h)
+    m.obj("shade", "mouth_gloom", 0, 0, 96, 64, ambient=.6)
+    m.obj("location", "black_water_mouth", 0, 0, 96, 64, text="location.black_water_mouth")
+    writ = unset("mouth.writ")
+
+    # --- the toll channel from the Trench, and the river god's reed hut on the north bank
+    m.obj("exit", "to_trench", 0, 33, .9, 4, target="deep_sea", entry="from_mouth"); m.obj("entry", "from_trench", 3, 35, dir=2)
+    m.reserve(lambda x, y: x <= 5 and 32 <= y <= 38)
+    m.prop("sunken_cabin", 13, 17, "building"); m.prop("reeds", 9, 19); m.prop("reeds", 18.5, 19.5); m.prop("fish_drying_rack", 17, 22)
+    m.obj("npc", "river_god", 13, 20, sprite="turtle_elder", dialogue="river_god", dir=0)
+    m.obj("shrine", "mouth_shrine", 9, 23, prop="bronze_ding"); m.block |= {(8, 23), (9, 23)}
+    m.reserve(lambda x, y: 10 <= x <= 16 and 18 <= y <= 31)
+    m.obj("npc", "crab_brother", 16, 38, sprite="crab_soldier", dialogue="crab_brother", dir=2, **{"if": flag("sea.deserter.outcome", 1, "==")})
+    m.obj("npc", "crab_brother_pardoned", 16, 38, sprite="crab_soldier", dialogue="crab_brother", dir=2, **{"if": flag("sea.deserter.outcome", 3, "==")})
+
+    # --- the three toll gates: guards and a lever on the near side, the current behind
+    for k, gx in enumerate((22, 42, 60), 1):
+        g = f"mouth.gate_{k}"
+        for y in (29, 41): m.prop("iron_pillar", gx + .5, y + 1); m.block.add((gx, y))
+        for y in list(range(8, 29)) + list(range(42, 58)):      # reef on either side of the sluice, so that the gate is the only way past
+            if land(gx + .5, y + .5) > -1.6 and maze(gx + .5, y + .5) < -1.6:
+                m.block.add((gx, y)); m.keep.add((gx, y))
+                m.props.append(dict(kind="prop", name=("reef_boulder_a", "reef_boulder_b", "reef_spire_small")[y % 3], x=gx + .5, y=y + 1, cond=None, overhead=False, flat=False))
+        m.prop("toll_gate", gx + .5, 36, solid=False, cond=unset(g) + writ)
+        m.obj("sign", f"toll_lever_{k}", gx - 2, 31, solid=True, prop="granary_lever", dialogue=f"toll_lever_{k}", **{"if": unset(g)})
+        m.obj("sign", f"toll_lever_{k}_raised", gx - 2, 31, solid=True, prop="granary_lever_on", dialogue="toll_lever_raised", **{"if": flag(g)})
+        stream(f"gate_current_{k}", gx, 30, 6, 11, -3, 0, unset(g) + writ)
+        stream(f"gate_current_{k}_turned", gx, 30, 6, 11, 2, 0, flag(g))
+        m.obj("npc", f"held_family_{k}", gx - 4, 39, sprite="fish_merchant", dialogue="held_family", dir=2, **{"if": unset(g)})
+        foes = (("crab_soldier", gx - 3, 33), ("crab_soldier", gx - 3, 37), ("raider_harpooner", gx - 6, 35))
+        for i, (kind, x, y) in enumerate(foes, 1): m.enemy(f"gate{k}_guard_{i}", kind, x, y, group=f"gate_crabs_{k}", **{"if": writ + unset(g)})
+    m.enemy("pinch_foe", "crab_soldier", 18, 36, group="gate_crabs_1", **{"if": writ + flag("sea.deserter.outcome", 2, "==") + unset("mouth.gate_1")})
+    m.obj("npc", "toll_clerk", 53, 39, sprite="clerk", dialogue="toll_clerk", dir=0, **{"if": flag("mouth.tuolong", 0, "==")})
+    m.prop("writing_desk", 55, 39.4); m.prop("pearl_crate", 57, 39.6); m.prop("empty_crate", 51, 39.6)
+
+    # --- the reed maze: two gaps in the reeds, a way between them, and a chest in the middle
+    path = [(32, 30), (32, 22), (36, 15), (41, 13), (46, 17), (50, 14), (54, 19), (53, 30)]
+    m.reserve(lambda x, y: seg(x + .5, y + .5, path) < 1.5)
+    m.thicket(["reeds", "reeds", "kelp_tall"], lambda x, y: maze(x + .5, y + .5) > -.2 and seg(x + .5, y + .5, path) > 1.6 and not necks(x + .5, y + .5) > -.5)
+    for x, y in ((31, 29), (34, 29), (51, 29), (55, 29)): m.prop("reeds", x, y + .4, solid=False)
+    m.obj("chest", "reed_chest", 41, 12, effects=[{"pearls": 60}])
+    for i, (x, y) in enumerate(((33, 20), (44, 15), (52, 16)), 1): m.enemy(f"reed_eel_{i}", "reef_eel", x, y, group="reed_eels")
+
+    # --- Tuolong's hall and his strongroom
+    m.reserve(lambda x, y: 66 <= x <= 92 and 28 <= y <= 45)
+    m.prop("palace_hall", 80, 26, "building")
+    for x, y in ((68, 28), (91, 28), (68, 45), (91, 45)): m.prop("dragon_pillar", x, y)
+    m.prop("dragon_throne", 80, 30, solid=False)
+    m.obj("npc", "tuolong_npc", 80, 32, sprite="eel_captain", dialogue="tuolong", group="tuolong", dir=4, **{"if": flag("mouth.tuolong", 0, "==")})
+    m.enemy("tuolong", "tuolong", 80, 32, group="tuolong", waits=True, once=True, **{"if": flag("mouth.tuolong", 0, "==")})
+    for x in range(86, 93): m.wall(x, 17)
+    for y in range(18, 25): m.wall(92, y)
+    for x in range(86, 93):
+        if x != 88: m.wall(x, 25)
+    for y in range(18, 25): m.wall(86, y)
+    room = dict(type="barrier", id="strongroom_door", x=88, y=25, w=1, h=1, p={"solid": True, "dialogue": "strongroom_door", "prop": "vault_door", "if": flag("mouth.tuolong", 0, "==")})
+    m.objects.append(room)
+    m.obj("chest", "toll_chest", 89, 20, effects=[{"pearls": 90}, {"item": ["peach", 2]}])
+    m.prop("treasure_pile", 90.5, 23); m.prop("pearl_crate", 87.5, 19.5)
+    m.prop("sea_crystal_large", 64, 20); m.prop("abyssal_vent", 70, 48); m.prop("abyssal_vent", 90, 49)
+
+    # --- layout checks (reach ignores currents: a shut gate's current is passed as closed cells)
+    start = (3, 35)
+    cells = lambda x, y, w, h: {(a, b) for a in range(x, x + w) for b in range(y, y + h)}
+    gate = {k: cells(gx, 30, 6, 11) for k, gx in enumerate((22, 42, 60), 1)}
+    reeds = cells(30, 27, 4, 3) | cells(51, 27, 4, 3)
+    throne, maze_mid = (80, 37), (41, 13)
+    room["p"]["solid"] = False
+    m.check(start)
+    inside = m.reach(start)
+    room["p"]["solid"] = True
+    assert (89, 21) in inside and (89, 21) not in m.reach(start), "the strongroom door does not guard the toll chest"
+    assert throne not in m.reach(start, closed=gate[1]), "the first gate does not close the channel"
+    assert throne not in m.reach(start, closed=gate[2] | reeds), "the second gate and the reeds do not close the channel"
+    assert throne in m.reach(start, closed=gate[2]), "the reed maze does not go round the second gate"
+    assert throne not in m.reach(start, closed=gate[3]), "the third gate does not close the hall"
+    assert maze_mid in m.reach(start, closed=gate[2]), "the reed chest cannot be reached"
+    busy = {(x, y) for x, y in cells(66, 28, 27, 18) if (x, y) in m.block}
+    assert any(not (cells(a, b, 20, 12) & busy) for a in range(66, 74) for b in range(28, 35)), "Tuolong's hall has no open 20 x 12 fighting space"
     m.save()
 
 # ---------------------------------------------------------------- The Treasury (interior boss dungeon)
@@ -1575,7 +1688,7 @@ def imperial_archive():
     m.obj("sign", "archive_tides", 6, 14.2, solid=True, prop="dragon_stele", dialogue="archive_tides")
     m.obj("sign", "archive_wukong", 12, 4.2, solid=True, prop="dragon_stele", dialogue="archive_wukong")
     m.obj("sign", "archive_heaven", 18, 14.2, solid=True, prop="sky_chart_stele", dialogue="archive_heaven")
-    m.obj("chest", "archive_chest", 20, 13.6, effects=[{"item": ["cold_iron", 1]}, {"pearls": 45}])
+    m.obj("chest", "archive_chest", 20, 13.6, effects=[{"pearls": 70}])
     m.check((12, 14)); m.save()
 
 def garrison_hall():
@@ -1659,12 +1772,15 @@ def scroll_picture():
 
 c = Image.new("RGBA", (4 * T, T)); d = ImageDraw.Draw(c)     # open, solid, water, cloud sea
 d.rectangle((T, 0, 2 * T - 1, T - 1), fill=(220, 40, 40, 140)); d.rectangle((2 * T, 0, 3 * T - 1, T - 1), fill=(40, 90, 220, 140)); d.rectangle((3 * T, 0, 4 * T - 1, T - 1), fill=(240, 240, 255, 140))
-c.save(ROOT / "maps/collision.png")
+if not (ROOT / "maps/collision.png").exists() or OVERWRITE: c.save(ROOT / "maps/collision.png")
 import reck_maps; reck_maps.install(globals())    # the Reckoning's changes to maps made below
-mountain(); ferry(); shrine(); hermit(); cave(); upper_sea(); hold(); deep_sea(); treasury(); palace_throne(); jade_inn(); imperial_archive(); garrison_hall()
+mountain(); ferry(); shrine(); hermit(); cave(); upper_sea(); hold(); deep_sea(); treasury(); palace_throne(); jade_inn(); imperial_archive(); garrison_hall(); black_water_mouth()
 ambush("ambush_road", "road", [("tiger", 27, 13), ("tiger", 28, 20), ("river_archer", 33, 16)], ["pine_tree", "willow_tree", "plum_tree"], 3)
 ambush("ambush_forest", "forest", [("shield_guard", 26, 16), ("river_archer", 32, 12), ("tiger", 28, 21)], ["pine_tree", "pine_tree", "bamboo_dense"], 4)
 scroll_picture()
 import ground_maps; ground_maps.build(globals())      # the Cracked Plain and White Bone Ridge
 import sky_maps; sky_maps.build(globals())            # Heaven, the hermit's cliffs and the patrons' hunters
 reck_maps.build(globals())                            # the Burning West, the Graves and the Gate of Shadows
+if KEPT:
+    print(f"{len(KEPT)} maps already exist and were left as they are: maps are edited in Tiled now. "
+          f"To lay one out again from this script, losing its edits, run with --overwrite <map id>.")

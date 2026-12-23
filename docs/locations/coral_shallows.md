@@ -71,7 +71,7 @@ New types: the **reef raider** cuts twice and shoulders sideways, so currents be
 | --- | --- | --- |
 | `coral_chest` | 2 peaches, 35 pearls | West beach |
 | `drift_chest` | Current anchor, a charm that halves the push of currents, and 20 pearls | A walled ledge north of `stream_east`, open only onto the water. Easiest once the stream is turned. |
-| `giant_clam` | One offer per secret | Behind the white coral, north-east |
+| `giant_clam` | One offer per secret; the first secret told also gives 250 essence and a `cold_iron` (*One Secret*) | Behind the white coral, north-east |
 
 ### How it changes
 

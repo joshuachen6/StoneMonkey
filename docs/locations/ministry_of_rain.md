@@ -32,7 +32,7 @@ None.
 
 ### Rewards
 
-`rain_decree` from Bo, or from `queue_room_chest` (a major crime).
+`rain_decree` from Bo, or from `queue_room_chest` (a major crime). Bo's way also gives one `star_silver`.
 
 ### How it changes
 
